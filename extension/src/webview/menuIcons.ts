@@ -189,6 +189,7 @@ export const OPERATION_ICONS: Record<string, Meaning> = {
   'explain.release-notes': 'DRAFTED',
   'bisect.start': 'BISECT',
   'bisect.mark': 'BISECT',
+  'bisect.run': 'BISECT',
   'changes.stage': 'ADD',
   'changes.stage-all': 'ADD',
   'conflicts.mark-resolved': 'ADD',

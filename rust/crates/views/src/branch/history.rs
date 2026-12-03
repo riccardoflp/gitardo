@@ -159,8 +159,8 @@ fn note_entries(repository: &RepositoryState, commit: &CommitId) -> Vec<Operatio
     ]
 }
 
-/// **Start bisect: this commit is bad** and **…good** while no bisect nor other operation is under way, **Bisect: mark
-/// as good** and **…bad** while a bisect is.
+/// **Start bisect: this commit is bad**, **…good** and **Bisect with a test…** while no bisect nor other operation is
+/// under way, **Bisect: mark as good** and **…bad** while a bisect is.
 fn bisect_entries(repository: &RepositoryState, target: &Target) -> Vec<OperationEntry> {
     if repository.operation.is_some() {
         return Vec::new();
@@ -178,6 +178,7 @@ fn bisect_entries(repository: &RepositoryState, target: &Target) -> Vec<Operatio
         vec![
             marked(words::START_BAD, "bisect.start", "bad"),
             marked(words::START_GOOD, "bisect.start", "good"),
+            OperationEntry::runs(words::BISECT_WITH_TEST, "bisect.run", target.clone()),
         ]
     }
 }

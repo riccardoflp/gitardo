@@ -28,8 +28,10 @@ fn autostash_left(state: &mut State) {
     }
 }
 
-/// Once the repository is read again after an answer to a bisect, says the first bad commit when it is found.
+/// Once the repository is read again after an answer to a bisect, says the first bad commit when it is found; after a
+/// test of `bisect.run`, the commit is also the one to select in the timeline.
 fn bisect_found(state: &mut State) {
+    let is_shown = std::mem::take(&mut state.operations.show_first_bad);
     if !std::mem::take(&mut state.operations.check_bisect) {
         return;
     }
@@ -51,6 +53,9 @@ fn bisect_found(state: &mut State) {
     if let (Some((bad, subject)), Some(said)) = (found, state.operations.said.as_mut()) {
         said.text = views::text::bisect::first_bad(bad.short(), &subject);
         said.can_undo = false;
+        if is_shown {
+            state.operations.select_after_read = Some(Some(bad.clone()));
+        }
         said.found = Some(bad);
     }
 }

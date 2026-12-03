@@ -2985,6 +2985,60 @@ Rejected:
 - *Every branch at once* (`--all`). Branches of others not merged, and the same commits under several names, make
   numbers nobody can name; the history of one branch is a thing one can say.
 
+## D102 — A bisect runs a test by `git bisect run`, shown first, logged as it prints, and stopped when asked (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M60: a bisect that tests each commit by itself, `git bisect run`
+with a command or with a task of the repository as the test, started from the banner of a bisect or with the bisect
+itself, its output in the log as it runs, stopped when asked, the first bad commit shown at the end. The details
+proposed while planning. Both apps.*
+
+A bisect of thirty commits asks five answers, each after building and testing by hand; where a command can tell, git
+asks it itself with `git bisect run`. Gitardo has the bisect and its banner, and nothing that runs a test.
+
+- **Git's own run** (`bisect.run`): the step is `git bisect run sh -c <command>`, so that the marks, the log of the
+  bisect and the exit codes are git's: 0 marks the commit good, 125 skips it, any other code from 1 to 127 marks it
+  bad, and a code of 128 or more ends the run. The command is a line of a shell, run by `sh`: the one of the system,
+  and on Windows the one git brings, which is where `git bisect run` runs a command typed in Git Bash.
+- **From the banner, or with the start.** **Run a test…** in the banner of a bisect that has a good and a bad commit
+  runs the test from where the bisect is. **Bisect with a test…** in the menu of a commit, while no bisect is under
+  way, takes that commit as the bad one, asks the name of a good one and the test, and runs `git bisect start`,
+  `git bisect bad`, `git bisect good` and the run as one plan.
+- **A command, or a task of the repository.** The test is a command typed, or a task: in Gitardo Desktop, **Bisect
+  with this task** in the menu of a task of the Tasks tab, the task being its command line run from its folder
+  (`bisect.test-of-task`); in the extension, where the tasks are VS Code's, a pick of those that are a command of a
+  shell before the command is asked. A task that never ends, that runs others first or that sets an environment is
+  not a test.
+- **Shown before it runs, always.** The plan is shown with its exact commands whatever `commandPreview` says, since
+  it runs a command at every commit git checks out. A command typed is the user's own, as one typed in a terminal;
+  a task is the repository's, and runs only in a folder trusted, as in the Tasks tab (`trust.is-trusted`). VS Code
+  runs Gitardo only in a workspace it trusts.
+- **Not over changes.** With changes of tracked files not committed it is refused, saying to commit or stash them:
+  git would carry them from commit to commit, the test would judge them with each, and a checkout they stand in the
+  way of would end the run half way.
+- **In the log as it prints.** What git and the test print, on either output, is written under the step line by
+  line as it comes, in the Command log and in the **Gitardo** output channel, not once the step has ended
+  (`log.record`).
+- **Stopped when asked.** **Stop** in the banner ends git, the shell and every process the test started; the bisect
+  stays where it was, with the commit being tested checked out and not marked, to answer by hand or to run a test
+  again.
+- **The first bad commit at the end**: said as an answer by hand says it, and selected in the timeline.
+- **Nothing stored.** The test is asked each time; no key of a settings file, of the workspace state or of `.git` is
+  added (Q1868).
+
+Rejected:
+
+- *Gitardo checking out each commit and running the test itself*, with `git bisect good` and `bad` as steps. It would
+  show each mark as a line of the log, but it is `git bisect run` written again: the exit codes, the commits that
+  cannot be tested and the end of the bisect are git's to decide, and a plan cannot know its steps before it runs.
+- *The test in a terminal of the Tasks tab.* The run is one step of a plan, with a preview, a line in the log and an
+  end the banner follows; a terminal would take what it prints out of the log, and the extension has no such tab.
+- *The command given to `cmd` on Windows*, as the commands of a new worktree are. `git bisect run` hands its command
+  to the shell of git; quoting a line for `cmd` through it is not safe for every line (Q1866).
+- *Running over changes not committed, as `git bisect` lets one.* An answer by hand looks at what is on screen; a
+  test run twenty times cannot tell the changes from the commit.
+- *Remembering the last test of each repository.* It would be a stored key for a line retyped a few times a year;
+  asked again as Q1868.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6982,3 +7036,38 @@ maintainer answers otherwise.
   made while the page is open read them again? Not built: the read is not a short one.
 - **Q1885** — D103: the cap is 100,000 commits and has no setting. Should the page offer to go on past it, as the
   timeline loads more? Not built.
+
+
+### Of a bisect that runs a test, from Q1866
+
+Questions of milestone M60 ([D102](#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1866** — `bisect.run`: the command is a line of `sh`, on Windows the `sh` of Git for Windows, since that is the
+  shell `git bisect run` gives it to. The commands of a new worktree run with `cmd` there
+  (`worktree-setup.command-steps`). Should the test run with `cmd`, or with `terminal.shellPath`, on Windows? Built
+  with `sh`.
+- **Q1867** — `bisect.test-of-task`: a task with `dependsOn`, with `options.env`, with `options.shell` or that is a
+  background task is not offered as a test, and says why. Should the tasks it depends on run before each test, and its
+  environment be set? Not built.
+- **Q1868** — `bisect.run`: the test is typed each time. Should the last test of a repository be remembered, in the
+  file of the workspace and in the workspace state of the extension, and proposed in the box? Not built: it needs a
+  stored key in each app.
+- **Q1869** — `bisect.run`: **Bisect with a test…** takes the commit it is asked on as the bad one and asks the name
+  of a good one. Should it be offered on a selection of two commits, the older one good, and on a commit known to be
+  good? Not built.
+- **Q1870** — `bisect.run`: it is refused with changes of tracked files not committed. Should it offer to stash them
+  and put them back when the bisect ends? Not built.
+- **Q1871** — `bisect.banner`: while the test runs the banner says so, without the commit being tested nor how many
+  are left, which the repository read at the end says; the log has them as git prints them. Should the repository be
+  read after each commit tested, so that the banner counts down and the marks appear one by one? Not built.
+- **Q1872** — `bisect.run`: a run that ends with only skipped commits left, or with an exit code of 128 or more, is
+  said as git says it, in the words of the step that failed. Should Gitardo say it in its own words, with what to do
+  next? Not built.
+- **Q1873** — `bisect.run`: **Stop** ends the processes at once. Should it send an interrupt first and wait three
+  seconds, as `tasks.stop` does, for a test that cleans up after itself? Not built.
+- **Q1874** — `bisect.run`: in the extension the pick lists the tasks of VS Code whose run is a command of a shell;
+  a task of another kind (`process`, or one an extension runs itself) is not listed. Should a `process` task be
+  turned into a line of a shell? Not built.
+- **Q1875** — `bisect.run`: should a test be given a time after which the commit is skipped, for a test that hangs
+  on some commits? Not built: **Stop** ends it, and **Skip** marks the commit.

@@ -6,6 +6,7 @@
 
 mod absorb;
 mod ai;
+mod bisect_run;
 mod explain;
 mod feature;
 mod first;

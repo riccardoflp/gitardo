@@ -113,6 +113,7 @@ impl TaskRunner {
                     cancel: &self.cancel,
                     went_on_after: Vec::new(),
                     progress: None,
+                    follower: None,
                 };
                 let _ran = runner.run(std::slice::from_ref(step)).map_err(TasksFailure::Step)?;
                 continue;

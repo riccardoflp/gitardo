@@ -631,6 +631,7 @@ export class Controller implements vscode.Disposable {
 
   /** Runs an action of a view on the repository its group shows: the panel's unless another is given. */
   async action(action: Action, on = this.followers): Promise<void> {
+    if (action.kind === 'bisectRun' || action.kind === 'bisectStop') return this.commands.bisectTest(action, on);
     const state = await this.requireState(on);
     const repo = on.repo;
     if (!state || !repo) return;
@@ -694,7 +695,7 @@ export class Controller implements vscode.Disposable {
         const inputs = this.memento.get<Record<string, string>>(LAST_INPUTS, {});
         // What new worktrees get as VS Code resolves it in the repository's folder, for the features that save it.
         const setup = feature.startsWith('worktree-setup.') ? setupGiven(repo.root) : undefined;
-        result = await client.runFeature({ repository: repo.root, feature, target, answers, inputs, setup }, asker);
+        result = await client.runFeature({ repository: repo.root, feature, target, answers, inputs, setup }, asker, hooks.signal);
       } catch (failure) {
         busy = failure instanceof EngineError && failure.code === ErrorCode.busy;
         if (!(failure instanceof EngineError && (failure.code === ErrorCode.busy || failure.code === ErrorCode.cancelled))) {

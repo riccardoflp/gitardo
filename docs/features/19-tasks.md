@@ -55,7 +55,7 @@ selected.
 - **Entry points**: **Tasks** in the tabs of the bottom panel (`panel.bottom`); **Show Tasks** in Quick search;
   `tasks.quick-run`, which shows the tab at the task it runs.
 - **Uses**: `tasks.read`, `tasks.run`, `tasks.stop`, `tasks.edit-groups`, `tasks.run-group`, `panel.bottom`,
-  `terminal.view`, `file-view.page`.
+  `terminal.view`, `file-view.page`, `bisect.run`.
 - **Extension**: VS Code's own tasks and terminals, and Run My Tasks for those who have it: nothing to build.
 
 - **Tasks** is a tab of the bottom panel, after **Terminal**. Beside its name, the number of tasks running, when some
@@ -71,7 +71,7 @@ selected.
   it ran. A task never run in the session shows its command, its folder and **Run**.
 - A click on a row selects it and shows its terminal; a double click runs it, or shows it when it is running. Its
   context menu: **Run**, **Stop**, **Restart**, **Add to group**, **Open in tasks.json** (the File page at the line of
-  its label), **Copy command**. A command of a new worktree, which runs once, has **Stop** alone at the right of its
+  its label), **Copy command**, and, while a bisect waits for an answer, **Bisect with this task** (`bisect.run`). A command of a new worktree, which runs once, has **Stop** alone at the right of its
   row, while it runs, and **Stop** and **Copy command** in its menu; a double click only selects it.
 - In the title of the column, **Open tasks.json** (made with an empty `tasks` when there is none, after asking),
   **Collapse all** and **Expand all**.
@@ -89,6 +89,8 @@ Acceptance:
 - [ ] A task that ended with exit code 2 shows `2` in red on its row and says so under its output.
 - [ ] **Open in tasks.json** opens the File page at the line of its label.
 - [ ] In a folder not trusted, **Run** is dimmed and **Trust this folder** asks to trust it.
+- [ ] While a bisect has a good and a bad commit and its first bad one is not found, the menu of a task has **Bisect
+      with this task**, which runs `bisect.run` with that task; otherwise it is not there.
 
 ### `tasks.run` — Run a task
 

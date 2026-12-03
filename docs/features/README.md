@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 625 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 627 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -27,7 +27,7 @@ earns it.
 | [08-stashes.md](08-stashes.md) | Stashes | 14 |
 | [09-conflicts.md](09-conflicts.md) | Conflicts | 55 |
 | [10-compare.md](10-compare.md) | Compare | 27 |
-| [11-history-and-blame.md](11-history-and-blame.md) | History and blame | 31 |
+| [11-history-and-blame.md](11-history-and-blame.md) | History and blame | 33 |
 | [12-worktrees.md](12-worktrees.md) | Worktrees | 48 |
 | [13-submodules.md](13-submodules.md) | Submodules | 20 |
 | [14-patches.md](14-patches.md) | Patches | 8 |
@@ -511,6 +511,8 @@ earns it.
 | [`bisect.banner`](11-history-and-blame.md#bisectbanner--the-banner-of-a-bisect) | The banner of a bisect | View | Built | Built |
 | [`bisect.marks`](11-history-and-blame.md#bisectmarks--the-marks-of-a-bisect-in-the-timeline) | The marks of a bisect in the timeline | View | Built | Built |
 | [`bisect.end`](11-history-and-blame.md#bisectend--end-the-bisect) | End the bisect | Operation | Built | Built |
+| [`bisect.run`](11-history-and-blame.md#bisectrun--run-a-test-at-each-commit-of-a-bisect) | Run a test at each commit of a bisect | Operation | Built | Built |
+| [`bisect.test-of-task`](11-history-and-blame.md#bisecttest-of-task--the-test-a-task-is) | The test a task is | Derivation | Built | Host only |
 
 ## Worktrees
 

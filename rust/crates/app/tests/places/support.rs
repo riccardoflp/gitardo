@@ -394,6 +394,7 @@ impl OperationsDriver {
                         .run(folder.clone(), started, (**context).clone(), state.settings.log_level);
                 }
                 Effect::ReplyToFeature(reply) => self.operations.reply(reply.clone()),
+                Effect::StopFeature => self.operations.stop(),
                 _ => {}
             }
         }

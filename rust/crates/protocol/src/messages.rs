@@ -99,9 +99,11 @@ pub mod methods {
 /// follow-up `explain`, which opens the tab of an explanation, `read/explain.ask`, which reads the commits and asks a
 /// language model of the host what they do, and the purpose `explain` of `host/languageModel`; 1.21 what milestone M58
 /// needs: the reads `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
-/// `read/github.read-review-comments`, the review comments of a pull request ([`crate::reads`]); 1.24 what milestone
-/// M61 needs: the read `read/insights.read-numbers`, the numbers of a history over a span, and the notification
-/// `read/insights.numbers`, those numbers so far while git still prints.
+/// `read/github.read-review-comments`, the review comments of a pull request ([`crate::reads`]); 1.23 what milestone
+/// M60 needs: the feature `bisect.run`, the lines of whose step come in `log/line` as they are written, before the
+/// answer of its `feature/run`, and whose step `$/cancel` of that request ends with what it started; 1.24 what
+/// milestone M61 needs: the read `read/insights.read-numbers`, the numbers of a history over a span, and the
+/// notification `read/insights.numbers`, those numbers so far while git still prints.
 pub const VERSION: &str = "1.24";
 
 /// Whether a version of the protocol is one the engine speaks: the same major number, whatever the minor one.

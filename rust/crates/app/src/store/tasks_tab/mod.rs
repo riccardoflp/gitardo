@@ -314,6 +314,7 @@ pub fn reduce(state: &mut State, intent: TasksIntent) -> Vec<Effect> {
             ask(state, "tasks.run", TaskChoice::Task(task), preset)
         }
         TasksIntent::Stop(task) => ask(state, "tasks.stop", TaskChoice::Task(task), Answers::new()),
+        TasksIntent::Bisect(task) => ask(state, "bisect.run", TaskChoice::Task(task), Answers::new()),
         TasksIntent::Groups(_)
         | TasksIntent::RunGroup(_)
         | TasksIntent::StopGroup(_)

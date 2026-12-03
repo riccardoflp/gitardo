@@ -4,11 +4,13 @@
 mod answer;
 mod end;
 mod mark;
+mod run;
 mod start;
 
 pub use answer::{ANSWER, answer};
 pub use end::end;
 pub use mark::mark;
+pub use run::{COMMAND, GOOD, run};
 pub use start::start;
 
 use model::CommitId;
@@ -26,7 +28,7 @@ pub const MARK: AnswerKey = AnswerKey("mark");
 pub const END_FIRST: &str = "End the bisect first.";
 
 /// What is said when no bisect is under way.
-const NO_BISECT: &str = "No bisect is in progress.";
+pub(crate) const NO_BISECT: &str = "No bisect is in progress.";
 
 /// The commit a feature was invoked on, or the refusal when it was not invoked on one.
 fn target_commit(context: &Context) -> Result<&CommitId, Box<Outcome>> {

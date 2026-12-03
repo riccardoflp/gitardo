@@ -22,7 +22,7 @@ pub(super) fn keep(state: &mut State, ended: &Ended) -> Vec<Effect> {
     let follow_ups = match ended {
         Ended::Ran { after, .. } => after.as_slice(),
         Ended::Failed { on_failure, .. } => on_failure.as_slice(),
-        Ended::Refused(..) | Ended::BackedOut => return Vec::new(),
+        Ended::Refused(..) | Ended::BackedOut | Ended::Stopped { .. } => return Vec::new(),
     };
     let mut is_changed = false;
     for follow_up in follow_ups {

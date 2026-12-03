@@ -95,6 +95,8 @@ pub struct Engine {
     copilot: Option<crate::ai::CopilotCli>,
     /// What says the progress of the plan running, for its steps that ask git for it.
     progress: Option<crate::ProgressReporter>,
+    /// Who follows the log while a plan runs (`log.record`).
+    follower: Option<crate::LogFollower>,
 }
 
 impl Engine {
@@ -117,7 +119,14 @@ impl Engine {
             host: None,
             copilot: None,
             progress: None,
+            follower: None,
         }
+    }
+
+    /// Gives the lines of a step told as it prints to a follower as they are written, with the lines written before
+    /// them, in place of keeping them until the log is taken: the window, or the extension, shows them at once.
+    pub fn follow_log_with(&mut self, follower: crate::LogFollower) {
+        self.follower = Some(follower);
     }
 
     /// Sends the requests of the features (the models of the AI provider) with this client: in a test, one that
@@ -392,6 +401,7 @@ impl Engine {
                 cancel: &self.cancel,
                 went_on_after: Vec::new(),
                 progress: None,
+                follower: None,
             }
             .run(&steps);
         }
@@ -421,6 +431,7 @@ impl Engine {
                 cancel: &cancel,
                 went_on_after: Vec::new(),
                 progress: None,
+                follower: None,
             }
             .run(std::slice::from_ref(&step));
         }
@@ -462,6 +473,7 @@ impl Engine {
             cancel: &self.cancel,
             went_on_after: Vec::new(),
             progress: self.progress.as_ref(),
+            follower: self.follower.as_ref(),
         };
         let ran = runner.run(&plan.steps);
         let mut failed = runner.went_on_after;

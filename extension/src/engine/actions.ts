@@ -225,6 +225,9 @@ export function engineRuns(
       ];
     case 'bisectReset':
       return [{ feature: 'bisect.end', target: { kind: 'head' } }];
+    case 'bisectRun':
+      // From the banner, the test runs from where the bisect is; from the menu of a commit, it starts with that commit bad.
+      return [{ feature: 'bisect.run', target: action.hash ? { kind: 'commit', commit: action.hash } : { kind: 'head' } }];
     // Conflicts (stage 4, area 4).
     case 'resolveConflicts': {
       // The engine resolves every file in conflict: some of them only are looked at in the review.

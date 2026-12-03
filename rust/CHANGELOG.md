@@ -73,6 +73,14 @@
   closing the page stops git. A click on a file shows its history in the timeline, a click on a person their
   commits. Names are those of `.mailmap`; a merge is counted once; a history of more than 100,000 commits says it
   was counted to its newest 100,000. Nothing is sent anywhere and nothing is kept.
+- A bisect tests each commit by itself: **Run a test…** in the banner of a bisect that has a good and a bad commit
+  asks a command and runs `git bisect run sh -c <command>`, and **Bisect with a test…** in the menu of a commit takes
+  that commit as the bad one, asks the name of a good one and the test, and starts the bisect with it. A task of the
+  Tasks tab is the test with **Bisect with this task** in its menu. The exact commands are shown before anything runs;
+  exit code 0 marks a commit good, 125 skips it, any other from 1 to 127 marks it bad. What git and the test print is
+  in the Command log as they print it, **Stop** in the banner ends the test and what it started and leaves the bisect
+  where it was, and the first bad commit is said and selected in the timeline at the end. It is refused with changes
+  not committed, and a task runs only in a folder trusted.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

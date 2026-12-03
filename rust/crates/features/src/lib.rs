@@ -64,7 +64,7 @@ mod testing;
 use model::contract::{FeatureId, Operation};
 
 /// The operations of the catalog that are built, by identifier.
-pub const OPERATIONS: [(FeatureId, Operation); 209] = [
+pub const OPERATIONS: [(FeatureId, Operation); 210] = [
     (FeatureId("branch.checkout"), branch::checkout),
     (FeatureId("branch.checkout-detached"), branch::checkout_detached),
     (FeatureId("branch.checkout-remote"), branch::checkout_remote),
@@ -177,6 +177,7 @@ pub const OPERATIONS: [(FeatureId, Operation); 209] = [
     (FeatureId("bisect.answer"), bisect::answer),
     (FeatureId("bisect.end"), bisect::end),
     (FeatureId("bisect.mark"), bisect::mark),
+    (FeatureId("bisect.run"), bisect::run),
     (FeatureId("bisect.start"), bisect::start),
     // Patches.
     (FeatureId("patch.apply"), patch::apply),

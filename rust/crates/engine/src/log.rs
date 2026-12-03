@@ -104,13 +104,20 @@ impl CommandLog {
     /// Writes what git printed under the step that succeeded, a line each, as a terminal would leave it: of a line
     /// that git wrote again and again, such as its progress, the last of it; lines with nothing on them are left out.
     pub fn record_output(&mut self, time: Timestamp, printed: &str) {
-        for line in printed_lines(printed) {
-            self.push(LogEntry {
-                time,
-                kind: LogKind::Output,
-                line,
-            });
+        for entry in CommandLog::output_entries(time, printed) {
+            self.push(entry);
         }
+    }
+
+    /// The lines of what a step printed, as [`CommandLog::record_output`] writes them.
+    #[must_use]
+    pub fn output_entries(time: Timestamp, printed: &str) -> Vec<LogEntry> {
+        let entry = |line| LogEntry {
+            time,
+            kind: LogKind::Output,
+            line,
+        };
+        printed_lines(printed).into_iter().map(entry).collect()
     }
 
     /// Writes what git or the system said, under the step that failed.

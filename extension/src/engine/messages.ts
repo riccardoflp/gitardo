@@ -45,9 +45,10 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * one version of a conflict with who last changed each (milestone M53); 1.17 has the read `read/merge-view.line-blame`,
  * the lines of a version of a file in conflict around a line with who last changed each (milestone M54); 1.21 has
  * `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
- * `read/github.read-review-comments`, the review comments of a pull request (milestone M58); 1.24 has
- * `read/insights.read-numbers`, the numbers of a history over a span, and `read/insights.numbers`, those so far while
- * git prints (milestone M61, `insights.ts`).
+ * `read/github.read-review-comments`, the review comments of a pull request (milestone M58); 1.23 has the feature
+ * `bisect.run`, the lines of whose step come in `log/line` as they are written and whose step `$/cancel` ends
+ * (milestone M60); 1.24 has `read/insights.read-numbers`, the numbers of a history over a span, and
+ * `read/insights.numbers`, those so far while git prints (milestone M61, `insights.ts`).
  */
 export const PROTOCOL = '1.24';
 

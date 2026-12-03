@@ -54,10 +54,12 @@ pub(crate) struct StepRunner<'a> {
     pub(crate) went_on_after: Vec<StepFailure>,
     /// What says the progress of the plan, for a git step that asks git for it with `--progress`.
     pub(crate) progress: Option<&'a crate::ProgressReporter>,
+    /// Who follows the log, given the lines of a step told as it prints as they are written.
+    pub(crate) follower: Option<&'a crate::LogFollower>,
 }
 
 /// Why a step did not run to its end.
-enum StepError {
+pub(crate) enum StepError {
     /// It failed, and git or the system said this.
     Failed(String),
     /// The plan was cancelled while it ran: its process was killed.
@@ -94,7 +96,7 @@ impl StepRunner<'_> {
                 continue;
             }
             self.log.record(self.clock.now(), step);
-            let (said, cancelled) = match run_step(self.git, step, (self.cancel, self.progress)) {
+            let (said, cancelled) = match self.run_one(step) {
                 Ok(printed) => {
                     self.log.record_output(self.clock.now(), &printed);
                     ran.push(step.log_line());
@@ -129,6 +131,14 @@ impl StepRunner<'_> {
 }
 
 impl StepRunner<'_> {
+    /// Runs one step: a `git bisect run` as it prints (`bisect.run`), any other to its end.
+    fn run_one(&mut self, step: &Step) -> Result<String, StepError> {
+        match crate::as_printed::told_as_printed(step) {
+            Some((arguments, directory)) => self.run_as_printed(arguments, directory),
+            None => run_step(self.git, step, (self.cancel, self.progress)),
+        }
+    }
+
     /// Gets past a git step on the folder of a worktree that failed because Windows holds the folder, as
     /// `worktree.recover-held-folder` says: what git said when it cannot.
     fn held(&mut self, step: &Step, said: String) -> Result<(), String> {

@@ -322,15 +322,24 @@ export class RunFollowUps {
 
   /** Says so when the last answer left a single suspect: that is the commit the bisect was looking for. */
   reportBisect(on: ViewGroup): void {
-    const bisect = on.state?.bisect;
-    const bad = bisect?.bad;
-    if (!bad || bisect.remaining !== 1) return;
-    const subject = on.state?.rows.find((row) => row.hash === bad)?.subject;
-    void vscode.window
-      .showInformationMessage(`Bisect: the first bad commit is ${bad.slice(0, 7)}${subject ? ` "${subject}"` : ''}.`, 'Show in the graph', 'End bisect')
-      .then((choice) => {
-        if (choice === 'Show in the graph') void this.host.reveal(bad, on);
-        if (choice === 'End bisect') void this.host.action({ kind: 'bisectReset' }, on);
-      });
+    void reportBisect(this.host, on);
   }
+}
+
+/**
+ * Says so when the last answer left a single suspect: that is the commit the bisect was looking for. After a test of
+ * `bisect.run`, with `select`, the commit is also selected in the graph.
+ */
+export async function reportBisect(host: Pick<ControllerHost, 'action' | 'reveal'>, on: ViewGroup, select = false): Promise<void> {
+  const bisect = on.state?.bisect;
+  const bad = bisect?.bad;
+  if (!bad || bisect.remaining !== 1) return;
+  if (select) await host.reveal(bad, on);
+  const subject = on.state?.rows.find((row) => row.hash === bad)?.subject;
+  void vscode.window
+    .showInformationMessage(`Bisect: the first bad commit is ${bad.slice(0, 7)}${subject ? ` "${subject}"` : ''}.`, 'Show in the graph', 'End bisect')
+    .then((choice) => {
+      if (choice === 'Show in the graph') void host.reveal(bad, on);
+      if (choice === 'End bisect') void host.action({ kind: 'bisectReset' }, on);
+    });
 }

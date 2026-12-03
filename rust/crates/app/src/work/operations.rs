@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -38,8 +39,10 @@ pub struct Operations {
     requests: Option<Sender<Request>>,
     /// Where the answers go.
     replies: Sender<Reply>,
-    /// The token of the operation running, which cancels it when the window closes.
+    /// The token that ends the thread, and the operation running, when the window closes.
     cancel: CancelToken,
+    /// The token of the operation running, a new one for each, which **Stop** cancels (`bisect.run`).
+    running: Arc<Mutex<CancelToken>>,
     /// The thread.
     thread: Option<JoinHandle<()>>,
 }
@@ -59,19 +62,27 @@ impl Operations {
         let (requests, requested) = mpsc::channel::<Request>();
         let (replies, answers) = mpsc::channel::<Reply>();
         let cancel = CancelToken::new();
+        let running = Arc::new(Mutex::new(CancelToken::new()));
         let activities = activities.clone();
         let deliver = std::sync::Arc::clone(deliver);
-        let token = cancel.clone();
+        let tokens = (cancel.clone(), Arc::clone(&running));
         let thread = thread::Builder::new()
             .name(String::from("operations"))
-            .spawn(move || serve(&requested, &answers, (&activities, &deliver, &token), &access))
+            .spawn(move || serve(&requested, &answers, (&activities, &deliver, &tokens), &access))
             .ok();
         Operations {
             requests: Some(requests),
             replies,
             cancel,
+            running,
             thread,
         }
+    }
+
+    /// Stops the operation running: the process of the step it runs is ended, with what it started for a step told
+    /// as it prints, and no step after it starts. With none running, it stops nothing.
+    pub fn stop(&self) {
+        self.running.lock().unwrap_or_else(PoisonError::into_inner).cancel();
     }
 
     /// Runs an operation with the answers it is given before it asks, its context taken at this moment, in the local
@@ -99,6 +110,7 @@ impl Operations {
 impl Drop for Operations {
     fn drop(&mut self) {
         self.cancel.cancel();
+        self.stop();
         self.requests = None;
         // An operation waiting for an answer is told the user backed out.
         let _sent = self.replies.send(Reply::Answer(None));
@@ -125,7 +137,7 @@ impl Clock for SystemClock {
 fn serve(
     requests: &Receiver<Request>,
     replies: &Receiver<Reply>,
-    (activities, deliver, cancel): (&Activities, &Deliver, &CancelToken),
+    (activities, deliver, (cancel, running)): (&Activities, &Deliver, &(CancelToken, Arc<Mutex<CancelToken>>)),
     access: &GitHubAccess,
 ) {
     let mut engines: HashMap<PathBuf, Engine> = HashMap::new();
@@ -147,9 +159,18 @@ fn serve(
             engine.find_operations_with(features::operation);
             // The commands of a new worktree run in the Tasks tab, which other operations do not wait for.
             engine.run_tasks(engine::TaskSteps::HandedOver);
+            // What a step told as it prints writes is shown in the Command log as it comes (`log.record`).
+            let told = Arc::clone(deliver);
+            engine.follow_log_with(Arc::new(move |lines| told(Message::FeaturePrinted(lines))));
             engine
         });
-        engine.cancel_with(cancel.clone());
+        // Each operation has a token of its own, so that one stopped leaves the next to run.
+        let token = CancelToken::new();
+        *running.lock().unwrap_or_else(PoisonError::into_inner) = token.clone();
+        if cancel.is_cancelled() {
+            return;
+        }
+        engine.cancel_with(token);
         let operation = features::operation(request.feature.0).map(|(_, operation)| operation);
         let ended = match operation {
             Some(operation) => {
@@ -218,6 +239,7 @@ fn ended_of(feature: FeatureId, result: Result<Finished, EngineError>) -> Ended 
         },
         Ok(Finished::Refused(refusal)) => Ended::Refused(refusal.message, refusal.offer),
         Ok(Finished::BackedOut | Finished::NotConfirmed(_)) => Ended::BackedOut,
+        Err(EngineError::Step(failure)) if failure.cancelled => Ended::Stopped { title: failure.plan },
         Err(EngineError::Step(failure)) => Ended::Failed {
             title: format!("`{}`", failure.failed),
             said: failure.said,

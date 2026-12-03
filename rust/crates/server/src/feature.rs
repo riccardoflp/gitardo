@@ -59,6 +59,9 @@ pub fn run(
         engine.state_read(Arc::clone(&context.repository));
         engine.cancel_with(token.clone());
         engine.run_tasks(tasks);
+        // The lines of a step told as it prints are sent as they are written (`log.record`, 1.23).
+        let (told, repository) = (Arc::clone(&asking), name.clone());
+        engine.follow_log_with(Arc::new(move |lines| told.send_log(&repository, lines)));
         if let Some(host) = host_questions(&asking, &token, &context) {
             engine.ask_host_with(host);
         }

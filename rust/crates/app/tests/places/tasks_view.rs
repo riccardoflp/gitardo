@@ -296,3 +296,49 @@ fn tasks_view__the_tab_is_drawn_with_a_task_running_and_one_ended_in_each_theme(
         window.assert_snapshot(&format!("tasks-tab-ended-{name}"));
     }
 }
+
+#[test]
+fn tasks_view__while_a_bisect_waits_for_an_answer_the_menu_of_a_task_has_bisect_with_this_task() {
+    let check = shell_task("check", ("exit 0", "true"), "");
+    let (mut repository, mut state) = with_tasks(&[check]);
+    let runner = Runner::new();
+    let mut window = Window::new(ThemeName::Dark, WIDE);
+    runner.open(&mut state);
+    let tree = runner.draw(&mut state, &mut window, &[]);
+    right_click(&mut window, &state, row_of(&tree, "check"));
+    let tree = runner.draw(&mut state, &mut window, &[]);
+    assert!(has(&tree, Role::MenuItem, "Copy command"));
+    assert!(
+        !has(&tree, Role::MenuItem, "Bisect with this task"),
+        "no bisect is under way"
+    );
+    // A bisect with a good and a bad commit, which waits for an answer.
+    let good = repository.commit("Add b", &[("b.txt", "b\n")]);
+    let _ = repository.commit("Add c", &[("c.txt", "c\n")]);
+    let bad = repository.commit("Add d", &[("d.txt", "d\n")]);
+    let _ = repository.git(&["bisect", "start", bad.trim(), good.trim()]);
+    let mut state = super::showing(repository.path().to_path_buf());
+    let folder = state.shown_folder().cloned().unwrap();
+    state.persisted.trusted_folders.push(folder);
+    let mut window = Window::new(ThemeName::Dark, WIDE);
+    runner.open(&mut state);
+    let tree = runner.draw(&mut state, &mut window, &[]);
+    right_click(&mut window, &state, row_of(&tree, "check"));
+    let tree = runner.draw(&mut state, &mut window, &[]);
+    assert!(has(&tree, Role::MenuItem, "Bisect with this task"));
+    runner.click(&mut state, &mut window, Role::MenuItem, "Bisect with this task");
+    // The task is the test: nothing is asked, and the plan is shown with its command.
+    let command = if cfg!(windows) { "exit 0" } else { "true" };
+    runner.until(&mut state, "the plan of the bisect", |state| {
+        app::store::feature::plan_shown(state).is_some()
+    });
+    let plan = app::store::feature::plan_shown(&state).unwrap();
+    assert_eq!(plan.title.as_str(), format!("Bisect with `{command}`"));
+    runner.intents(
+        &mut state,
+        vec![views::Intent::Feature(views::feature::FeatureIntent::Confirm(false))],
+    );
+    runner.until(&mut state, "the end of the operation", |state| {
+        state.operations.running.is_none()
+    });
+}

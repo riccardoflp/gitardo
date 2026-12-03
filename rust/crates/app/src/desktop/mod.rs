@@ -305,6 +305,7 @@ impl DesktopWindow {
                 context,
             } => self.run_feature(folder, (feature, preset), *context),
             Effect::ReplyToFeature(reply) => self.operations.reply(reply),
+            Effect::StopFeature => self.operations.stop(),
             Effect::CopyText(text) => self.surface.copy(&text),
             Effect::OpenWindow(folder) => open_window(&folder),
             Effect::ChooseFile {

@@ -162,6 +162,10 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         }
         Message::FeatureAsks(question) => changes::asks(state, *question),
         Message::FeatureConfirms(plan) => feature::confirms(state, *plan),
+        Message::FeaturePrinted(lines) => {
+            state.log.append(lines);
+            Vec::new()
+        }
         Message::FeatureEnded { ended, log } => feature_ended(state, ended, log),
         Message::CommitsRead { job, result } => timeline::commits_read(state, job, result),
         Message::PagesRead { job, result } => timeline::pages_read(state, job, result),
