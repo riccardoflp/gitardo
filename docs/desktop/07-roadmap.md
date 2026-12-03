@@ -2454,7 +2454,7 @@ by name in its details; and the review comments of the pull request of the branc
 Diff page and of the page of a commit they are about, read only. GitLab where its API gives the same. Decision D100,
 questions from Q1846, version 1.21.
 
-## M59 — Staged changes put into the commits that last changed their lines
+## M59 — Staged changes put into the commits that last changed their lines (done)
 
 Asked by the maintainer on 2026-12-03. A review asks for a fix here and a rename there, in a branch of five commits
 not pushed yet: each fix belongs to the commit that wrote the lines it corrects, and adding each by hand with
@@ -2507,6 +2507,32 @@ staged what has no one commit to go to; no commit on a remote branch is ever a t
 absorbed is staged as it was; **Undo** takes the fixup commits back and everything is staged again; **Squash the
 fixups into their commits…** then leaves the two commits with their fixes and no fixup commit; every card of the
 milestone passes its tests.
+
+Built on 2026-12-03, the six phases in order. As built, and short of the plan or of the exit:
+
+- The index is put back with `git reset --quiet <tree> -- :/`, which gives every path what the tree has for it:
+  `git read-tree -m <tree>`, planned at first, refuses a file changed on disk since it was staged.
+- The protocol did not change: the operations, their question, their follow-ups and Undo go through the messages
+  there were, and version 1.22 was not used.
+- In Gitardo Desktop **Absorb staged changes…** is in the context menu of the draft alone, and **Squash the fixups
+  into their commits…** in the menu of a `fixup!` commit and on what the absorb says: neither is in Quick search nor
+  on the heading of the Changes page. With the timeline narrowed so that the draft is not shown, the absorb is not
+  offered.
+- The engine now runs what a plan cleans up also when the plan was cancelled, for every plan: the temporary file of
+  `patch.apply` and the folder of `submodule.remove` are cleaned up then too.
+- The question of the absorb lists the commands without the patches each `git apply` reads, which the lines above
+  them say in words; the Command log has the patches.
+- The dialog of the question in the window has no view snapshot; its words are checked by the tests of the function.
+- `npm run test:e2e`, run once in Xvfb on Linux with the C locale: 100 steps passed, the step of this milestone among
+  them, and 2 failed, *remembers how a conflict is resolved…* and *shows what the rules and the AI propose…*, which
+  this milestone does not touch; they were not tried on the commit before it. With the Italian locale of the machine a
+  third fails, the submodules cloned from a folder, on a sentence of git that is translated.
+- `cargo xtask check`, run once at the end in Xvfb: the rules, `rustfmt` and `clippy` pass; of the tests, 51 of the
+  1,139 of `app/tests/places` fail, none of this milestone: 28 view snapshots that differ by the rows of the branch
+  rail, as they do on the commit before the milestone, those of Git LFS, which is not installed on the machine, and
+  a few of the terminal, of the draft of a message and of `rerere`. The check stops there, so the other crates were
+  run after it with `cargo test --workspace --exclude app`: all pass but the nine of `git` that need Git LFS.
+- Windows and macOS are the pipeline's: the tests ran on Linux, with git 2.56.
 
 ## M60 — A bisect that tests each commit by itself
 

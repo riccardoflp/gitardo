@@ -5277,6 +5277,42 @@ place: the timeline
 show: show where
 Folds the staged changes, or all the changes when nothing is staged, into an earlier commit, and makes the commits after it again.
 In VS Code: the entries of the context menu of a commit in the graph (`commitMenu` in) post `fixup`, which runs it. When the engine's binary is missing, it says so.
+@card extension fixup.read-unpushed-line
+title: The commits not pushed that a fixup can go to
+place: the timeline
+show: none
+The commits from `HEAD` down that no remote has yet and that a rebase can make again: where an absorb may put a change, and where the fixups are squashed in.
+In VS Code: the engine reads it for the operations that use it; the extension does not ask for it.
+@card extension fixup.read-staged-lines
+title: The staged changes, and who last changed their lines
+place: the timeline
+show: none
+What an absorb needs to decide: what is staged, cut into changes of lines, and for each change the commits that last changed, as of `HEAD`, the lines it removes and the lines right before and after it.
+In VS Code: the engine reads it for `fixup.absorb`; the extension does not ask for it.
+@card extension fixup.absorb-targets
+title: The commit each staged change goes to
+place: the timeline
+show: none
+For each staged change, the one commit not pushed that last changed its lines, or why it has none and stays staged.
+In VS Code: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+@card extension fixup.absorb-patches
+title: The patch of the changes of each commit
+place: the timeline
+show: none
+The changes that go to one commit, as a patch `git apply --cached --unidiff-zero` takes, each patch made to apply onto the index the patches before it left.
+In VS Code: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+@card extension fixup.absorb
+title: Absorb the staged changes into the commits that last changed their lines
+place: the timeline
+show: show where
+Puts each staged change, as a fixup commit, on top of the commits not pushed, for the commit that last changed the lines it touches; what has no one commit to go to stays staged. Nothing is rewritten until the fixups are squashed in.
+In VS Code: **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph (`changesMenu` in), offered as in the window, and **Gitardo: Absorb Staged Changes…** in the Command Palette; each sends `feature/run` of `fixup.absorb` at `HEAD`, and the question is a modal message of VS Code with **Absorb**. What it says after is a message with the button **Squash the fixups in**.
+@card extension fixup.autosquash
+title: Squash the fixups into their commits
+place: the timeline
+show: show where
+Folds every `fixup!` commit not pushed into the commit it is for, with one rebase: what an absorb leaves to do, and what fixup commits made in a terminal wait for.
+In VS Code: **Squash the fixups into their commits…** in the context menu of a commit of the graph whose subject starts with `fixup! ` and that an interactive rebase can reach (`commitMenu` in), **Squash the fixups in** on the message after an absorb, and **Gitardo: Squash the Fixups into Their Commits…** in the Command Palette; each sends `feature/run` of `fixup.autosquash` at `HEAD`.
 @card extension drag.list-drop-entries
 title: What a drop offers
 place: the timeline
