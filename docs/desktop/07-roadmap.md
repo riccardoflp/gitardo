@@ -2446,7 +2446,7 @@ its first commit, in place of its paragraph here, as M53 has them. Each is built
 engine under the extension, then the extension
 ([D39](../08-decisions.md#d39--desktop-first-and-a-status-for-each-app)).
 
-## M54 — Who last changed a line, in the Merge page and in the Flow Merge
+## M54 — Who last changed a line, in the Merge page and in the Flow Merge (done)
 
 Asked by the maintainer on 2026-12-03. The hint of M53 on the lines of the current side, of the incoming side and of
 the base in the columns of the Merge page, and of the Flow Merge of the extension: the same commits, the same read,
@@ -2487,6 +2487,25 @@ current side, of the incoming side or of the base that is in a commit shows who 
 summary, the date and the short hash, in the words of the hint of the review, and the link shows that commit in the
 timeline, or in the graph; a line of the result has no hint; one `git blame` runs for a run of lines of a version,
 and none when the page opens; nothing is drawn beside the lines; every card of the milestone passes its tests.
+
+Built on 2026-12-03, the four phases one commit each. What fell short of the exit, and what was decided while
+building:
+
+- A merge and a stash applied are tried on repositories, in both apps and in the engine under the extension. A
+  rebase, a cherry-pick and a revert are tried as the table of `review.blame-places` alone, which the Merge page
+  shares through `model::review::revision_of`.
+- The blames are forgotten when the page reads other versions of its file, not when `HEAD` moves with the versions
+  as they were; in the Flow Merge, when the text of a pane of a side or of the base changes.
+- Each read finds again the operation that stopped and, in a merge, its merge bases, before its one blame (Q1811).
+- In the extension the pointer is not moved by a test: the end-to-end suite asks what the page asks when the pointer
+  rests on a line of the current side and of the incoming side, reads the author in the words of the hint and
+  follows its link to the graph (Q1812). The hint itself, its 400 ms, its place under the line, that it stays under
+  the pointer and its link were looked at by hand, in the page of the Flow Merge loaded in a browser with an
+  extension that answers made for it.
+- The link of the Flow Merge shows the commit in the graph of the repository the graph is on: it does not choose the
+  repository of the file first, as the link of the review does.
+- The hint cannot be opened from the keyboard, in either app (Q1809).
+- The view snapshot of the hint is in the dark theme only.
 
 ## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
 
