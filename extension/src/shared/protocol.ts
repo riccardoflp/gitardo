@@ -6,6 +6,7 @@ import type { LargeFilesAsk, LargeFilesInfo } from './lfs';
 import type { RangeDiffPairs, RangeDiffTarget } from './rangeDiff';
 import type { RepositoryRow, ShownParts } from './repositories';
 import type { TagMarks } from './tagMarks';
+import type { BlameVersion, VersionLines } from './lineBlame';
 import type { Choice, ConflictRef, ConflictReview } from './resolution';
 import type { CommitOptions } from './commitOptions';
 import type { CommitDetail, CommitSignature, FileChange, RepositoryState } from './state';
@@ -682,6 +683,11 @@ export type HostMessage =
   /** What the tab of the review of the conflicts shows. Null, with `error`, when the files could not be read. */
   | { type: 'review'; review: ConflictReview | null; error?: string }
   /**
+   * The lines of a conflict in one version of its file, each with who last changed it, for the hints of the review
+   * (`review.line-blame`). Null when the engine could not say.
+   */
+  | { type: 'lineBlame'; conflict: ConflictRef; version: BlameVersion; lines: VersionLines | null }
+  /**
    * The rows of the Repositories view (`repo.tabs`), sent to it alone, once the repositories of the workspace were
    * looked for and whenever a row says something else, with what the menus of the rows need of the repository shown.
    * Null, with `engineMissing`, when there is no engine to read them with (D49).
@@ -847,6 +853,8 @@ export type WebviewMessage =
   /** Asks the language model about these conflicts, or about all the ones with nothing proposed. */
   | { type: 'askAI'; conflicts?: ConflictRef[] }
   | { type: 'stopAsking' }
+  /** Asks who last changed the lines of a conflict in one version of its file, the first time the pointer rests on one. */
+  | { type: 'getLineBlame'; conflict: ConflictRef; version: BlameVersion }
   /** Asks which language model resolves conflicts, and how much it thinks. */
   | { type: 'chooseConflictModel' }
   /** Opens a file in conflict in the Flow Merge, or in the merge editor, at the line of a conflict. */

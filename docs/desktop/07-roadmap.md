@@ -2369,7 +2369,7 @@ engine says them. Short of the exit, or not measured:
   to QA17, measured again on the quiet machine with `--limits`: a repository chosen again 28 ms, a worktree chosen
   for the first time 16 ms, and 153 ms until it shows what it has checked out, a repository never shown 46 ms. Gitardo Desktop's look is checked by its tests, not timed in a window.
 
-## M53 — Who last changed a line of a conflict, in a hint
+## M53 — Who last changed a line of a conflict, in a hint (done)
 
 Asked by the maintainer on 2026-12-03. In the review of the resolutions, resting the pointer on a line of a conflict
 says who last changed it, when and with which commit: a line of a side, of the base, or of what the rules or the AI
@@ -2411,6 +2411,32 @@ in a commit shows who last changed it, how long ago, the summary and the short h
 in the timeline; a line the AI or the user wrote says it is new and nothing else; one `git blame` runs for a conflict
 and a version, and none when the review opens; nothing is drawn beside the lines; every card of the milestone passes
 its tests.
+
+Built on 2026-12-03, the five phases one commit each. What fell short of the exit, and what was decided while
+building (Q1890–Q1892):
+
+- A merge and a stash applied are tried on repositories, in both apps and in the engine under the extension. A
+  rebase, a cherry-pick and a revert are tried as the table of `review.blame-places` alone, the commit each version
+  is in, with no repository stopped by one of them.
+- In the extension the pointer is not moved by a test: the end-to-end suite asks what the page asks when the pointer
+  rests on a line of the current side, reads the author in the words of the hint and follows its link to the graph;
+  the 400 ms, the place of the hint and that it stays under the pointer were looked at by hand in the preview of the
+  page, in Cards and in Columns (Q1892). Its link says **Show `<short hash>` in the graph** (Q1891).
+- One `git blame` runs for a conflict and a version in Gitardo Desktop, which keeps where the lines are with the page.
+  Under the extension each `read/review.line-blame` also reads the versions of the file and finds the conflict again
+  before its one blame; the tab keeps the answer while the file has the same text, and asks again when it changes.
+- The merge bases, and the parents of the commit brought in, are read with the files of the page each time they are
+  read, not once for the page.
+- A line proposed that is not paired in order with a line of its side is blamed only when one line of that side
+  alone has its text; the 3 lines of the file around a conflict have no hint (Q1800).
+- The view snapshots of the hint are in the dark theme only.
+- `cargo xtask check` on 2026-12-03, on Linux with other builds running: the rules of the workspace, `rustfmt` and
+  `clippy` pass, and every test of the cards of this milestone; of the other tests of the workspace 65 fail on that
+  machine, none of them of the review or of the blame: those of Git LFS, which is not installed there, those that
+  open a window, the drafts of a message, and pictures of the timeline and of the branch rail. `npm test`, `npm run
+  typecheck` and `npm run check:docs` pass. `npm run test:e2e` in Xvfb: 98 steps pass, the one of this milestone
+  among them, and 3 fail, of rerere, of the questions to the AI and of the submodules, as they do there with the
+  extension as it was before this milestone.
 
 ## M54 to M61 — asked on 2026-12-03
 

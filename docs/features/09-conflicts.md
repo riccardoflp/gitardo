@@ -1076,10 +1076,17 @@ is drawn beside the lines
   text at the end of a line of the File page.
 - **Uses**: `review.blame-places`, `blame.read-lines`, `blame.format-line` (for how long ago), the hover of
   `blame.current-line`.
-- **Extension**: a hint of the page in `src/webview/`, in place of the `title` of a line in `conflictCode.tsx` and
-  `ConflictColumns.tsx`; `ConflictReviewTab` asks the engine with `reads.reviewLineBlame(repo, file, conflict, version)`,
-  the read `read/review.line-blame` of the protocol, which answers the lines of that version of the conflict with the
-  blame of each; the link shows the commit in the graph.
+- **Extension**: a hint of the page, `LineHint()` in `src/webview/lineHint.tsx`, in place of the `title` of a line in
+  `conflictCode.tsx` and `ConflictColumns.tsx`; the page asks with the message `getLineBlame` the first time the
+  pointer rests on a line of a conflict and a version, and `ConflictReviewTab.lineBlame` asks the engine with
+  `reads.reviewLineBlame(repo, file, conflict, version)`, the read `read/review.line-blame` of the protocol, which
+  answers the lines of that version of the conflict with the blame of each, and keeps the answer with the tab while
+  the file has the same text and `gitardo.blame.ignoreWhitespaceAndMoves` is the same; `versionOf`, `spotOf` and
+  `hintWords` of `src/shared/lineBlame.ts` tell which version to ask, which of its lines a line shown is and what the
+  hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph of the panel
+  (Q1891). Tested by `test/lineBlame.test.ts` ("says who last changed a line of a side, how long ago and with which
+  commit, and links to it in the graph") and `test/engineLineBlame.test.ts` ("answers the lines of each version of a
+  conflict of a merge, and the hint of a line proposed finds its commit").
 
 What the hint says:
 

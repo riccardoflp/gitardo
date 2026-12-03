@@ -135,6 +135,8 @@ export class ViewMessages {
         return review?.ask(Array.isArray(message.conflicts) ? message.conflicts : undefined);
       case 'stopAsking':
         return review?.stop();
+      case 'getLineBlame':
+        return message.conflict && review?.lineBlame(message.conflict, message.version);
       case 'chooseConflictModel':
         return this.parts.commands.chooseConflictModel(on);
       case 'openConflict':
@@ -182,8 +184,10 @@ export class ViewMessages {
       case 'reveal':
         // In the graph of the group that asks; from a tab of a commit, in the panel, pointed at the repository the commit
         // is of when it shows another.
-        if (this.host.pinned.has(webview)) {
-          if (repo && repo.root !== this.host.followers.repo?.root) await this.parts.repositories.selectRepo(repo.root);
+        // From the review of the conflicts, in the panel too, pointed at the repository of the review.
+        if (this.host.pinned.has(webview) || review) {
+          const shown = review?.repo ?? repo;
+          if (shown && shown.root !== this.host.followers.repo?.root) await this.parts.repositories.selectRepo(shown.root);
           return this.parts.history.reveal(message.hash);
         }
         return this.parts.history.reveal(message.hash, on);

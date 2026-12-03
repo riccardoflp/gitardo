@@ -5,6 +5,7 @@ import { widths, type Side } from './ConflictColumns';
 import { plural } from './conflictCode';
 import { FileIcon } from './FileIcon';
 import { Icon } from './Icon';
+import { keepHintsOf, LineHint } from './lineHint';
 import { loadUiState, onMessage, post, saveUiState } from './vscode';
 import { operationName } from '../shared/state';
 
@@ -258,6 +259,9 @@ export function ConflictsApp() {
   useEffect(() => {
     const stop = onMessage((message) => {
       if (message.type === 'review') {
+        // What was answered of the lines of a conflict that is gone is forgotten.
+        const files = message.review?.files ?? [];
+        keepHintsOf((ref) => files.some((file) => file.path === ref.path && file.conflicts.some((conflict) => conflict.key === ref.key)));
         setReview(message.review);
         setError(message.error);
       }
@@ -352,6 +356,7 @@ export function ConflictsApp() {
 
   return (
     <main className={`conflicts-page${columns ? ' wide' : ''}`}>
+      <LineHint />
       <header className="conflicts-head">
         <h1>
           Conflicts

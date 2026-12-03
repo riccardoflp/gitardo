@@ -3,6 +3,7 @@ import { Columns as Resizer } from '../flow/webview/columns';
 import type { LineOrigin, ProposalLines } from '../shared/proposalLines';
 import type { ReviewConflict } from '../shared/resolution';
 import { Code, numbering, PART } from './conflictCode';
+import type { HintOf } from './lineHint';
 import type { Token } from './syntax';
 
 /** What a side of the conflicts is: its place in the operation, and the branch or commit it comes from. */
@@ -95,14 +96,15 @@ export function Columns(props: {
   colors?: (Token[] | null)[][];
   /** Where each proposed line comes from, when something is proposed. */
   lines: ProposalLines | null;
-  /** The class and the tooltip of each proposed line, as the card has them. */
+  /** The class and the hint of each proposed line, as the card has them, and the hint of each line of a side. */
   kind: (line: string, index: number) => string;
-  title: (line: string, index: number) => string | undefined;
+  hint: (line: string, index: number) => HintOf | undefined;
+  sideHint: (side: 'ours' | 'theirs') => (line: string, index: number) => HintOf | undefined;
   middle: ReactNode;
   /** Keeps the widths once a gutter is let go. */
   onWidths(weights: number[]): void;
 }) {
-  const { conflict, sides, accepted, colors, lines, kind, title, middle, onWidths } = props;
+  const { conflict, sides, accepted, colors, lines, kind, hint, sideHint, middle, onWidths } = props;
   const { proposal } = conflict;
   const fromOurs = lines?.fromOurs ?? [];
   const toTheirs = lines?.toTheirs ?? [];
@@ -190,6 +192,7 @@ export function Columns(props: {
           colors={colors?.[PART.regionOurs]}
           className="body"
           kind={sideKind('ours')}
+          hint={sideHint('ours')}
           onHover={proposal ? hover('ours') : undefined}
         />
         {after(conflict.region.ours)}
@@ -206,7 +209,7 @@ export function Columns(props: {
               colors={colors?.[PART.proposal]}
               className="body"
               kind={(line, index) => `${kind(line, index)}${lit('proposed', index)}`}
-              title={title}
+              hint={hint}
               onHover={hover('proposed')}
             />
             {after(proposal.text)}
@@ -225,6 +228,7 @@ export function Columns(props: {
           colors={colors?.[PART.regionTheirs]}
           className="body"
           kind={sideKind('theirs')}
+          hint={sideHint('theirs')}
           onHover={proposal ? hover('theirs') : undefined}
         />
         {after(conflict.region.theirs)}

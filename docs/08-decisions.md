@@ -6407,3 +6407,10 @@ maintainer answers otherwise.
 - **Q1890** — `blame.read-lines`: its card gave the answer as `Vec<Option<BlameLine>>`, which has no room for the
   text of each line that its rules ask for. Built as `Vec<BlamedLine>`, each with the text of the line and its blame,
   and the card says so.
+- **Q1891** — `review.line-blame`: the link of the hint says **Show `<short hash>` in the timeline** in Gitardo
+  Desktop. The extension has no timeline: should its link say the same words? Built as **Show `<short hash>` in the
+  graph**, the word of the extension for where it shows the commit.
+- **Q1892** — `review.line-blame`: the end-to-end suite of the extension speaks to the views with their messages, and
+  cannot move a pointer over a page. Its step asks what the page asks when the pointer rests on a line of the current
+  side, and reads the author in the words the hint is made of; the pointer itself, the 400 ms and the place of the
+  hint are not tested in the extension. Should `npm run test:ui` rest on a line? Not built.

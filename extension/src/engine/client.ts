@@ -27,6 +27,7 @@ import {
   type Answer,
   type AskParams,
   type BlameLine,
+  type ReviewLineBlame,
   type BranchLog,
   type Bytes,
   type CommitAsked,
@@ -475,6 +476,14 @@ export class EngineClient {
   /** Who last changed each line of a file; null when git cannot blame it (`blame.read-file`). */
   blameFile(repository: string, path: string, revision: string | null, contents: Bytes | null, signal?: AbortSignal): Promise<Array<BlameLine | null> | null> {
     return this.read(ReadMethod.blameFile, repository, { path, revision, contents }, signal);
+  }
+
+  /**
+   * The lines of one version of a conflict, found by its fingerprint, each with who last changed it
+   * (`review.line-blame`, 1.16).
+   */
+  reviewLineBlame(repository: string, path: string, conflict: string, version: 'current' | 'incoming' | 'base', signal?: AbortSignal): Promise<ReviewLineBlame> {
+    return this.read(ReadMethod.reviewLineBlame, repository, { path, conflict, version }, signal);
   }
 
   /** Every name a file had, the newest first (`file-history.read-names`). */

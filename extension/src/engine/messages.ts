@@ -38,9 +38,10 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * steps: `first` in `repository/open`, `read/repo.read-first`, and the reason `rest` of `repository/state`, the whole
  * state read behind the first step answered (milestone M50); 1.15 has `repository/gitFolderChanged`, what the engine
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
- * which it looks at again every two seconds (milestone M52).
+ * which it looks at again every two seconds (milestone M52); 1.16 has the read `read/review.line-blame`, the lines of
+ * one version of a conflict with who last changed each (milestone M53).
  */
-export const PROTOCOL = '1.15';
+export const PROTOCOL = '1.16';
 
 /** The names of the methods. */
 export const Method = {
@@ -338,6 +339,7 @@ export const ReadMethod = {
   compareRevision: 'read/compare.resolve-revision',
   blameLine: 'read/blame.read-line',
   blameFile: 'read/blame.read-file',
+  reviewLineBlame: 'read/review.line-blame',
   fileNames: 'read/file-history.read-names',
   committedLines: 'read/file-history.read-committed-lines',
   reflog: 'read/reflog.read',
@@ -486,6 +488,16 @@ export interface Version {
 export type BlameLine =
   | { kind: 'notCommitted' }
   | { kind: 'committed'; commit: string; author: string; authorTime: number; summary: string; previous: { commit: string; path: string } | null };
+
+/**
+ * The lines of a conflict in one version of its file, each with the commit that last changed it, null when the version
+ * is in no commit or the commit has the line otherwise; `above` is how many of them are before the first line between
+ * the markers (`read/review.line-blame`, 1.16).
+ */
+export interface ReviewLineBlame {
+  above: number;
+  lines: { text: string; blame: { commit: string; author: string; authorTime: number; summary: string } | null }[];
+}
 
 /** Lines of a file, from 1, the end in. */
 export interface LineRange {

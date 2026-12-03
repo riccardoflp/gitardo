@@ -20,6 +20,7 @@ import type {
   TakeRequest,
 } from './messages';
 import type { Hosting, HostingService } from '../shared/hosting';
+import type { BlameVersion, VersionLines } from '../shared/lineBlame';
 import {
   type ComparedSides,
   type ShownBlameLine,
@@ -370,6 +371,22 @@ export class Reads {
     const contents = asked.contents === undefined ? null : bytesOf(asked.contents);
     const read = await this.client().blameLine(repo.root, file, line, contents);
     return read && blameLine(read);
+  }
+
+  /**
+   * The lines of one version of a conflict, found by its fingerprint in the file as it is now, each with the commit
+   * that last changed it: where they are in the commit of that version, and that the commit has them as they are
+   * shown, are the engine's to tell (`review.line-blame`, `review.blame-places`, `blame.read-lines`).
+   */
+  async reviewLineBlame(repo: Repository, file: string, conflict: string, version: BlameVersion): Promise<VersionLines> {
+    const read = await this.client().reviewLineBlame(repo.root, file, conflict, version);
+    return {
+      above: read.above,
+      lines: read.lines.map((line) => ({
+        text: line.text,
+        blame: line.blame && { hash: line.blame.commit, author: line.blame.author, date: line.blame.authorTime, summary: line.blame.summary },
+      })),
+    };
   }
 
   /** Who last changed each line of a file, the first one at 0; null for a file that is in no commit. */

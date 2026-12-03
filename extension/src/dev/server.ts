@@ -470,6 +470,11 @@ async function main() {
       case 'stopAsking':
         pretended.clear();
         return review();
+      case 'getLineBlame': {
+        const print = message.conflict.key.slice(message.conflict.key.indexOf(':') + 1);
+        const lines = repo ? await reads.reviewLineBlame(repo, message.conflict.path, print, message.version).catch(() => null) : null;
+        return [{ type: 'lineBlame', conflict: message.conflict, version: message.version, lines }];
+      }
       case 'chooseResolution': {
         const id = `${message.conflict.path}\0${message.conflict.key.slice(message.conflict.key.indexOf(':') + 1)}`;
         if (message.choice) chosen.set(id, message.choice);

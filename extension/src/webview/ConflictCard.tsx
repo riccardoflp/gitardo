@@ -9,6 +9,9 @@ import { Icon } from './Icon';
 import { sideChanges } from './sideChanges';
 import { useColors } from './syntax';
 import { post } from './vscode';
+import { takenOutBy, type ShownConflict, type ShownLine } from '../shared/lineBlame';
+import type { HintOf } from './lineHint';
+import type { ChangedLine } from './sideChanges';
 
 /** How a side is named in a sentence: its branch or commit when it is known, else what it is. */
 const named = (side: Side) => side.name ?? `the ${side.role.toLowerCase()} side`;
@@ -324,7 +327,13 @@ export function Conflict(props: {
     return found;
   }, [warnings]);
   const kind = (_line: string, index: number) => `${ORIGIN_CLASS[lines?.origins[index] ?? 'blank']}${warned.has(index) ? ' warned' : ''}`;
-  const title = (_line: string, index: number) => lineTitle(lines?.origins[index], warned.get(index), sides);
+  // What tells where the lines shown are in the commits, for the hint of each (`review.line-blame`).
+  const shownConflict = useMemo<ShownConflict>(() => ({ regionAbove: conflict.line - 1 - (proposal?.from ?? conflict.line - 1), lines }), [conflict.line, proposal?.from, lines]);
+  const blamed = (line: ShownLine, first: string | null = null): HintOf => ({ first, blame: { ref, conflict: shownConflict, line } });
+  const hint = (_line: string, index: number) => blamed({ part: 'proposed', index }, lineTitle(lines?.origins[index], warned.get(index), sides) ?? null);
+  const sideHint = (part: 'column' | 'side') => (side: 'ours' | 'theirs') => (_line: string, index: number) => blamed({ part, side, index });
+  const changeHint = (side: 'ours' | 'theirs') => (line: ChangedLine) =>
+    blamed({ part: 'change', side, kind: line.kind, index: line.index }, line.kind === 'removed' ? takenOutBy(named(sides[side === 'ours' ? 0 : 1])) : null);
   const numbers = numbering(conflict);
   const open = (editor: 'flowMerge' | 'mergeEditor' | 'text') => post({ type: 'openConflict', path: file.path, line: conflict.line, editor });
   const thinking = asking?.state === 'waiting' || asking?.state === 'thinking';
@@ -403,19 +412,24 @@ export function Conflict(props: {
       {showBase && conflict.base !== null && (
         <div className="side base">
           <div className="side-label">Base · before either side changed it</div>
-          <Code text={conflict.base} first={changes ? changes.beforeLine + linesOf(changes.before).length : conflict.line} colors={colors?.[PART.base]} />
+          <Code
+            text={conflict.base}
+            first={changes ? changes.beforeLine + linesOf(changes.before).length : conflict.line}
+            colors={colors?.[PART.base]}
+            hint={(_line, index) => blamed({ part: 'base', index })}
+          />
         </div>
       )}
 
       {columns ? (
-        editor || <Columns conflict={conflict} sides={sides} accepted={accepted} colors={colors} lines={lines} kind={kind} title={title} middle={nothing} onWidths={onWidths} />
+        editor || <Columns conflict={conflict} sides={sides} accepted={accepted} colors={colors} lines={lines} kind={kind} hint={hint} sideHint={sideHint('column')} middle={nothing} onWidths={onWidths} />
       ) : (
         <>
           {editor ||
             (proposal ? (
               <div className={`proposal ${proposal.source}`} key={`${proposal.source}:${proposal.text}`}>
                 <Code text={conflict.before} first={numbers.before} colors={colors?.[PART.before]} className="around" />
-                <Code text={proposal.text} first={numbers.start} colors={colors?.[PART.proposal]} className="resolved" kind={kind} title={title} />
+                <Code text={proposal.text} first={numbers.start} colors={colors?.[PART.proposal]} className="resolved" kind={kind} hint={hint} />
                 <Code text={conflict.after} first={numbers.after(proposal.text)} colors={colors?.[PART.after]} className="around" />
               </div>
             ) : (
@@ -426,17 +440,17 @@ export function Conflict(props: {
               <div className="side ours">
                 <SideLabel side={sides[0]} />
                 {changes && changed?.ours ? (
-                  <Changes changes={changes} lines={changed.ours} side="ours" colors={colors} />
+                  <Changes changes={changes} lines={changed.ours} side="ours" colors={colors} hint={changeHint('ours')} />
                 ) : (
-                  <Code text={conflict.ours} first={conflict.line} colors={colors?.[PART.ours]} />
+                  <Code text={conflict.ours} first={conflict.line} colors={colors?.[PART.ours]} hint={sideHint('side')('ours')} />
                 )}
               </div>
               <div className="side theirs">
                 <SideLabel side={sides[1]} />
                 {changes && changed?.theirs ? (
-                  <Changes changes={changes} lines={changed.theirs} side="theirs" colors={colors} />
+                  <Changes changes={changes} lines={changed.theirs} side="theirs" colors={colors} hint={changeHint('theirs')} />
                 ) : (
-                  <Code text={conflict.theirs} first={conflict.line} colors={colors?.[PART.theirs]} />
+                  <Code text={conflict.theirs} first={conflict.line} colors={colors?.[PART.theirs]} hint={sideHint('side')('theirs')} />
                 )}
               </div>
             </div>

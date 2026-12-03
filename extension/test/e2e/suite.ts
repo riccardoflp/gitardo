@@ -16,6 +16,8 @@ import { samePath } from '../../src/shared/paths';
 import { WORKTREE, type CompareMode, type CompareSide, type Filter, type HostMessage, type RebaseStep, type RepoState, type SentState, type ToViews, type ViewKind, type WebviewMessage } from '../../src/shared/protocol';
 import type { Hosting } from '../../src/shared/hosting';
 import type { ConflictReview } from '../../src/shared/resolution';
+import { blameOf, hintWords, type ShownConflict } from '../../src/shared/lineBlame';
+import { proposalLines } from '../../src/shared/proposalLines';
 import { subjectAndBody } from '../../src/shared/message';
 import { buildLabels } from '../../src/webview/labels';
 import { recentBranches } from '../../src/shared/refs';
@@ -4075,6 +4077,33 @@ export async function run(): Promise<void> {
       // Nothing is written until a resolution is accepted there.
       assert.equal(read('c.txt'), marked);
       assert.deepEqual(state().conflictFiles, both);
+
+      // Resting on a line of the current side asks the engine who last changed the lines of its conflict, once, and the
+      // hint says the author, how long ago and the summary, with a link that shows the commit in the graph
+      // (`review.line-blame`).
+      const rested = shown.files[1].conflicts[0];
+      const ref = { path: 'd.txt', key: rested.key };
+      const [author, hash] = (await git(app, ['log', '-1', '--format=%an%x00%H', 'main', '--', 'd.txt'])).stdout.trim().split('\0');
+      type Blamed = Extract<HostMessage, { type: 'lineBlame' }>;
+      const blamedLines = () => posted.filter((message): message is Blamed => message.type === 'lineBlame' && message.conflict.key === rested.key);
+      await internals.onMessage(view('conflicts'), { type: 'getLineBlame', conflict: ref, version: 'current' });
+      const blamed = (await until('who last changed the lines', () => blamedLines()[0])).lines;
+      const where: ShownConflict = {
+        regionAbove: rested.line - 1 - (rested.proposal?.from ?? rested.line - 1),
+        lines: proposalLines(rested.region.ours, rested.region.theirs, rested.proposal?.text ?? '', rested.base),
+      };
+      const hint = hintWords(null, blameOf({ part: 'column', side: 'ours', index: 0 }, 'ONE', where, blamed));
+      assert.match(hint.said ?? '', new RegExp(`^${author}, .+ • Beside, ours$`));
+      assert.equal(hint.link, `Show ${hash.slice(0, 7)} in the graph`);
+      // The line proposed that comes from that side says so first, and has the same blame under it.
+      assert.equal(blameOf({ part: 'proposed', index: 0 }, 'ONE', where, blamed)?.hash, hash);
+      // Asked again, the tab answers what it kept.
+      await internals.onMessage(view('conflicts'), { type: 'getLineBlame', conflict: ref, version: 'current' });
+      await until('the answer kept', () => blamedLines().length === 2);
+      assert.deepEqual(blamedLines()[1].lines, blamed);
+      // Its link shows the commit in the graph.
+      await internals.onMessage(view('conflicts'), { type: 'reveal', hash: hint.hash ?? '' });
+      await until('the commit shown in the graph', () => posted.some((outgoing) => outgoing.type === 'reveal' && outgoing.hash === hash));
       await vscode.commands.executeCommand('workbench.action.closeAllEditors');
 
       asked.length = 0;

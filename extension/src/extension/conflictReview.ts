@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { CONFLICT_SIDES, applyReplacements, conflictCount, type ConflictPlan } from '../shared/conflicts';
 import { samePath } from '../shared/paths';
 import { fingerprint, reviewFiles } from '../shared/review';
+import type { BlameVersion, VersionLines } from '../shared/lineBlame';
 import { partialResolution, type ConflictAnswer } from '../shared/conflictPrompt';
 import type { EngineClient } from '../engine/client';
 import { conflictPlans, deletedConflicts, recordedConflicts } from '../engine/conflictPlans';
@@ -63,6 +64,11 @@ export class ConflictReviewTab implements vscode.Disposable {
   private cancel?: vscode.CancellationTokenSource;
   private timer?: NodeJS.Timeout;
   private reading?: Promise<void>;
+  /**
+   * Who last changed the lines of each conflict in each version of its file, once asked for, with the text of the file
+   * it was asked of: kept while the tab is open and the file is as it was (`review.line-blame`).
+   */
+  private readonly blames = new Map<string, { text: string; lines: Promise<VersionLines | null> }>();
   private readonly disposables: vscode.Disposable[] = [];
 
   constructor(
@@ -81,6 +87,8 @@ export class ConflictReviewTab implements vscode.Disposable {
       answers.onDidChange((root) => samePath(root, repo.root) && this.schedule()),
       choices.onDidChange((root) => samePath(root, repo.root) && this.send()),
       vscode.lm.onDidChangeChatModels(() => void this.reload()),
+      // Another `blame.ignoreWhitespaceAndMoves` blames other commits.
+      vscode.workspace.onDidChangeConfiguration((event) => event.affectsConfiguration('gitardo.blame.ignoreWhitespaceAndMoves') && this.blames.clear()),
     );
     this.panel.onDidDispose(() => {
       this.stop();
@@ -219,6 +227,29 @@ export class ConflictReviewTab implements vscode.Disposable {
     const print = ref.key.slice(ref.key.indexOf(':') + 1);
     if (choice) choices.set(this.repo.root, ref.path, print, choice);
     else choices.delete(this.repo.root, ref.path, print);
+  }
+
+  /**
+   * Sends the tab who last changed the lines of a conflict in one version of its file: asked of the engine the first
+   * time, with one `git blame`, and kept until the file is read with another text.
+   */
+  async lineBlame(ref: ConflictRef, version: BlameVersion): Promise<void> {
+    await this.reading;
+    const print = ref.key.slice(ref.key.indexOf(':') + 1);
+    const text = this.plans.find((plan) => plan.path === ref.path)?.text;
+    if (text === undefined) return;
+    const id = `${ref.path}\0${print}\0${version}`;
+    let kept = this.blames.get(id);
+    if (kept?.text !== text) {
+      // A read that fails says nothing of the lines, and is asked again the next time.
+      const lines = reads.reviewLineBlame(this.repo, ref.path, print, version).catch(() => {
+        if (this.blames.get(id)?.lines === lines) this.blames.delete(id);
+        return null;
+      });
+      kept = { text, lines };
+      this.blames.set(id, kept);
+    }
+    this.host.post({ type: 'lineBlame', conflict: ref, version, lines: await kept.lines }, this.webview);
   }
 
   /** Shows each file beside what the proposals accepted would make of it. */

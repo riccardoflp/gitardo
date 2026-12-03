@@ -5490,6 +5490,18 @@ place: the Conflicts page
 show: none
 What one side of a conflict changed of the base, as a diff shows it, numbered as in the file.
 In VS Code: `sideChanges` in and `Changes` in, in TypeScript, with up to 3 lines of the file before and after, numbered as with that side in place of the conflict.
+@card extension review.blame-places
+title: Where a line of a conflict is in the commits
+place: the Conflicts page
+show: none
+Tells, for a line a conflict shows, which commit has it and at which line of the file there, so that it can be blamed.
+In VS Code: the engine's, asked with the blame itself through the read `read/review.line-blame` of the protocol (1.16): its answer has the lines of the conflict in one version, and how many of them are above the markers, from which `spotOf` in tells which of them a line shown is, as the engine does for the window.
+@card extension review.line-blame
+title: Who last changed a line of a conflict
+place: the Conflicts page
+show: none
+Resting the pointer on a line of a conflict says, in a hint, who last changed it, when and with which commit. Nothing is drawn beside the lines.
+In VS Code: a hint of the page, in, in place of the `title` of a line in and; the page asks with the message `getLineBlame` the first time the pointer rests on a line of a conflict and a version, and `ConflictReviewTab.lineBlame` asks the engine with, the read `read/review.line-blame` of the protocol, which answers the lines of that version of the conflict with the blame of each, and keeps the answer with the tab while the file has the same text and `gitardo.blame.ignoreWhitespaceAndMoves` is the same; `versionOf`, `spotOf` and `hintWords` of tell which version to ask, which of its lines a line shown is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph of the panel. Tested by ("says who last changed a line of a side, how long ago and with which commit, and links to it in the graph") and ("answers the lines of each version of a conflict of a merge, and the hint of a line proposed finds its commit").
 @card extension review.fingerprint
 title: The same conflict, wherever it is
 place: the Conflicts page
@@ -5871,6 +5883,11 @@ title: Who last changed one line
 place: the Files page
 show: none
 Entry points: none: used by `blame.current-line`.
+@card extension blame.read-lines
+title: Who last changed some lines of a file as a commit has it
+place: the Files page
+show: none
+In VS Code: the engine's, run by the read `read/review.line-blame` of the protocol (1.16), which answers its lines with those of the conflict.
 @card extension blame.current-line
 title: The blame of the line under the cursor
 place: the Files page

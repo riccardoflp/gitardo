@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ConflictChanges, ReviewConflict } from '../shared/resolution';
 import { linesOf } from '../shared/proposalLines';
 import { Piece } from './FileChanges';
+import { hintHandlers, type HintOf } from './lineHint';
 import type { ChangedLine } from './sideChanges';
 import type { Token } from './syntax';
 
@@ -10,21 +11,22 @@ import type { Token } from './syntax';
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /**
- * Lines of code, in the colors of the theme once they are known, each with the class `kind` gives it and the tooltip
- * `title` gives it, and numbered from `first` when it is given.
+ * Lines of code, in the colors of the theme once they are known, each with the class `kind` gives it and the hint
+ * `hint` gives it, which opens once the pointer rests on the line (`review.line-blame`), and numbered from `first` when
+ * it is given.
  */
 export function Code(props: {
   text: string;
   first?: number;
   colors?: (Token[] | null)[];
   kind?: (line: string, index: number) => string;
-  title?: (line: string, index: number) => string | undefined;
+  hint?: (line: string, index: number) => HintOf | undefined;
   className?: string;
   caret?: boolean;
   /** What is done when the pointer comes onto a line, or leaves the lines with null. */
   onHover?: (index: number | null) => void;
 }) {
-  const { text, first, colors, kind, title, className, caret, onHover } = props;
+  const { text, first, colors, kind, hint, className, caret, onHover } = props;
   const lines = linesOf(text);
   if (!lines.length && !caret) return <div className={`code-lines empty-lines ${className ?? ''}`}>Nothing: the lines are deleted</div>;
   // The lines are as wide as the longest of them, for their colors to go all the way when the lines scroll sideways.
@@ -34,8 +36,13 @@ export function Code(props: {
         {lines.map((line, index) => {
           const pieces = colors?.[index];
           const content = pieces ? pieces.map((token, piece) => <Piece key={piece} token={token} />) : line || ' ';
+          const hinted = hintHandlers(hint?.(line, index), line);
+          const enter = (event: { currentTarget: HTMLElement }) => {
+            onHover?.(index);
+            hinted.onMouseEnter?.(event);
+          };
           return (
-            <div key={index} className={`code-line ${kind?.(line, index) ?? ''}`} title={title?.(line, index)} onMouseEnter={onHover && (() => onHover(index))}>
+            <div key={index} className={`code-line ${kind?.(line, index) ?? ''}`} onMouseEnter={enter} onMouseLeave={hinted.onMouseLeave}>
               {first === undefined ? (
                 content
               ) : (
@@ -107,6 +114,8 @@ function Marked({ text, tokens, words }: { text: string; tokens?: Token[] | null
  */
 interface ChangeRow {
   kind: ChangedLine['kind'] | 'around' | 'skipped';
+  /** The hint of the row, when it is a line a commit may have (`review.line-blame`). */
+  hint?: HintOf;
   gutter: string;
   text: string;
   tokens?: Token[] | null;
@@ -143,8 +152,15 @@ export const PART = {
  * A side as what it changed of the base: the lines it took out, with a minus, over the ones it wrote in their place,
  * with a plus, and the words that changed marked in both, between the lines of the file around them.
  */
-export function Changes(props: { changes: ConflictChanges; lines: ChangedLine[]; side: 'ours' | 'theirs'; colors?: (Token[] | null)[][] }) {
-  const { changes, lines, side, colors } = props;
+export function Changes(props: {
+  changes: ConflictChanges;
+  lines: ChangedLine[];
+  side: 'ours' | 'theirs';
+  colors?: (Token[] | null)[][];
+  /** The hint of each line of what the side changed. */
+  hint?: (line: ChangedLine) => HintOf | undefined;
+}) {
+  const { changes, lines, side, colors, hint } = props;
   // The lines after are numbered as the file would be with this side in place of the conflict, as the proposal is.
   const afterLine = changes.beforeLine + linesOf(changes.before).length + linesOf(changes[side]).length;
   const rows: ChangeRow[] = [
@@ -155,6 +171,7 @@ export function Changes(props: { changes: ConflictChanges; lines: ChangedLine[];
       text: line.text,
       tokens: (line.kind === 'removed' ? colors?.[PART.changesBase] : colors?.[side === 'ours' ? PART.changesOurs : PART.changesTheirs])?.[line.index],
       words: line.words,
+      hint: hint?.(line),
     })),
     ...aroundLines(changes.after, afterLine, colors?.[PART.changesAfter]),
   ];
@@ -167,7 +184,7 @@ export function ChangeLines({ rows, titles }: { rows: ChangeRow[]; titles: Parti
     <div className="code-lines changes">
       <div className="code-width">
         {rows.map((row, index) => (
-          <div key={index} className={`code-line ${row.kind}`}>
+          <div key={index} className={`code-line ${row.kind}`} {...hintHandlers(row.hint, row.text)}>
             <span className="gutter" title={titles[row.kind]}>
               {row.gutter}
             </span>
