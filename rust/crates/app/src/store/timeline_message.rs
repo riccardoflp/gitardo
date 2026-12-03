@@ -7,7 +7,7 @@ use model::graph::Row;
 use super::message::{JobId, Message};
 
 /// The job whose worker has nothing more to say once this message came: every job that answers, but a read of the
-/// timeline whose page has more pages after it.
+/// timeline whose page has more pages after it, and the numbers of the Insights page while git still prints.
 #[must_use]
 pub fn job_done(message: &Message) -> Option<JobId> {
     let follows = |result: &Result<CommitPage, String>| result.as_ref().is_ok_and(|page| page.follows);
@@ -36,6 +36,9 @@ pub fn job_done(message: &Message) -> Option<JobId> {
             (!follows).then_some(*job)
         }
         Message::FileSearch { job, answer } => answer.is_last().then_some(*job),
+        Message::InsightsSaid(job, said) => {
+            matches!(**said, crate::work::insights::InsightsSaid::Ended(_)).then_some(*job)
+        }
         // Every other message is not the end of a job the workers keep a token for.
         _ => None,
     }

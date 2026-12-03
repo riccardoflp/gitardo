@@ -129,6 +129,8 @@ enum TabCommand {
     LookAfter,
     /// **Large files…** (`lfs.page`).
     LargeFiles,
+    /// **Insights…** (`insights.page`).
+    Insights,
     /// **Remember how conflicts are resolved…**, or the same ticked, which turns it off (`rerere.turn-on`,
     /// `rerere.turn-off`).
     RememberResolutions,
@@ -256,6 +258,10 @@ pub(super) fn row_menu((index, tab): (usize, &TabEntry), ui: &mut Ui<'_>, respon
             crate::text::lfs::MENU_ENTRY,
             TabCommand::LargeFiles,
         )),
+        MenuEntry::Item(icons::without_icon(
+            crate::text::insights::MENU_ENTRY,
+            TabCommand::Insights,
+        )),
     ]);
     entries.extend(repository_entries(tab));
     let run = |feature| {
@@ -276,6 +282,7 @@ pub(super) fn row_menu((index, tab): (usize, &TabEntry), ui: &mut Ui<'_>, respon
         TabCommand::LookAfter if tab.looked_after == Some(true) => run("upkeep.stop-background"),
         TabCommand::LookAfter => run("upkeep.start-background"),
         TabCommand::LargeFiles => Some(Intent::LargeFiles(crate::lfs::LargeFilesIntent::OpenForTab(index))),
+        TabCommand::Insights => Some(Intent::Insights(crate::insights::InsightsIntent::OpenForTab(index))),
         TabCommand::RememberResolutions => Some(remember_resolutions(tab.remembers_resolutions == Some(true))),
     }
 }

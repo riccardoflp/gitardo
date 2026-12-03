@@ -87,6 +87,7 @@ fn reads(effects: &[Effect]) -> Vec<PathBuf> {
             | JobKind::ReadNewWorktrees { .. }
             | JobKind::ReadRangeDiff { .. }
             | JobKind::ReadLargeFiles(..)
+            | JobKind::ReadInsights { .. }
             | JobKind::ReadIgnored { .. }
             | JobKind::ReadBlame { .. }
             | JobKind::CountConflicts { .. } => None,
@@ -250,6 +251,10 @@ fn not_listed(job: JobId, kind: &JobKind) -> Message {
                 look: None,
             }),
         };
+    }
+    if let JobKind::ReadInsights { .. } = kind {
+        let ended = crate::work::insights::InsightsSaid::Ended(Ok(model::insights::Numbers::default()));
+        return Message::InsightsSaid(job, Box::new(ended));
     }
     if let JobKind::ReadLargeFiles(..) = kind {
         return Message::LargeFilesRead(job, Box::new(Ok(crate::work::large_files::LargeFilesRead::default())));

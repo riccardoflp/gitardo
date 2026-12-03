@@ -125,6 +125,7 @@ fn choose(state: &mut State, choice: QuickChoice) -> Vec<Effect> {
             vec![Intent::WorktreeSetup(views::worktree_setup::SetupIntent::Open)]
         }
         QuickCommand::LargeFiles => vec![Intent::LargeFiles(views::lfs::LargeFilesIntent::Open)],
+        QuickCommand::Insights => vec![Intent::Insights(views::insights::InsightsIntent::Open)],
         _ => Vec::new(),
     };
     intents

@@ -166,6 +166,8 @@ pub enum QuickCommand {
     ChooseWhatNewWorktreesGet,
     /// **Large Files (Git LFS)…**: the Large files page (`lfs.page`).
     LargeFiles,
+    /// **Insights**: the Insights page (`insights.page`).
+    Insights,
     /// **Show file history** (`file-history.file`), for the File page in front.
     ShowFileHistory,
     /// **Show history of selected lines** (`file-history.lines`).
@@ -192,7 +194,7 @@ pub enum QuickCommand {
 
 impl QuickCommand {
     /// Every command, in the order Quick search lists them: those that run now first.
-    pub const ALL: [QuickCommand; 69] = [
+    pub const ALL: [QuickCommand; 70] = [
         QuickCommand::OpenTimeline,
         QuickCommand::GoToCommit,
         QuickCommand::OpenCommitAsPage,
@@ -224,6 +226,7 @@ impl QuickCommand {
         QuickCommand::SearchInFiles,
         QuickCommand::ChooseWhatNewWorktreesGet,
         QuickCommand::LargeFiles,
+        QuickCommand::Insights,
         QuickCommand::ShowFileHistory,
         QuickCommand::ShowLinesHistory,
         QuickCommand::ToggleFileBlame,
@@ -278,6 +281,7 @@ impl QuickCommand {
                     | QuickCommand::SearchInFiles
                     | QuickCommand::ChooseWhatNewWorktreesGet
                     | QuickCommand::LargeFiles
+                    | QuickCommand::Insights
             )
     }
 

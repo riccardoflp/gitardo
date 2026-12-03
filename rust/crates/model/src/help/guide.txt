@@ -3655,6 +3655,12 @@ title: The commits of each week, as bars that fit
 place: the window
 show: none
 Turns the commits counted in each week into the bars the page draws, oldest first, with no week left out and never more bars than fit.
+@card desktop insights.page
+title: The Insights page
+place: the window
+show: page
+A page with the numbers of the history of what is checked out, of a branch, or of a folder or a file of it, over the last 30 days, 90 days, year, or all of it: the commits by week, the files changed most often, and the people who changed them, each with their commits and the lines added and removed.
+Entry points: **Insights…** in the context menu of the row of a repository in **Repositories** (`repo.tabs`); **Insights** in Quick search; **Insights** in the context menu of a folder or a file of the Files page, for that folder or file; **Insights of this file** in the menu of a file of the page itself.
 @card extension repo.read-repositories
 title: Find the repositories of a workspace
 place: Repositories, in the side column

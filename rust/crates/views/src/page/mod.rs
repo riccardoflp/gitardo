@@ -53,6 +53,8 @@ pub enum Page {
     RangeDiff,
     /// The Large files page (`lfs.page`).
     LargeFiles,
+    /// The Insights page (`insights.page`).
+    Insights,
 }
 
 impl Page {
@@ -76,6 +78,7 @@ impl Page {
             Page::Help => crate::text::help::PAGE,
             Page::RangeDiff => crate::text::range_diff::PAGE,
             Page::LargeFiles => crate::text::lfs::PAGE,
+            Page::Insights => crate::text::insights::PAGE,
         }
     }
 }
@@ -123,6 +126,8 @@ pub enum PageState<'a> {
     RangeDiff(crate::range_diff::RewriteState<'a>),
     /// The Large files page.
     LargeFiles(crate::lfs::LfsPageState<'a>),
+    /// The Insights page.
+    Insights(crate::insights::InsightsPageState<'a>),
 }
 
 impl<'a> PageState<'a> {
@@ -147,6 +152,7 @@ impl<'a> PageState<'a> {
             PageState::Help(_) => Page::Help,
             PageState::RangeDiff(_) => Page::RangeDiff,
             PageState::LargeFiles(_) => Page::LargeFiles,
+            PageState::Insights(_) => Page::Insights,
         }
     }
 
@@ -162,7 +168,8 @@ impl<'a> PageState<'a> {
             | PageState::Files(_)
             | PageState::Search(_)
             | PageState::Help(_)
-            | PageState::LargeFiles(_) => self.page().title(),
+            | PageState::LargeFiles(_)
+            | PageState::Insights(_) => self.page().title(),
             PageState::Diff(diff) => diff.title,
             PageState::Compare(compare) => compare.title,
             PageState::CompareBeside(beside) => beside.diff.title,
@@ -276,6 +283,7 @@ pub fn host_view(state: &PageHostState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
         PageState::Help(help) => crate::help::page_view(help, ui),
         PageState::RangeDiff(rewrite) => crate::range_diff::page(rewrite, ui),
         PageState::LargeFiles(large) => crate::lfs::page(large, ui),
+        PageState::Insights(insights) => crate::insights::page(insights, ui),
     }));
     // `Alt+Left` is read after the page, which may use it in a field.
     if state.has_trail && trail::is_back_pressed(ui) {

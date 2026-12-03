@@ -17,7 +17,7 @@ use super::menu::operation_icon;
 use super::*;
 
 /// The items made without an icon, by the file that makes them and the words it gives them, and why no icon says them.
-const WITHOUT_ICON: [(&str, &str, &str); 17] = [
+const WITHOUT_ICON: [(&str, &str, &str); 20] = [
     ("lfs/page.rs", "words::LOCK", "a lock of Git LFS: no icon says it"),
     (
         "lfs/page.rs",
@@ -74,6 +74,21 @@ const WITHOUT_ICON: [(&str, &str, &str); 17] = [
         "tasks/groups.rs",
         "words::RUN_ALL",
         "the tasks of a group run: no icon says it",
+    ),
+    (
+        "repo/tabs.rs",
+        "crate::text::insights::MENU_ENTRY",
+        "the page of the numbers of a repository: no icon says it",
+    ),
+    (
+        "files/mod.rs",
+        "crate::text::insights::COMMAND",
+        "the numbers of a folder or a file: no icon says them",
+    ),
+    (
+        "insights/lists.rs",
+        "words::OF_THIS_FILE",
+        "the numbers of a file: no icon says them",
     ),
 ];
 

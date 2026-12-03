@@ -187,20 +187,32 @@ changed them, each with their commits and the lines added and removed.
   closed, and nothing is sent anywhere: the numbers are counted on this computer from what git prints.
 - The bars and the rows are drawn with what the window draws its other rows with: rectangles in the colors of the
   theme, and text. No library of charts.
+- As built, the read runs on a worker of the window (`app::work::insights::read_insights`), which sends the numbers
+  so far as they come and the last ones when git ends; the store keeps them with the page of each tab of a
+  repository (`app::store::insights`), and the numbers of a read no longer wanted are left aside. The span chosen
+  stays for the next opening while the window is open; the branch and the path do not. The button of the branch says
+  **What is checked out** or the short name of the branch chosen, and its list is a menu, which scrolls when the
+  branches are many. The span chosen is the button on the ground of buttons, the others are words alone. A week with
+  no commit is a line of the color of borders. The entries **Insights…**, **Insights** and **Insights of this file**
+  have no icon, since none of those drawn says numbers. A click on a person puts **Author** and the name in the
+  search box and lists their commits (`git log --author` with the name, as the search does, which finds a name that
+  holds it too); the funnel of the box stays as it was. The Activity tab says the read as **Counting what the
+  commits changed**.
 
 Acceptance:
 
-- [ ] In a repository with commits of two authors over two files, the page lists both files with their commits and
+- [x] In a repository with commits of two authors over two files, the page lists both files with their commits and
       lines, both people, and says the totals in its line.
-- [ ] **30 days** chosen with a commit of 40 days ago and one of today counts one commit, and the bars are 5.
-- [ ] Choosing another span while a read runs cancels it and starts another; closing the page cancels the read, and
+- [x] **30 days** chosen on a Wednesday, with a commit of two days before and one of 40 days before that, counts
+      one commit, and the bars are the 5 of the weeks the 30 days touch.
+- [x] Choosing another span while a read runs cancels it and starts another; closing the page cancels the read, and
       numbers that come after are not shown.
-- [ ] A click on a file narrows the timeline to the history of that file; a click on a person shows the commits by
+- [x] A click on a file narrows the timeline to the history of that file; a click on a person shows the commits by
       that author as a list.
-- [ ] **Insights** on the folder `src` in the Files page opens the page of `src`, which lists only the files under
+- [x] **Insights** on the folder `src` in the Files page opens the page of `src`, which lists only the files under
       it and the people who changed them; **Whole repository** goes back to all of it.
-- [ ] Choosing a branch in the head counts the history of that branch.
-- [ ] **Insights…** in the menu of the row of a repository opens the page, and Quick search has **Insights**.
-- [ ] The page matches its snapshots in the dark and the light theme, with numbers and with no commit in the span.
+- [x] Choosing a branch in the head counts the history of that branch.
+- [x] **Insights…** in the menu of the row of a repository opens the page, and Quick search has **Insights**.
+- [x] The page matches its snapshots in the dark and the light theme, with numbers and with no commit in the span.
 - [ ] Extension: **Gitardo: Insights** opens the tab of the repository, which lists the files changed most often and
       the people, and a click on a file shows its history in the graph.

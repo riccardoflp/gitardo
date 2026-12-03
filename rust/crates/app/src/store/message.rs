@@ -245,6 +245,8 @@ pub enum Message {
     },
     /// A job that read Git LFS and the files it stores for the Large files page is done, with what it read (`lfs.page`).
     LargeFilesRead(JobId, Box<Result<crate::work::large_files::LargeFilesRead, String>>),
+    /// The job that counts the history for the Insights page says its numbers so far, or ended (`insights.page`).
+    InsightsSaid(JobId, Box<crate::work::insights::InsightsSaid>),
     /// A job that read the settings of new worktrees, and what git ignores, for their page is done
     /// (`worktree-setup.page`).
     NewWorktreesRead {

@@ -57,6 +57,8 @@ pub const SEARCHING_FILES: &str = "Searching the files";
 pub const LOOKING_AT_IGNORED: &str = "Looking at what git ignores";
 /// What the Large files page reads (`lfs.page`).
 pub const READING_LARGE_FILES: &str = "Reading the files stored with Git LFS";
+/// What the Insights page reads (`insights.page`).
+pub const COUNTING_HISTORY: &str = "Counting what the commits changed";
 /// Why git is asked which files it ignores: the files not saved (`changes.unsaved`), and the files that changed
 /// (`repo.watch-changes`).
 pub const CHECKING_IGNORED: &str = "Asking git which files it ignores";

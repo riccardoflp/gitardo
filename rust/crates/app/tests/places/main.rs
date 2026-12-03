@@ -69,6 +69,7 @@ mod histories;
 mod history;
 mod ignore;
 mod image;
+mod insights;
 mod inspector;
 mod inspector_files;
 mod islands;
