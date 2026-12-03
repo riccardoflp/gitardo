@@ -743,8 +743,8 @@ earns it.
 | --- | --- | --- | --- | --- |
 | [`explain.changes`](22-explain-with-ai.md#explainchanges--explain-with-ai) | Explain with AI | Operation | Specified | Planned |
 | [`explain.release-notes`](22-explain-with-ai.md#explainrelease-notes--draft-release-notes-with-ai) | Draft release notes with AI | Operation | Specified | Planned |
-| [`explain.read-material`](22-explain-with-ai.md#explainread-material--read-what-is-explained) | Read what is explained | Read | Specified | Planned |
-| [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Specified | Planned |
+| [`explain.read-material`](22-explain-with-ai.md#explainread-material--read-what-is-explained) | Read what is explained | Read | Built | Planned |
+| [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Built | Planned |
 | [`explain.ask`](22-explain-with-ai.md#explainask--ask-what-the-commits-do) | Ask what the commits do | Read | Specified | Planned |
 | [`explain.page`](22-explain-with-ai.md#explainpage--the-page-of-an-explanation) | The page of an explanation | View | Specified | Planned |
 

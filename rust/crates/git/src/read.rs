@@ -12,6 +12,7 @@ pub mod conflicts;
 pub mod details;
 pub mod diff;
 mod existing;
+pub mod explain;
 pub(crate) mod fields;
 pub mod file_history;
 pub mod file_search;

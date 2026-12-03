@@ -17,6 +17,7 @@ pub mod contract;
 pub mod details;
 pub mod diff;
 pub mod drag;
+pub mod explain;
 pub mod file_history;
 pub mod file_search;
 pub mod file_view;
