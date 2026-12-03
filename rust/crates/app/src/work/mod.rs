@@ -2,6 +2,7 @@
 //! cancels it and an entry among the activities, and send back the message of its result.
 
 pub mod ai;
+mod ai_history;
 pub mod blame;
 mod commands;
 pub mod compare;

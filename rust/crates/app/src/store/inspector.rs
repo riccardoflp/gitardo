@@ -272,3 +272,12 @@ pub fn details_state<'a>(state: &'a State, selected: Option<SelectedDetails<'a>>
         },
     }
 }
+
+/// The details of a commit were read: for the files of a stash when its list asked for them, else for the inspector.
+pub fn read(state: &mut State, job: JobId, result: Result<Option<Box<CommitDetail>>, String>) -> Vec<Effect> {
+    if super::stashes::is_files_read(state, job) {
+        super::stashes::files_read(state, job, result)
+    } else {
+        details_read(state, job, result)
+    }
+}

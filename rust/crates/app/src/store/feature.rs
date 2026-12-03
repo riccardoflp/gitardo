@@ -485,3 +485,9 @@ fn remember_values(state: &mut State, values: &std::collections::BTreeMap<String
     remember_inputs(&mut state.persisted.branch_inputs, &folders, values);
     Some(Effect::WritePersisted(state.persisted.clone()))
 }
+
+/// A step told as it prints wrote lines: they are in the log at once (`bisect.run`).
+pub fn printed(state: &mut State, lines: Vec<engine::LogEntry>) -> Vec<Effect> {
+    state.log.append(lines);
+    Vec::new()
+}

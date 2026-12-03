@@ -250,3 +250,14 @@ pub fn blame_read(state: &mut State, job: JobId, result: Result<BlameAnswer, Str
 pub fn shows_file(state: &State, id: FilePageId) -> bool {
     state.blames.pages.get(&id).is_some_and(|page| page.lines.is_some())
 }
+
+/// Who last changed lines was read: those of a file, of a conflict of the review, or of a version in the Merge page.
+pub fn reads(state: &mut State, message: crate::store::Message) -> Vec<Effect> {
+    use crate::store::Message;
+    match message {
+        Message::BlameRead { job, result } => blame_read(state, job, result),
+        Message::LinesBlameRead { job, result } => crate::store::review::lines_blame_read(state, job, result),
+        Message::MergeLinesBlameRead { job, result } => crate::store::merge_page::lines_blame_read(state, job, result),
+        _ => Vec::new(), // No other message is given to it.
+    }
+}

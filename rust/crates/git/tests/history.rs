@@ -15,10 +15,10 @@ mod file_history;
 mod fixup;
 #[path = "history/golden.rs"]
 mod golden;
-#[path = "history/merge_line_blame.rs"]
-mod merge_line_blame;
 #[path = "history/insights.rs"]
 mod insights;
+#[path = "history/merge_line_blame.rs"]
+mod merge_line_blame;
 #[path = "history/rebase.rs"]
 mod rebase;
 #[path = "history/reflog_and_bisect.rs"]

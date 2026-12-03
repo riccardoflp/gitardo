@@ -162,19 +162,13 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         }
         Message::FeatureAsks(question) => changes::asks(state, *question),
         Message::FeatureConfirms(plan) => feature::confirms(state, *plan),
-        Message::FeaturePrinted(lines) => {
-            state.log.append(lines);
-            Vec::new()
-        }
+        Message::FeaturePrinted(lines) => feature::printed(state, lines),
         Message::FeatureEnded { ended, log } => feature_ended(state, ended, log),
         Message::CommitsRead { job, result } => timeline::commits_read(state, job, result),
         Message::PagesRead { job, result } => timeline::pages_read(state, job, result),
         Message::TimelineRead { job, result } => timeline::timeline_read(state, job, result),
         Message::Searched { job, result } => search::searched(state, job, result),
-        Message::DetailsRead { job, result } if stashes::is_files_read(state, job) => {
-            stashes::files_read(state, job, result)
-        }
-        Message::DetailsRead { job, result } => inspector::details_read(state, job, result),
+        Message::DetailsRead { job, result } => inspector::read(state, job, result),
         Message::CommitPageRead { job, result } => commit_page::page_read(state, job, result),
         Message::SignatureRead { job, result } => signature::signature_read(state, job, result),
         Message::RemoteTagsRead(job, result) => tag_marks::remote_tags_read(state, job, result),
@@ -191,9 +185,10 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         Message::ConflictsCounted { job, result } => conflicts::counted(state, job, result),
         message @ (Message::FilesRead { .. } | Message::NewWorktreesRead { .. }) => files_page::read(state, message),
         Message::RangeDiffRead { job, result } => range_diff::pairs_read(state, job, result),
-        Message::BlameRead { job, result } => blame::blame_read(state, job, result),
-        Message::LinesBlameRead { job, result } => review::lines_blame_read(state, job, result),
-        Message::MergeLinesBlameRead { job, result } => merge_page::lines_blame_read(state, job, result),
+        message
+        @ (Message::BlameRead { .. } | Message::LinesBlameRead { .. } | Message::MergeLinesBlameRead { .. }) => {
+            blame::reads(state, message)
+        }
         Message::LargeFilesRead(job, result) => large_files::read(state, job, *result),
         Message::InsightsSaid(job, said) => insights::said(state, job, *said),
         Message::IgnoredRead { job, result } => reads::ignored_read(state, job, result),
