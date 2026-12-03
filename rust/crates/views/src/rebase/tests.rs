@@ -191,6 +191,19 @@ fn fixup_commit__on_the_commit_checked_out_the_entry_is_not_there() {
 }
 
 #[test]
+fn fixup_autosquash__the_entry_is_on_a_fixup_commit_of_the_line_and_on_no_other() {
+    let mut rows = line();
+    if let Some(Row::Commit(commit)) = rows.get_mut(1) {
+        commit.subject = String::from("fixup! Commit b");
+    }
+    let mut repository = repository('e');
+    assert!(entries(&repository, &rows, 'd').contains(&(String::from(words::SQUASH_FIXUPS), Some("fixup.autosquash"))));
+    assert!(!offers(&repository, &rows, 'c', words::SQUASH_FIXUPS));
+    repository.operation = Some(model::state::Operation::Rebase);
+    assert!(!offers(&repository, &rows, 'd', words::SQUASH_FIXUPS));
+}
+
+#[test]
 fn squash_commits__selecting_b_and_d_without_c_is_not_offered() {
     let rows = line();
     let repository = repository('e');

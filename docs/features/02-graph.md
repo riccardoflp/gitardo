@@ -772,7 +772,7 @@ the same action draws, so that the eye finds an action in a long menu and one me
   timeline** the Timeline's, **Compare with…** the icon of Compare, wherever the item is. An item that runs an
   operation takes its icon from `operation_icon`, so that the menu of a branch, of its label and of a drop agree.
 - An item that no icon says clearly has none: the operations that rewrite the history (rebase, reset, squash, split,
-  fixup, the interactive rebase page), **Apply patch…**, **Switch identity…**, **Synchronize URLs from .gitmodules**,
+  fixup, absorb and the squash of its fixups, the interactive rebase page), **Apply patch…**, **Switch identity…**, **Synchronize URLs from .gitmodules**,
   **Go to line**, and the items of the menus that list values (the action of a step of a rebase, the value of a
   setting, a font, a page of the way back). Its words start where those of the items with an icon do.
 - An item that switches or chooses (the switches of the menu of the view, the kinds of references shown, the order of a

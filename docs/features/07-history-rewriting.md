@@ -1484,16 +1484,19 @@ Rules:
 - The **line** is what `fixup.read-unpushed-line` gives: a fixup of a commit that is pushed, or before a merge, is
   not squashed, and stays a commit.
 - A commit of the line is a fixup when its subject starts with `fixup! `. What it is for is its subject without
-  every `fixup! ` it starts with: the commits of the line older than it whose subject is that text, or starts with
-  it, or whose hash starts with it, as git matches them.
-- The rebase starts at the parent of the oldest commit any fixup of the line is for.
+  every `fixup! ` it starts with: the commits of the line older than it whose subject starts with that text, or
+  whose hash starts with it, as git matches them.
+- The rebase starts at the parent of the oldest commit any fixup of the line is for, which may be older than the one
+  git then puts a fixup under when two subjects start alike: the commits between are made again unchanged.
+- The target of the entry is not read: on any `fixup!` commit it squashes every fixup of the line.
 
 Acceptance:
 
 - [ ] With `fixup! Add a` on top of *Add b* on top of *Add a*, none pushed, the plan is the rebase from the parent
       of *Add a*, and it is asked first.
-- [ ] Run on a repository after an absorb into two commits, it leaves the two commits with their fixes, no `fixup!`
-      commit, and the files as they were.
+- [ ] Run on a repository after an absorb into three commits, it leaves the three commits with their fixes, no
+      `fixup!` commit, and the files as they were.
+- [ ] A fixup made in a terminal is squashed too, and Undo after the squash brings the fixup commits back.
 - [ ] With the commit a fixup is for the first of the repository, the rebase runs with `--root`.
 - [ ] A fixup of a pushed commit alone is refused, and nothing runs.
 - [ ] With a `squash!` commit in the line after the oldest target, it is refused with its sentence.

@@ -7,6 +7,8 @@ pub const SQUASH_INTO_PREVIOUS: &str = "Squash into the commit before it\u{2026}
 pub const SPLIT_THIS_COMMIT: &str = "Split this commit\u{2026}";
 /// **Add staged changes to this commit (fixup)** in the menu of a commit (`fixup.commit`).
 pub const FIXUP_STAGED: &str = "Add staged changes to this commit (fixup)";
+/// **Squash the fixups into their commits…** in the menu of a `fixup!` commit (`fixup.autosquash`).
+pub const SQUASH_FIXUPS: &str = "Squash the fixups into their commits\u{2026}";
 /// **Add all changes to this commit (fixup)** in the menu of a commit, when nothing is staged (`fixup.commit`).
 pub const FIXUP_ALL: &str = "Add all changes to this commit (fixup)";
 /// **Edit this commit (interactive rebase)…** in the menu of the commit checked out (`rebase.todo-page`).

@@ -1760,6 +1760,14 @@ Puts each staged change, as a fixup commit, on top of the commits not pushed, fo
 Entry points: **Absorb staged changes…** in the context menu of the draft of the timeline (`graph.uncommitted-row`).
 Offered when: something is staged, there is a commit, no file is in conflict, and no operation is under way.
 Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve the conflicts first.*; with nothing staged, *Stage the changes to absorb first.*; before the first commit, *There is no commit to absorb into yet.*; when no change has a target, *No staged change has one commit not pushed that last changed its lines.*, followed by the reason when all stay for one reason; when what is staged, `HEAD` or the commits not pushed are no longer what the question showed, *The staged changes are no longer what was shown. Try again.*
+@card desktop fixup.autosquash
+title: Squash the fixups into their commits
+place: the timeline
+show: show where
+Folds every `fixup!` commit not pushed into the commit it is for, with one rebase: what an absorb leaves to do, and what fixup commits made in a terminal wait for.
+Entry points: **Squash the fixups in**, on what `fixup.absorb` says once it ran; **Squash the fixups into their commits…** in the context menu of a commit of the timeline whose subject starts with `fixup! `.
+Offered when: the commit has a line to `HEAD` (`rebase.find-line-before-head`), and no operation or bisect is under way.
+Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve the conflicts first.*; when no `fixup!` commit of the line has its commit in it, *No fixup commit has its commit among the commits not pushed.*; when a `squash!` or an `amend!` commit is among the commits it would make again, *A squash! or amend! commit is among them, which wants a message typed: use the interactive rebase.*.
 @card desktop drag.list-drop-entries
 title: What a drop offers
 place: the timeline

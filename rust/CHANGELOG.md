@@ -8,6 +8,11 @@
   that is pushed or before a merge, or beside a line a later commit changed, and a file that is new, deleted or
   binary, stay staged. No commit is rewritten, and **Undo** takes the fixup commits back with everything staged
   again. When a step fails, what was not absorbed is staged as it was.
+- **Squash the fixups into their commits…** in the context menu of a `fixup!` commit, and **Squash the fixups in**
+  on what an absorb says once it ran, fold every `fixup!` commit not pushed into the commit it is for with one
+  `git rebase --autosquash`, after asking: those an absorb made and those made in a terminal. A fixup of a commit
+  that is pushed stays a commit, and a `squash!` or `amend!` commit among them is left to the interactive rebase.
+  **Undo** takes the rebase back.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

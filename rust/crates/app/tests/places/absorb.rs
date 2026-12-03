@@ -236,3 +236,58 @@ fn fixup_absorb__when_the_index_changed_after_the_question_nothing_runs() {
         "M  a.txt\nM  b.txt\nA  later.txt\n"
     );
 }
+
+#[test]
+fn fixup_autosquash__after_an_absorb_leaves_the_commits_with_their_fixes_and_no_fixup_commit() {
+    let repository = three_ahead();
+    stage_three_changes(&repository);
+    let staged = repository.git(&["show", ":a.txt"]);
+    let mut state = showing(repository.path().to_path_buf());
+    let driver = OperationsDriver::new();
+    let _absorbed = run_until_ended((&driver, &mut state), "fixup.absorb", |_| {});
+    let _squashed = run_until_ended((&driver, &mut state), "fixup.autosquash", |_| {});
+    assert_eq!(subjects(&repository), ["Change a", "Add b", "Add a", "Add the readme"]);
+    assert_eq!(repository.git(&["show", "HEAD:a.txt"]), staged);
+    let added = repository.git(&["show", "HEAD~2:a.txt"]);
+    assert!(added.contains("\n2\n") && added.contains("\n9\n"), "{added}");
+    assert_eq!(repository.git(&["show", "HEAD~1:b.txt"]), "1\ntwo\n");
+    assert_eq!(repository.git(&["status", "--porcelain"]), "");
+}
+
+#[test]
+fn fixup_autosquash__what_stayed_staged_comes_back_not_staged_and_undo_brings_the_fixups_back() {
+    let repository = three_ahead();
+    stage_three_changes(&repository);
+    stage(&repository, &[("README.md", "Gitardo\nA client for Git\n")]);
+    let mut state = showing(repository.path().to_path_buf());
+    let driver = OperationsDriver::new();
+    let _absorbed = run_until_ended((&driver, &mut state), "fixup.absorb", |_| {});
+    let with_fixups = repository.git(&["rev-parse", "HEAD"]);
+    let _squashed = run_until_ended((&driver, &mut state), "fixup.autosquash", |_| {});
+    assert_eq!(subjects(&repository).len(), 4);
+    assert_eq!(repository.git(&["status", "--porcelain"]), " M README.md\n");
+    let _undone = run_until_ended((&driver, &mut state), "undo.last", |_| {});
+    assert_eq!(repository.git(&["rev-parse", "HEAD"]), with_fixups);
+    assert_eq!(subjects(&repository)[0], "fixup! Change a");
+}
+
+#[test]
+fn fixup_autosquash__squashes_a_fixup_made_in_a_terminal_and_leaves_one_of_a_pushed_commit() {
+    let repository = three_ahead();
+    stage(&repository, &[("b.txt", "1\ntwo\n")]);
+    let _fixup = repository.git(&["commit", "--quiet", "--fixup=HEAD~1"]);
+    stage(&repository, &[("README.md", "Gitardo\nA client for Git\n")]);
+    let _of_pushed = repository.git(&["commit", "--quiet", "--fixup=HEAD~4"]);
+    let mut state = showing(repository.path().to_path_buf());
+    let driver = OperationsDriver::new();
+    let _squashed = run_until_ended((&driver, &mut state), "fixup.autosquash", |_| {});
+    assert_eq!(
+        subjects(&repository),
+        ["fixup! Add the readme", "Change a", "Add b", "Add a", "Add the readme"]
+    );
+    assert_eq!(repository.git(&["show", "HEAD~2:b.txt"]), "1\ntwo\n");
+    assert_eq!(
+        repository.git(&["rev-parse", "HEAD~4"]),
+        repository.git(&["rev-parse", "origin/main"])
+    );
+}
