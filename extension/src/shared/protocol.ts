@@ -592,6 +592,11 @@ export type Action =
   | { kind: 'commit'; message: string; amend: boolean; options?: CommitOptions; start?: CommitOptions }
   /** Folds the staged changes, or all changes when nothing is staged, into an earlier commit. `isRoot`: that commit has no parent. */
   | { kind: 'fixup'; hash: string; isRoot: boolean }
+  /**
+   * Puts each staged change, as a fixup commit, on the commit not pushed that last changed its lines (`fixup.absorb`),
+   * or folds the fixup commits not pushed into the commits they are for (`fixup.autosquash`).
+   */
+  | { kind: 'absorb' | 'squashFixups' }
   /** Marks a commit for `git bisect`, starting one if needed. Without `hash` it marks the commit being tested. */
   | { kind: 'bisect'; mark: 'good' | 'bad' | 'skip'; hash?: string }
   | { kind: 'bisectReset' }

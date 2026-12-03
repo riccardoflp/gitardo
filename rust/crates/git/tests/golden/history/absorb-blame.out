@@ -1,0 +1,32 @@
+d47b2ab573a4f3579b2ad419a8446ce3b0db27b3 1 1 1
+author Test Author
+author-mail <author@example.com>
+author-time 1735689600
+author-tz +0000
+committer Test Author
+committer-mail <author@example.com>
+committer-time 1735689600
+committer-tz +0000
+summary Add the notes
+boundary
+filename my notés.txt
+	one
+94597f06d202d6687b17da812f5f9f6df2e55a34 2 2 1
+author Test Author
+author-mail <author@example.com>
+author-time 1735689660
+author-tz +0000
+committer Test Author
+committer-mail <author@example.com>
+committer-time 1735689660
+committer-tz +0000
+summary Fix: the notes
+previous d47b2ab573a4f3579b2ad419a8446ce3b0db27b3 my notés.txt
+filename my notés.txt
+	2
+d47b2ab573a4f3579b2ad419a8446ce3b0db27b3 3 3 1
+	three
+94597f06d202d6687b17da812f5f9f6df2e55a34 5 5 1
+	5
+d47b2ab573a4f3579b2ad419a8446ce3b0db27b3 6 6 1
+	six

@@ -286,9 +286,18 @@ describe('menu of the changes that are not committed', () => {
       'Stash staged changes…',
       'Stage all changes',
       'Unstage all changes',
+      'Absorb staged changes…',
       'Discard all changes…',
     ]);
     expect(changes(workingTreeOf({ unstaged: [file('a.txt')] }))).toEqual(['Stash changes…', 'Stage all changes', 'Discard all changes…']);
+  });
+
+  it('absorbs the staged changes only with a commit to absorb into, no conflict and nothing under way', () => {
+    const staged = workingTreeOf({ staged: [file('a.txt')] });
+    expect(changes(staged)).toContain('Absorb staged changes…');
+    expect(changes(staged, { head: headAt(null) })).not.toContain('Absorb staged changes…');
+    expect(changes(staged, { operation: 'rebase' })).not.toContain('Absorb staged changes…');
+    expect(changes(workingTreeOf({ staged: [file('a.txt')], conflicted: [{ path: 'c.txt', kind: 'bothModified' }] }))).not.toContain('Absorb staged changes…');
   });
 
   it('leaves out stashing before the first commit, staging over conflicts, and discarding during a merge', () => {
@@ -314,6 +323,15 @@ describe('changing the message of a commit', () => {
     expect(canReword('b', repo({ head: headAt('b', 'main'), rows: rows.slice(2) }))).toBe(true);
     expect(labels(commitMenu(rows[1], repo(), tools))).toContain('Edit message…');
     expect(labels(commitMenu(rows[2], repo(), tools))).not.toContain('Edit message…');
+  });
+
+  it('offers to squash the fixups in on a fixup commit of the line before HEAD, and on no other commit', () => {
+    const fixup = { ...rows[1], subject: 'fixup! Add a' };
+    const withFixup = repo({ rows: [rows[0], fixup, rows[2], rows[3]] });
+    const squash = 'Squash the fixups into their commits…';
+    expect(labels(commitMenu(fixup, withFixup, tools))).toContain(squash);
+    expect(labels(commitMenu(rows[0], withFixup, tools))).not.toContain(squash);
+    expect(labels(commitMenu(fixup, { ...withFixup, operation: 'rebase' } as RepoState, tools))).not.toContain(squash);
   });
 });
 

@@ -189,6 +189,26 @@ pub fn lines_arguments(request: &BlameLinesRequest) -> Vec<OsString> {
     words
 }
 
+/// The commit of each line a blame named, by the number of the line in the file blamed; a line not committed yet is
+/// left out (`fixup.read-staged-lines`).
+///
+/// # Errors
+///
+/// When a group cannot be read.
+pub(crate) fn parse_line_commits(
+    output: &[u8],
+) -> Result<std::collections::BTreeMap<usize, model::CommitId>, GitError> {
+    let blame = parse_groups(output)?;
+    let mut commits = std::collections::BTreeMap::new();
+    for group in &blame.groups {
+        let Some(commit) = &group.commit else { continue };
+        for line in group.first_line..group.first_line.saturating_add(group.count) {
+            let _ = commits.insert(line, commit.clone());
+        }
+    }
+    Ok(commits)
+}
+
 /// The options the reads share: `-w -M` when whitespace and moves do not count, and `--contents -` with the text on
 /// standard input.
 fn options(whitespace: Whitespace, contents: Option<&[u8]>) -> Vec<OsString> {

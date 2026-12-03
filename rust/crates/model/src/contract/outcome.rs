@@ -386,6 +386,12 @@ pub enum Query {
         /// The remote, by its name.
         remote: String,
     },
+    /// What is staged, cut into changes of lines, with the commits that last changed the lines of each
+    /// (`fixup.read-staged-lines`), for `fixup.absorb`. The answer is [`super::Answer::StagedLines`].
+    StagedLines,
+    /// The commits from `HEAD` down that no remote has, as far as the first merge (`fixup.read-unpushed-line`), for
+    /// `fixup.autosquash`. The answer is [`super::Answer::Commits`].
+    UnpushedLine,
 }
 
 /// Why a feature does not run, in words for the user, with what may be done instead.

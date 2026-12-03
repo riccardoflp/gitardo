@@ -29,6 +29,17 @@
   thread on GitHub. The bubble is on the line only while the line is the one the comment was written on, by its number
   and its text, in the working tree, the index, what is checked out and the commits of the pull request. The comments
   are read once such a page is shown, again after two minutes, and nothing is written to GitHub.
+- **Absorb staged changes…** in the context menu of the draft puts each staged change, as a fixup commit, on the
+  commit not pushed that last changed the lines it touches, found by `git blame`. It first shows which change goes to
+  which commit, what stays staged and why, and the commands; a change whose lines are of several commits, of a commit
+  that is pushed or before a merge, or beside a line a later commit changed, and a file that is new, deleted or
+  binary, stay staged. No commit is rewritten, and **Undo** takes the fixup commits back with everything staged
+  again. When a step fails, what was not absorbed is staged as it was.
+- **Squash the fixups into their commits…** in the context menu of a `fixup!` commit, and **Squash the fixups in**
+  on what an absorb says once it ran, fold every `fixup!` commit not pushed into the commit it is for with one
+  `git rebase --autosquash`, after asking: those an absorb made and those made in a terminal. A fixup of a commit
+  that is pushed stays a commit, and a `squash!` or `amend!` commit among them is left to the interactive rebase.
+  **Undo** takes the rebase back.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

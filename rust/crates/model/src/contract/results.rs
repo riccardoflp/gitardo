@@ -130,6 +130,15 @@ impl Answers {
         }
     }
 
+    /// What is staged, with who last changed its lines, read under a key.
+    #[must_use]
+    pub fn staged_lines(&self, key: AnswerKey) -> Option<&crate::fixup::StagedLines> {
+        match self.get(key)? {
+            Answer::StagedLines(staged) => Some(staged),
+            _ => None, // Any other kind of answer is no reading of what is staged.
+        }
+    }
+
     /// The messages read under a key.
     #[must_use]
     pub fn messages(&self, key: AnswerKey) -> Option<&[String]> {

@@ -4,6 +4,7 @@
 
 #![cfg(test)]
 
+mod absorb;
 mod ai;
 mod explain;
 mod feature;

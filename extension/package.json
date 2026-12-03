@@ -449,6 +449,16 @@
         "category": "Gitardo"
       },
       {
+        "command": "gitardo.absorbStaged",
+        "title": "Absorb Staged Changes…",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.squashFixups",
+        "title": "Squash the Fixups into Their Commits…",
+        "category": "Gitardo"
+      },
+      {
         "command": "gitardo.loadMoreHistory",
         "title": "Load More History",
         "category": "Gitardo"

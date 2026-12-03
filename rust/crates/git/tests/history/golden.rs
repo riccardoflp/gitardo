@@ -16,6 +16,7 @@ use git::read::blame::{
     parse_file, parse_lines,
 };
 use git::read::file_history::{NamesRequest, names_arguments, parse_name_changes};
+use git::read::fixup::{blame_arguments, parse_blamed_lines};
 use git::read::rebase::{PushedRequest, parse_pushed, pushed_arguments};
 use git::read::reflog::{ReflogRequest, parse_positions, positions_arguments};
 use git::read::search::{MatchesRequest, matches_arguments, parse_matches};
@@ -218,4 +219,28 @@ fn rebase_read_pushed__golden_remote_branches_of_a_commit() {
     };
     record("pushed", repository, b"");
     check("pushed", |output| Ok::<_, GitError>(parse_pushed(output)));
+}
+
+#[test]
+fn fixup_read_staged_lines__golden_commits_of_two_ranges_of_a_blame() {
+    let change = |old_start: usize, old_count: usize| model::fixup::StagedChange {
+        place: model::fixup::ChangeLines {
+            old_start,
+            old_count,
+            ..model::fixup::ChangeLines::default()
+        },
+        ..model::fixup::StagedChange::default()
+    };
+    let repository = || {
+        let mut repository = Repository::new();
+        let _ = repository.commit(
+            "Add the notes",
+            &[("my notés.txt", "one\ntwo\nthree\nfour\nfive\nsix\n")],
+        );
+        let _ = repository.commit("Fix: the notes", &[("my notés.txt", "one\n2\nthree\nfour\n5\nsix\n")]);
+        let arguments = blame_arguments("my notés.txt", &[change(2, 1), change(5, 0)]);
+        (repository, arguments)
+    };
+    record("absorb-blame", repository, b"");
+    check("absorb-blame", parse_blamed_lines);
 }

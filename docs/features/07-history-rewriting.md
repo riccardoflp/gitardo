@@ -1228,6 +1228,290 @@ Acceptance:
       asks, even with `gitardo.commandPreview` set to `off`; then *Add b* has the new `b.txt`, and `later.txt` is still
       there.
 
+### `fixup.read-unpushed-line` — The commits not pushed that a fixup can go to
+
+The commits from `HEAD` down that no remote has yet and that a rebase can make again: where an absorb may put a
+change, and where the fixups are squashed in.
+
+- **Kind**: Read
+- **Function**: `git::read::fixup::read_unpushed_line(git, request) -> Result<Vec<Commit>, GitError>`
+- **Entry points**: none: used by `fixup.read-staged-lines` and `fixup.autosquash`.
+- **Reads**: `git log -z --format=… --first-parent HEAD --not --remotes --`, each commit with its parents and its
+  subject.
+- **Extension**: the engine reads it for the operations that use it; the extension does not ask for it.
+
+Rules:
+
+- The commits are given newest first, from `HEAD`, each the first parent of the one before.
+- A commit that a remote branch of any remote has is pushed: it and every commit before it are left out
+  ([D101](../08-decisions.md#d101--staged-changes-are-absorbed-as-fixup-commits-by-blame-and-squashed-in-when-the-user-says-so-proposed), Q1858).
+- The line ends before the first commit with two parents or more: a merge, and what is before it, are left out
+  (Q1859).
+- Before the first commit there is no line.
+
+Acceptance:
+
+- [ ] With `origin/main` two commits behind `HEAD`, the two commits after it are given, newest first, each with its
+      subject.
+- [ ] A commit that only a branch of another remote has ends the line as one of `origin` does.
+- [ ] With a merge not pushed under two commits, the two commits are given, and neither the merge nor what it
+      brought.
+- [ ] In a repository with no remote, every commit down to the first is given.
+- [ ] Before the first commit, nothing is given.
+
+### `fixup.read-staged-lines` — The staged changes, and who last changed their lines
+
+What an absorb needs to decide: what is staged, cut into changes of lines, and for each change the commits that last
+changed, as of `HEAD`, the lines it removes and the lines right before and after it.
+
+- **Kind**: Read
+- **Function**: `git::read::fixup::read_staged_lines(git, request) -> Result<StagedLines, GitError>`
+- **Entry points**: none: used by `fixup.absorb`.
+- **Reads**: `git rev-parse --verify --quiet HEAD^{commit}`; `git write-tree`, the tree of the index;
+  `fixup.read-unpushed-line`; `git diff --cached --raw -z --no-abbrev --no-renames HEAD --`, the staged files; for
+  each file that is a change of lines,
+  `git diff --cached --no-color --no-ext-diff --no-textconv --no-renames --unified=0 --src-prefix=a/ --dst-prefix=b/ HEAD -- <file>`
+  and `git blame --porcelain -L <first>,<last> [-L …] HEAD -- <file>`.
+- **Uses**: `fixup.read-unpushed-line`.
+- **Extension**: the engine reads it for `fixup.absorb`; the extension does not ask for it.
+
+Rules:
+
+- A staged file is **a change of lines** when git says it is modified, its mode is the same on both sides and is
+  that of a file, and its diff is not of a binary file. Any other staged file, added, deleted, of another mode or
+  type, a submodule, a binary file, is given whole with what it is, and has no changes. A file renamed is one
+  deleted and one added (Q1864).
+- A **change** is one run of lines git reports with no line of context: where it starts and how many lines it has
+  in `HEAD` and in the index, and its lines as git printed them, the mark of a file with no line break at its end
+  among them. The lines that head the diff of the file (`diff --git`, `---`, `+++`) are kept as printed, to head its
+  patches.
+- For a change that removes lines, the blame gives the commit of each line removed, and of the line before the first
+  and after the last when the file has them. For a change that only adds lines, it gives the commit of the line it
+  comes after and of the line it comes before, when the file has them. One `git blame` runs for a file, with a range
+  for each change; a range past the end of the file is cut by git (2.18 and later). Whitespace and moves count.
+- A file whose blame git refuses, as an empty file in `HEAD`, has changes with no commit.
+- The tree of the index is the one `git write-tree` writes: a tree object for what is staged, which the plan of
+  `fixup.absorb` puts the index back to. It is the one thing a read writes, and changes nothing git shows (Q1860).
+
+Acceptance:
+
+- [ ] With the second line of `a.txt` changed and a line added at its end, both staged, two changes are given: the
+      first with the commit that last changed the second line and those of the lines beside it, the second with the
+      commit of the last line and none after.
+- [ ] A staged file that is new, one that is deleted and a binary one are each given whole, with no change.
+- [ ] A file whose mode changed with its lines is given whole.
+- [ ] A change in a file with no line break at its end keeps git's mark of it among its lines.
+- [ ] The tree given is the tree of the index: `git diff --cached --quiet <tree>` finds no difference.
+- [ ] A file named with a space and an accent is read by its name.
+- [ ] Golden: the commits of the lines are read from what `git blame --porcelain` prints for two ranges, with a
+      commit named in both.
+
+### `fixup.absorb-targets` — The commit each staged change goes to
+
+For each staged change, the one commit not pushed that last changed its lines, or why it has none and stays staged.
+
+- **Kind**: Derivation
+- **Function**: `model::fixup::absorb_targets(staged: &StagedLines) -> Absorption`
+- **Uses**: by `fixup.absorb`; what `fixup.read-staged-lines` read.
+- **Extension**: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+
+Rules, for a change, the **line** being the commits of `fixup.read-unpushed-line`:
+
+- **It removes lines.** When the lines removed are all of one commit and that commit is in the line, it is the
+  target. Lines of two commits or more: it stays, *its lines are of several commits* (Q1857). One commit that is not
+  in the line: it stays, *its lines are of a commit that is pushed, or before a merge*.
+- **A later commit beside it.** When the line right before or right after the lines removed is of a commit of the
+  line made after the target, the change stays, *a later commit changed a line beside it*: the rebase that squashes
+  the fixup in would stop there.
+- **It only adds lines.** It goes by the line it comes after and the line it comes before. When one commit of the
+  line has one of them or both, and no other commit of the line has the other, that commit is the target. When they
+  are of two commits of the line, it stays, *its lines are of several commits* (Q1856). When neither is of a commit
+  of the line, it stays, *its lines are of a commit that is pushed, or before a merge*; with no line beside it, or
+  no blame, *it has no line beside it to go by*.
+- **A file given whole** stays: *a new file*, *a deleted file*, *a binary file*, or *not a change of lines* for any
+  other.
+- The targets are given oldest first, each with its changes in the order of the files and of the lines; what stays
+  is given in that order too, each with its reason.
+
+Acceptance:
+
+- [ ] A change whose two removed lines are of one commit of the line goes to it.
+- [ ] A change whose removed lines are of two commits stays, as of several commits.
+- [ ] A change whose removed line is of a commit that is not in the line stays, as pushed or before a merge.
+- [ ] A change beside a line of a later commit of the line stays; beside a line of an earlier one, it goes.
+- [ ] Lines added after a line of a commit of the line and before a line of a pushed commit go to the first.
+- [ ] Lines added between the lines of two commits of the line stay.
+- [ ] Lines added to an empty file stay, with no line to go by.
+- [ ] A new file, a deleted file and a binary file each stay with their own reason.
+- [ ] Two targets are given oldest first, whatever the order of the files.
+
+### `fixup.absorb-patches` — The patch of the changes of each commit
+
+The changes that go to one commit, as a patch `git apply --cached --unidiff-zero` takes, each patch made to apply
+onto the index the patches before it left.
+
+- **Kind**: Derivation
+- **Function**: `model::fixup::absorb_patches(staged: &StagedLines, absorption: &Absorption) -> Vec<Vec<u8>>`
+- **Uses**: by `fixup.absorb`; `fixup.absorb-targets`.
+- **Extension**: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+
+Rules:
+
+- One patch for each target, in the order of the targets. A patch has, for each file with a change of the target,
+  the lines that head the file's diff as git printed them, without the `index` line, then each change with its
+  `@@ -<start>[,<count>] +<start>[,<count>] @@` and its lines as git printed them.
+- The patches are applied one after another onto an index that is `HEAD`. So the place of a change in the old file
+  is where git gave it, moved by what the changes of the patches before it, above it in the file, added or removed;
+  and its place in the new file is where git gave it, less what the changes above it that are not applied yet, of
+  later patches or staying, add or remove.
+- The bytes of a line are never changed: a file that is not UTF-8, lines that end with a carriage return and the
+  mark of no line break at the end pass as they are.
+
+Acceptance:
+
+- [ ] One change of a file gives a patch with the head of the file and the change, as git printed them.
+- [ ] Of three changes of one file, the first and the third for one commit and the second for another, in that
+      order of targets: the second patch has the second change at its place plus what the first added.
+- [ ] A change above which another change stays staged keeps its place in the old file, and its place in the new
+      file is less what the one staying adds.
+- [ ] Changes of two files for one commit are one patch, the files in order.
+- [ ] A line that is not UTF-8 is in the patch byte for byte.
+
+### `fixup.absorb` — Absorb the staged changes into the commits that last changed their lines
+
+Puts each staged change, as a fixup commit, on top of the commits not pushed, for the commit that last changed the
+lines it touches; what has no one commit to go to stays staged. Nothing is rewritten until the fixups are squashed in
+([D101](../08-decisions.md#d101--staged-changes-are-absorbed-as-fixup-commits-by-blame-and-squashed-in-when-the-user-says-so-proposed)).
+
+- **Kind**: Operation
+- **Function**: `features::fixup::absorb(context, answers) -> Outcome`
+- **Entry points**: **Absorb staged changes…** in the context menu of the draft of the timeline
+  (`graph.uncommitted-row`).
+- **Offered when**: something is staged, there is a commit, no file is in conflict, and no operation is under way.
+- **Reads**: `fixup.read-staged-lines`, before the question, and again once it is answered.
+- **Asks**: *Absorb `<n>` of `<m>` staged changes into `<k>` commits?* (*into 1 commit* for one, and *Absorb the
+  staged change into `<short>`?* for one change of one), with **Absorb**; `<m>` counts each change of lines and each
+  file that stays whole. Under it: a line for each target, oldest first, *`<short>` `<subject>`: `<file>` line 12,
+  lines 30–31; `<file>` line 4*, the lines as the staged file numbers them, and *a removal at line 12* for lines only
+  removed; then **Stay staged:** with a line for each change or file that stays and why (`fixup.absorb-targets`), the
+  first ten of them and *and `<n>` more*; then *Each is committed as a fixup of its commit. No commit is rewritten
+  until the fixups are squashed in.*; then **Runs:** and the commands, as the log writes them, which the window
+  shows in the box where the commands of a plan are (`preview.confirm`).
+- **Plan**: `git reset --quiet`; then, for each target, oldest first,
+  `git apply --cached --unidiff-zero --whitespace=nowarn -` with its patch on standard input
+  (`fixup.absorb-patches`) and `git commit --fixup=<hash>`; and last `git reset --quiet <tree> -- :/`, which gives
+  every path of the index what the tree of the index had for it when it was read, and which the engine runs once the
+  steps before it ended, also when one failed or the plan was cancelled. The title is that of the question, without
+  its question mark.
+- **Danger**: None beyond its own question, which is the confirmation whatever `commandPreview` says
+  (`Danger::Agreed`): no commit is rewritten, no file of the working tree is written, and what is staged is in the
+  fixup commits or staged still.
+- **Undo**: by the journal (`undo.journal`): `git reset --soft <HEAD before>`, after *Undo "Absorb …"? The fixup
+  commits go, and what they hold is staged again.* The fixup commits made before a step failed are taken back the
+  same way.
+- **After**: says *Absorbed `<n>` changes into `<k>` fixup commits.*, with *`<s>` stay staged.* when some do, and
+  offers **Squash the fixups in** (`fixup.autosquash`). When a step fails: *What was not absorbed is staged as it
+  was.*
+- **Refuses**: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve
+  the conflicts first.*; with nothing staged, *Stage the changes to absorb first.*; before the first commit, *There
+  is no commit to absorb into yet.*; when no change has a target, *No staged change has one commit not pushed that
+  last changed its lines.*, followed by the reason when all stay for one reason; when what is staged, `HEAD` or the
+  commits not pushed are no longer what the question showed, *The staged changes are no longer what was shown. Try
+  again.*
+- **Uses**: `fixup.read-staged-lines`, `fixup.absorb-targets`, `fixup.absorb-patches`, `fixup.autosquash`,
+  `undo.journal`, `undo.last`.
+- **Extension**: **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph
+  (`changesMenu` in `src/webview/menus.ts`), offered as in the window, and **Gitardo: Absorb Staged Changes…** in the
+  Command Palette; each sends `feature/run` of `fixup.absorb` at `HEAD`, and the question is a modal message of
+  VS Code with **Absorb**. What it says after is a message with the button **Squash the fixups in**.
+
+A file marked to be added later (`git add -N`) is untracked again after an absorb (Q1865). A hook of the repository
+runs for each fixup commit, as for any commit; when it refuses one, the plan stops there.
+
+Acceptance:
+
+- [ ] With a line of `a.txt` last changed by the commit *Add a* and a line of `b.txt` last changed by *Add b*, both
+      changed and staged, the question names both commits with their files, and the plan is `git reset --quiet`, an
+      apply and `git commit --fixup=<Add a>`, an apply and `git commit --fixup=<Add b>`, and
+      `git reset --quiet <tree> -- :/`.
+- [ ] Run on a repository, that plan leaves two commits `fixup! Add a` and `fixup! Add b`, each with its change
+      alone, nothing staged, and the files of the working tree as they were.
+- [ ] A staged change of a pushed line stays staged after the absorb, with the others absorbed, and the question
+      lists it under **Stay staged:** with its reason.
+- [ ] A file changed again after it was staged keeps both: what was staged is absorbed, and what was not staged is
+      still in the working tree, not staged.
+- [ ] When the second `git commit` fails, the first fixup commit is there and everything else that was staged is
+      staged as it was.
+- [ ] Undo after an absorb runs `git reset --soft`, and then everything is staged as before it, with no fixup
+      commit.
+- [ ] When the index changed after the question was shown, nothing runs, and it says the staged changes are no
+      longer what was shown.
+- [ ] With nothing staged, during a merge and with a bisect under way, it refuses with its sentence for each.
+- [ ] When every staged change is of a pushed commit, it refuses and says why.
+- [ ] The question is the confirmation: the plan is `Agreed`, and is not shown a second time with `commandPreview`
+      set to `all`.
+- [ ] Extension: with `a.txt` and `b.txt` staged as above, **Absorb staged changes…** asks with **Absorb**, and then
+      the graph has `fixup! Add a` and `fixup! Add b` and nothing is staged.
+
+### `fixup.autosquash` — Squash the fixups into their commits
+
+Folds every `fixup!` commit not pushed into the commit it is for, with one rebase: what an absorb leaves to do, and
+what fixup commits made in a terminal wait for.
+
+- **Kind**: Operation
+- **Function**: `features::fixup::autosquash(context, answers) -> Outcome`
+- **Entry points**: **Squash the fixups in**, on what `fixup.absorb` says once it ran; **Squash the fixups into
+  their commits…** in the context menu of a commit of the timeline whose subject starts with `fixup! `.
+- **Offered when**: the commit has a line to `HEAD` (`rebase.find-line-before-head`), and no operation or bisect is
+  under way.
+- **Reads**: `fixup.read-unpushed-line`; then what `rebase.update-refs` reads.
+- **Plan**: `git -c sequence.editor=true rebase -i --autosquash --autostash [--update-refs | --no-update-refs]
+  <hash>^`, `<hash>` being the oldest commit of the line a fixup is for, or `--root` in place of `<hash>^` when it
+  is the first commit; the option as `rebase.update-refs` decides. `sequence.editor=true` accepts the todo list git
+  prepares itself, which moves each `fixup!` commit under its commit. The title is *Squash `<n>` fixups into their
+  commits* (*Squash the fixup into `<short>`* for one).
+- **Danger**: Confirm, because *This rewrites `<short>` and every commit after it. If a fixup does not fit there, the
+  rebase stops with conflicts.*, followed, when something is staged, by *What is staged is set aside meanwhile and
+  comes back not staged.*
+- **Undo**: by the reflog of the branch (`undo.last`).
+- **After**: when a fixup does not fit, the rebase stops with conflicts like any other; what a rewrite changed is
+  offered as after `fixup.commit` (`range-diff.compare`).
+- **Refuses**: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve
+  the conflicts first.*; when no `fixup!` commit of the line has its commit in it, *No fixup commit has its commit
+  among the commits not pushed.*; when a `squash!` or an `amend!` commit is among the commits it would make again,
+  *A squash! or amend! commit is among them, which wants a message typed: use the interactive rebase.* (Q1863).
+- **Uses**: `fixup.read-unpushed-line`, `rebase.update-refs`, `conflicts.continue-operation`, `undo.last`.
+- **Extension**: **Squash the fixups into their commits…** in the context menu of a commit of the graph whose
+  subject starts with `fixup! ` and that an interactive rebase can reach (`commitMenu` in `src/webview/menus.ts`),
+  **Squash the fixups in** on the message after an absorb, and **Gitardo: Squash the Fixups into Their Commits…** in
+  the Command Palette; each sends `feature/run` of `fixup.autosquash` at `HEAD`.
+
+Rules:
+
+- The **line** is what `fixup.read-unpushed-line` gives: a fixup of a commit that is pushed, or before a merge, is
+  not squashed, and stays a commit.
+- A commit of the line is a fixup when its subject starts with `fixup! `. What it is for is its subject without
+  every `fixup! ` it starts with: the commits of the line older than it whose subject starts with that text, or
+  whose hash starts with it, as git matches them.
+- The rebase starts at the parent of the oldest commit any fixup of the line is for, which may be older than the one
+  git then puts a fixup under when two subjects start alike: the commits between are made again unchanged.
+- The target of the entry is not read: on any `fixup!` commit it squashes every fixup of the line.
+
+Acceptance:
+
+- [ ] With `fixup! Add a` on top of *Add b* on top of *Add a*, none pushed, the plan is the rebase from the parent
+      of *Add a*, and it is asked first.
+- [ ] Run on a repository after an absorb into three commits, it leaves the three commits with their fixes, no
+      `fixup!` commit, and the files as they were.
+- [ ] A fixup made in a terminal is squashed too, and Undo after the squash brings the fixup commits back.
+- [ ] With the commit a fixup is for the first of the repository, the rebase runs with `--root`.
+- [ ] A fixup of a pushed commit alone is refused, and nothing runs.
+- [ ] With a `squash!` commit in the line after the oldest target, it is refused with its sentence.
+- [ ] With something staged, the confirmation says it comes back not staged.
+- [ ] During a rebase and with a bisect under way, it refuses with its sentence for each.
+- [ ] Extension: after an absorb, **Squash the fixups into their commits…** on a `fixup!` commit asks, and then the
+      graph has no `fixup!` commit and *Add a* has the fix.
+
 ### `drag.list-drop-entries` — What a drop offers
 
 Decides which rows of the timeline accept what is dragged, and what dropping it there offers.

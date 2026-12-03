@@ -79,7 +79,7 @@ const WITHOUT_ICON: [(&str, &str, &str); 17] = [
 
 /// The operations offered in a menu that have no icon: they rewrite the history (rebase, reset, squash, split,
 /// fixup), or no icon of Lucide says them, as a branch that stops following its upstream.
-const OPERATIONS_WITHOUT_ICON: [&str; 18] = [
+const OPERATIONS_WITHOUT_ICON: [&str; 20] = [
     "rerere.turn-on",
     "rerere.turn-off",
     "lfs.lock",
@@ -91,6 +91,8 @@ const OPERATIONS_WITHOUT_ICON: [&str; 18] = [
     "squash.commits",
     "split.commit",
     "fixup.commit",
+    "fixup.absorb",
+    "fixup.autosquash",
     "patch.apply",
     "identity.switch",
     "submodule.sync-urls",

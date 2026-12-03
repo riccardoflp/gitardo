@@ -173,3 +173,8 @@ pub(crate) fn describe_lfs(query: &Query) -> String {
         _ => String::from("git lfs ls-files --json"),
     }
 }
+
+/// The command that reads which versions the index keeps of a file in conflict, as the log writes it.
+pub(crate) fn describe_stages(path: &String) -> String {
+    git::command_line(&git::read::conflicts::stages_arguments(std::slice::from_ref(path)))
+}

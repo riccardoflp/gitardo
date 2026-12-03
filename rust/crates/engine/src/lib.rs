@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+mod absorbing;
 mod activity;
 pub mod ai;
 mod clock;

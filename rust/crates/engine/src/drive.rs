@@ -397,8 +397,9 @@ impl Engine {
         }
     }
 
-    /// Runs the steps a plan says to run once its own ended, whether they succeeded or not, such as the temporary file
-    /// of a patch deleted. Their failure is logged and goes no further: the plan ended already.
+    /// Runs the steps a plan says to run once its own ended, whether they succeeded, failed or were cancelled, such as
+    /// the temporary file of a patch deleted, or the index put back as it was (`fixup.absorb`). Their failure is logged
+    /// and goes no further: the plan ended already.
     fn clean_up(&mut self, plan: &Plan) {
         let cleanup: Vec<model::contract::Step> = plan
             .after
@@ -408,12 +409,20 @@ impl Engine {
                 _ => None, // The other follow-ups are the window's.
             })
             .collect();
+        // A plan that was cancelled still cleans up after itself: what it set aside to put back is put back.
+        let cancel = CancelToken::new();
+        let git = self.git.clone().with_cancel(cancel.clone());
         for step in cleanup {
             // A cleanup that fails is in the log with what the system said; the plan itself ended already.
-            let _cleaned = self.run_plan(&Plan {
-                steps: vec![step],
-                ..plan.clone()
-            });
+            let _cleaned = StepRunner {
+                git: &git,
+                log: &mut self.log,
+                clock: self.clock.as_ref(),
+                cancel: &cancel,
+                went_on_after: Vec::new(),
+                progress: None,
+            }
+            .run(std::slice::from_ref(&step));
         }
     }
 

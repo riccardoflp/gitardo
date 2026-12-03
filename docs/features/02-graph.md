@@ -772,7 +772,7 @@ the same action draws, so that the eye finds an action in a long menu and one me
   timeline** the Timeline's, **Compare with…** the icon of Compare, wherever the item is. An item that runs an
   operation takes its icon from `operation_icon`, so that the menu of a branch, of its label and of a drop agree.
 - An item that no icon says clearly has none: the operations that rewrite the history (rebase, reset, squash, split,
-  fixup, the interactive rebase page), **Apply patch…**, **Switch identity…**, **Synchronize URLs from .gitmodules**,
+  fixup, absorb and the squash of its fixups, the interactive rebase page), **Apply patch…**, **Switch identity…**, **Synchronize URLs from .gitmodules**,
   **Go to line**, and the items of the menus that list values (the action of a step of a rebase, the value of a
   setting, a font, a page of the way back). Its words start where those of the items with an icon do.
 - An item that switches or chooses (the switches of the menu of the view, the kinds of references shown, the order of a
@@ -1745,7 +1745,7 @@ before the first commit of a new repository.
   the branches shown, and the commit checked out is among the commits listed (or there is none yet). Narrowed to
   branches that do not have it, the draft is not there, and the Changes page is where one commits.
 - **Uses**: `details.show`, `changes.pane`, `commit.create`, `stash.push`, `stash.push-staged`, `changes.stage-all`,
-  `changes.unstage-all`, `changes.discard-all`.
+  `changes.unstage-all`, `fixup.absorb`, `changes.discard-all`.
 
 - The draft shows the message of the commit box of the Changes page (`changes.pane`) and **Commit**
   (`commit.create`), and nothing else of that box: **Amend last commit**, the button that drafts the message with the
@@ -1761,6 +1761,8 @@ before the first commit of a new repository.
   - **Stage all changes** (`changes.stage-all`), when something is not staged and no file is in conflict: staging it
     would mark the conflicts resolved, markers and all;
   - **Unstage all changes** (`changes.unstage-all`), when something is staged;
+  - **Absorb staged changes…** (`fixup.absorb`), when something is staged, there is a commit, no file is in
+    conflict and no operation is stopped half way;
   - **Discard all changes…** (`changes.discard-all`), in the color of danger, but not during a merge, a rebase, a
     cherry-pick, a revert or a patch, which **Abort** takes back.
 - When the changes are all committed or discarded, the draft goes and the inspector no longer shows it.

@@ -57,6 +57,12 @@ pub enum UndoRecord {
         /// Where `HEAD` was before the series.
         head_before: CommitId,
     },
+    /// Staged changes absorbed as fixup commits (`fixup.absorb`): Undo moves `HEAD` back with `git reset --soft`, so
+    /// that the fixup commits go and what they hold is staged again.
+    Absorbed {
+        /// Where `HEAD` was before the fixup commits.
+        head_before: CommitId,
+    },
     /// The reference of notes moved, a note written, removed, fetched or merged: Undo puts it back where it was, or
     /// deletes it when there was none, as its reflog has it (`note.edit`, `note.remove`, `note.fetch`, Q1215).
     NotesMoved {
@@ -82,11 +88,14 @@ pub enum UndoRecord {
 }
 
 impl UndoRecord {
-    /// Whether the entry is kept also when the plan stopped half way on a conflict: a squash merge and a series of
-    /// commits are taken back whole, also from where they stopped.
+    /// Whether the entry is kept also when the plan stopped half way on a conflict: a squash merge, a series of
+    /// commits and the fixup commits of an absorb are taken back whole, also from where they stopped.
     #[must_use]
     pub fn holds_after_a_stop(&self) -> bool {
-        matches!(self, UndoRecord::SquashMerge | UndoRecord::Series { .. })
+        matches!(
+            self,
+            UndoRecord::SquashMerge | UndoRecord::Series { .. } | UndoRecord::Absorbed { .. }
+        )
     }
 }
 

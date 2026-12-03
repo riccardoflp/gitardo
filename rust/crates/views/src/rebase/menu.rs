@@ -53,7 +53,8 @@ pub(crate) fn rebase_onto_entry(
 /// The entries of a commit that rebase and rewrite it: **Rebase `<current>` onto this**; then, when the commit has a
 /// line to `HEAD` among the rows loaded, **Squash into the commit before it…** when its parent has one too, **Split
 /// this commit…** when it has one parent, the fixup when it is not the commit checked out and there are changes and no
-/// conflict, and the interactive rebase page. None while an operation or a bisect is under way.
+/// conflict, **Squash the fixups into their commits…** on a `fixup!` commit, and the interactive rebase page. None
+/// while an operation or a bisect is under way.
 pub(crate) fn rewrite_menu(menus: ReferenceMenus<'_>, rows: &[Row], commit: &CommitId) -> RewriteMenu {
     let repository = menus.repository;
     let target = || Target::Commit(commit.clone());
@@ -98,6 +99,13 @@ pub(crate) fn rewrite_menu(menus: ReferenceMenus<'_>, rows: &[Row], commit: &Com
         } else if !working_tree.unstaged.is_empty() || !working_tree.untracked.is_empty() {
             menu.operations.push(runs(words::FIXUP_ALL, "fixup.commit", target()));
         }
+    }
+    let is_fixup = commits
+        .iter()
+        .any(|loaded| &loaded.id == commit && loaded.subject.starts_with("fixup! "));
+    if is_fixup {
+        menu.operations
+            .push(runs(words::SQUASH_FIXUPS, "fixup.autosquash", target()));
     }
     menu.todo_page = Some(if commit == head {
         words::EDIT_THIS_COMMIT.to_owned()

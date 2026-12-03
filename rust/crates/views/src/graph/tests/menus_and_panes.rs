@@ -28,6 +28,8 @@ fn graph_uncommitted_row__with_a_file_in_conflict_no_stage_all_and_during_a_merg
         ..conflict
     };
     assert!(!draft_entries(&merging).contains(&DraftEntry::DiscardAll));
+    let staged_in_conflict = DraftState { staged: 1, ..conflict };
+    assert!(!draft_entries(&staged_in_conflict).contains(&DraftEntry::Absorb));
     let calm = DraftState {
         conflicted: 0,
         staged: 1,
@@ -40,6 +42,7 @@ fn graph_uncommitted_row__with_a_file_in_conflict_no_stage_all_and_during_a_merg
             DraftEntry::StashStaged,
             DraftEntry::StageAll,
             DraftEntry::UnstageAll,
+            DraftEntry::Absorb,
             DraftEntry::DiscardAll
         ]
     );
@@ -329,6 +332,7 @@ fn the_entries_of_the_draft_run_their_operations_on_the_whole_working_tree() {
             (DraftEntry::StashStaged, true),
             (DraftEntry::StageAll, true),
             (DraftEntry::UnstageAll, true),
+            (DraftEntry::Absorb, true),
             (DraftEntry::DiscardAll, true),
         ]
     );

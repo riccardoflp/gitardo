@@ -5188,6 +5188,71 @@ export async function run(): Promise<void> {
     }
   });
 
+  await step('absorbs the staged changes into the commits that last changed their lines after asking, undoes it, and squashes the fixups into their commits', async () => {
+    const home = checkedOutBranch(state())!;
+    await git(app, ['checkout', '-b', 'absorb']);
+    const commit = async (message: string, file: string) => {
+      write(file, 'one\ntwo\n');
+      await git(app, ['add', file]);
+      await git(app, ['commit', '-m', message]);
+    };
+    await commit('Add absorb one', 'absorb-one.txt');
+    await commit('Add absorb two', 'absorb-two.txt');
+    write('absorb-one.txt', '1\ntwo\n');
+    write('absorb-two.txt', 'one\n2\n');
+    await git(app, ['add', 'absorb-one.txt', 'absorb-two.txt']);
+    await controller.refresh();
+    const absorb = (_message: string, _detail: string, items: string[]) => ['Absorb', 'Run'].find((item) => items.includes(item));
+    let failed: unknown;
+    try {
+      // The question says what goes where and what runs, and is the only one asked.
+      asked.length = 0;
+      answer = absorb;
+      await vscode.commands.executeCommand('gitardo.absorbStaged');
+      assert.equal(asked[0].message, 'Absorb 2 of 2 staged changes into 2 commits?');
+      assert.deepEqual(asked[0].items, ['Absorb']);
+      assert.match(asked[0].detail, /Add absorb one: absorb-one\.txt line 1\n[\s\S]*Runs:\ngit reset --quiet\n/);
+      const said = asked.find((question) => question.message.endsWith('Absorbed 2 changes into 2 fixup commits.'));
+      assert.deepEqual(said?.items, ['Squash the fixups in']);
+      assert.equal(asked.filter((question) => question.items.includes('Run')).length, 0, 'the plan is not shown a second time');
+      assert.deepEqual(subjects().slice(0, 3), ['fixup! Add absorb two', 'fixup! Add absorb one', 'Add absorb two']);
+      assert.equal(state().workingTree.staged.length, 0);
+
+      // Undo takes the fixup commits back, and everything is staged again.
+      await controller.action({ kind: 'undo' });
+      assert.equal((await git(app, ['log', '-1', '--format=%s'])).stdout.trim(), 'Add absorb two');
+      assert.deepEqual(
+        state().workingTree.staged.map((file) => file.path),
+        ['absorb-one.txt', 'absorb-two.txt'],
+      );
+
+      // Absorbed again, the fixups are squashed in from the menu of one of them, after asking.
+      await controller.action({ kind: 'absorb' });
+      asked.length = 0;
+      await controller.action({ kind: 'squashFixups' });
+      assert.equal(asked[0].message, 'Squash 2 fixups into their commits?');
+      assert.deepEqual(subjects().slice(0, 2), ['Add absorb two', 'Add absorb one']);
+      assert.equal((await git(app, ['show', 'HEAD~1:absorb-one.txt'])).stdout, '1\ntwo\n');
+      assert.equal((await git(app, ['show', 'HEAD:absorb-two.txt'])).stdout, 'one\n2\n');
+      assert.equal(state().changes, 0);
+    } catch (error) {
+      failed = error;
+      throw error;
+    } finally {
+      answer = () => undefined;
+      // What went wrong in the step is what is said, not that the clean-up could not end what it left.
+      try {
+        await git(app, ['rebase', '--abort']).catch(() => undefined);
+        await git(app, ['checkout', '--force', home]);
+        await git(app, ['branch', '-D', 'absorb']);
+      } catch (error) {
+        if (!failed) throw error;
+      }
+      for (const name of ['one', 'two']) fs.rmSync(path.join(app, `absorb-${name}.txt`), { force: true });
+      await controller.refresh();
+    }
+  });
+
   await step('gives VS Code the bytes of an image at a commit, opens the diff of a PNG, and sends the page of a commit its two versions', async () => {
     const home = (await git(app, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
     const png = (base64: string) => Buffer.from(base64, 'base64');

@@ -18,6 +18,7 @@ pub mod file_history;
 pub mod file_search;
 pub mod file_view;
 pub mod files;
+pub mod fixup;
 pub mod github;
 pub mod graph;
 pub mod hosting;

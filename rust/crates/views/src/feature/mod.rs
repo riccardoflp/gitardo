@@ -120,12 +120,24 @@ pub fn question_view(state: &QuestionState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> 
     }
 }
 
-/// A question that is answered yes or no.
+/// What a confirmation says and the commands it runs: its detail up to the line **Runs:**, and each line after it.
+pub(crate) fn said_and_commands(detail: &str) -> (&str, Vec<&str>) {
+    let marker = format!("\n{}\n", model::contract::RUNS);
+    match detail.split_once(marker.as_str()) {
+        Some((said, commands)) => (said, commands.lines().collect()),
+        None => (detail, Vec::new()),
+    }
+}
+
+/// A question that is answered yes or no. The commands its detail lists after **Runs:** are shown as those of a plan
+/// are.
 fn confirm_question(question: &Question, accept: &str, ui: &mut Ui<'_>) -> Vec<Intent> {
+    let detail = question.detail.as_ref().map_or("", |detail| detail.as_str());
+    let (message, commands) = said_and_commands(detail);
     let confirmation = Confirmation {
         title: question.title.as_str(),
-        message: question.detail.as_ref().map_or("", |detail| detail.as_str()),
-        commands: &[],
+        message,
+        commands: &commands,
         confirm: accept,
         other: None,
         style: ConfirmStyle::Normal,

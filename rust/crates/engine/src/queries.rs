@@ -82,6 +82,7 @@ pub(crate) fn answer(git: &Git, query: &Query) -> Result<Answer, GitError> {
         Query::FileNames { .. } | Query::CommittedLines(_) | Query::Blame(_) => history::answer(git, query),
         Query::RemoteTags { remote } => remote_tags(git, remote),
         Query::LfsToStore { .. } | Query::LfsPointers { .. } => readings::lfs(git, query),
+        Query::StagedLines | Query::UnpushedLine => crate::absorbing::answer(git, query),
     }
 }
 
@@ -323,7 +324,9 @@ pub(crate) fn describe(query: &Query) -> String {
         Query::EmptyStop => String::from(EMPTY_STOP_READS),
         Query::Line { commit } => describe_line(commit),
         Query::Messages { commits } => describe_messages(commits),
-        Query::GitVersion | Query::StackedBranches { .. } => crate::stacking::describe(query),
+        Query::GitVersion | Query::StackedBranches { .. } | Query::StagedLines | Query::UnpushedLine => {
+            crate::absorbing::describe(query)
+        }
         Query::LastRewrite { reference } => describe_last_rewrite(reference),
         Query::Pushed { .. } | Query::CommitFiles { .. } => describe_commit_reads(query),
         Query::FormatPatch { commits } => describe_format_patch(commits),
@@ -331,9 +334,7 @@ pub(crate) fn describe(query: &Query) -> String {
         Query::FileContents { path } => format!("read {}", path.display()),
         Query::TemporaryFile { extension } => format!("a temporary .{extension} file"),
         Query::ComparePatch(target) => readings::describe_compare_patch(target),
-        Query::ConflictStages { path } => {
-            git::command_line(&git::read::conflicts::stages_arguments(std::slice::from_ref(path)))
-        }
+        Query::ConflictStages { path } => readings::describe_stages(path),
         Query::ConflictTexts => String::from(CONFLICT_TEXTS_READS),
         Query::FileTexts { .. } | Query::SetupTakes(_) | Query::PathStatuses { .. } => describe_reads(query),
         Query::GitFolder { .. }

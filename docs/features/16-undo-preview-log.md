@@ -144,6 +144,8 @@ before it. It always shows what it is about to do first. With nothing in the jou
   - a cherry-pick of several commits or a patch applied as commits, also continued in Gitardo after a conflict:
     `git reset --keep <HEAD before it>`, all of it at once;
   - a squash, or a split of an older commit: `git reset --keep <HEAD before it>`;
+  - staged changes absorbed as fixup commits (`fixup.absorb`): `git reset --soft <HEAD before it>`, so that the fixup
+    commits go and what they hold is staged again; it is only confirmed, since nothing is lost;
   - a rewrite that moved the other branches of a stack: the reset of the branch rewritten by its reflog, then one
     `git update-ref -m "undo: back to before the rebase" --stdin` that puts the others back (`undo.moved-branches`);
   - a note written, removed, fetched or merged in Gitardo: `git update-ref <reference> <before> <after>`, the reference
@@ -201,7 +203,8 @@ Acceptance:
 The engine keeps, for each repository, a journal of Gitardo's operations, newest last, each with what Undo needs of
 it: a move of `HEAD` the reflog takes back, the commit a branch was at, a branch created, what was checked out before a
 branch with no history (`branch.create-orphan`, whose move git writes in no reflog), the commit of a stash, the
-files whose conflicts were resolved, the `HEAD` before a series, or why it cannot be taken back. It holds while `HEAD`
+files whose conflicts were resolved, the `HEAD` before a series or before the fixup commits of an absorb
+(`fixup.absorb`), or why it cannot be taken back. It holds while `HEAD`
 is what the newest entry left, and is emptied once `HEAD` moves by something Gitardo did not do. An operation that
 cannot be taken back and changed only files and the index (staging, a save, a discard) adds nothing, and Undo goes
 past it; one that ran git for anything else (a push, a fetch, an upstream, a lock) is an entry with its reason even

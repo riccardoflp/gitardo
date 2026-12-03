@@ -7,10 +7,14 @@ use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use engine::{CommandLog, Engine, FixedClock, LogKind, LogLevel, StepFailure};
+use engine::{Asker, CommandLog, Engine, EngineError, FixedClock, LogKind, LogLevel, StepFailure};
 use git::{CancelToken, Git};
 use model::Timestamp;
-use model::contract::{Danger, Plan, Step, Text, Undo};
+use model::contract::{
+    Answer, Answers, Context, Danger, FeatureId, FeatureSettings, FollowUp, Outcome, Plan, Question, Step, Target,
+    Text, Undo,
+};
+use model::state::RepositoryState;
 use testkit::Repository;
 
 /// Long enough that a test waiting for it to end on its own would be seen to.
@@ -134,4 +138,56 @@ fn a_plan_cancelled_before_it_starts_runs_and_logs_nothing() {
     assert_eq!(failure.failed, "git status");
     assert_eq!(engine.log().entries().count(), 0);
     assert!(!repository.path().join("after.txt").exists());
+}
+
+/// Answers nothing and runs every plan.
+struct RunsAll;
+
+impl Asker for RunsAll {
+    fn ask(&mut self, _question: &Question) -> Option<Answer> {
+        None
+    }
+
+    fn confirm(&mut self, _plan: &Plan) -> bool {
+        true
+    }
+}
+
+/// A plan of one step, which writes `cleaned.txt` once it ended, however it did.
+fn cleans_up(context: &Context, _answers: &Answers) -> Outcome {
+    let folder = &context.repository.folder;
+    Outcome::Run(Plan {
+        after: vec![FollowUp::Cleanup(Step::Write {
+            path: folder.join("cleaned.txt"),
+            contents: b"cleaned".to_vec(),
+        })],
+        ..plan(folder, Step::git(folder.clone(), ["status"]))
+    })
+}
+
+#[test]
+fn what_a_plan_cleans_up_runs_also_when_the_plan_was_cancelled() {
+    let repository = Repository::new();
+    let cancel = CancelToken::new();
+    let mut engine = engine(&repository, &cancel);
+    cancel.cancel();
+    let context = Context {
+        repository: std::sync::Arc::new(RepositoryState {
+            folder: repository.path().to_path_buf(),
+            ..RepositoryState::default()
+        }),
+        target: Target::Head,
+        settings: FeatureSettings::default(),
+        now: Timestamp(0),
+    };
+    let ended = engine.run_feature(FeatureId("test.cleans-up"), cleans_up, &context, &mut RunsAll);
+    let Err(EngineError::Step(failure)) = ended else {
+        panic!("a cancelled plan does not end well: {ended:?}")
+    };
+    assert!(failure.cancelled);
+    assert!(!repository.path().join("after.txt").exists());
+    assert!(
+        repository.path().join("cleaned.txt").exists(),
+        "the index an absorb emptied is put back also when it is cancelled"
+    );
 }

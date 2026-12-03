@@ -43,12 +43,15 @@ pub enum DraftEntry {
     StageAll,
     /// **Unstage all changes** (`changes.unstage-all`).
     UnstageAll,
+    /// **Absorb staged changes…** (`fixup.absorb`).
+    Absorb,
     /// **Discard all changes…** (`changes.discard-all`).
     DiscardAll,
 }
 
 /// The entries of the context menu of the draft, each when the card offers it: no stash before the first commit, no
-/// staging everything while a file is in conflict, no discarding during an operation stopped half way.
+/// staging everything while a file is in conflict, no absorbing with nothing staged, no commit, a file in conflict or
+/// an operation stopped half way, and no discarding during one.
 #[must_use]
 pub fn draft_entries(draft: &DraftState) -> Vec<DraftEntry> {
     let mut entries = Vec::new();
@@ -64,6 +67,9 @@ pub fn draft_entries(draft: &DraftState) -> Vec<DraftEntry> {
     if draft.staged > 0 {
         entries.push(DraftEntry::UnstageAll);
     }
+    if draft.staged > 0 && draft.has_commit && draft.conflicted == 0 && !draft.is_operation_stopped {
+        entries.push(DraftEntry::Absorb);
+    }
     if !draft.is_operation_stopped {
         entries.push(DraftEntry::DiscardAll);
     }
@@ -77,6 +83,7 @@ fn entry_words(entry: DraftEntry) -> &'static str {
         DraftEntry::StashStaged => words::STASH_STAGED,
         DraftEntry::StageAll => words::STAGE_ALL,
         DraftEntry::UnstageAll => words::UNSTAGE_ALL,
+        DraftEntry::Absorb => words::ABSORB_STAGED,
         DraftEntry::DiscardAll => words::DISCARD_ALL,
     }
 }
@@ -89,6 +96,7 @@ pub fn entry_operation(entry: DraftEntry) -> Option<&'static str> {
         DraftEntry::StashStaged => Some("stash.push-staged"),
         DraftEntry::StageAll => Some("changes.stage-all"),
         DraftEntry::UnstageAll => Some("changes.unstage-all"),
+        DraftEntry::Absorb => Some("fixup.absorb"),
         DraftEntry::DiscardAll => Some("changes.discard-all"),
     }
 }

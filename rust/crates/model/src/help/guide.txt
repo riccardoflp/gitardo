@@ -1730,6 +1730,44 @@ Folds the staged changes, or all the changes when nothing is staged, into an ear
 Entry points: **Add staged changes to this commit (fixup)**, or **Add all changes to this commit (fixup)** when nothing is staged, in the context menu of a commit.
 Offered when: `rebase.find-line-before-head` gives a line for the commit; it is not the one checked out (**Amend** covers that); there are staged changes, or changes not staged; no file is in conflict; and no operation or bisect is under way.
 Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with no change, *There are no changes to add to that commit.*
+@card desktop fixup.read-unpushed-line
+title: The commits not pushed that a fixup can go to
+place: the timeline
+show: none
+The commits from `HEAD` down that no remote has yet and that a rebase can make again: where an absorb may put a change, and where the fixups are squashed in.
+Entry points: none: used by `fixup.read-staged-lines` and `fixup.autosquash`.
+@card desktop fixup.read-staged-lines
+title: The staged changes, and who last changed their lines
+place: the timeline
+show: none
+What an absorb needs to decide: what is staged, cut into changes of lines, and for each change the commits that last changed, as of `HEAD`, the lines it removes and the lines right before and after it.
+Entry points: none: used by `fixup.absorb`.
+@card desktop fixup.absorb-targets
+title: The commit each staged change goes to
+place: the timeline
+show: none
+For each staged change, the one commit not pushed that last changed its lines, or why it has none and stays staged.
+@card desktop fixup.absorb-patches
+title: The patch of the changes of each commit
+place: the timeline
+show: none
+The changes that go to one commit, as a patch `git apply --cached --unidiff-zero` takes, each patch made to apply onto the index the patches before it left.
+@card desktop fixup.absorb
+title: Absorb the staged changes into the commits that last changed their lines
+place: the timeline
+show: show where
+Puts each staged change, as a fixup commit, on top of the commits not pushed, for the commit that last changed the lines it touches; what has no one commit to go to stays staged. Nothing is rewritten until the fixups are squashed in.
+Entry points: **Absorb staged changes…** in the context menu of the draft of the timeline (`graph.uncommitted-row`).
+Offered when: something is staged, there is a commit, no file is in conflict, and no operation is under way.
+Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve the conflicts first.*; with nothing staged, *Stage the changes to absorb first.*; before the first commit, *There is no commit to absorb into yet.*; when no change has a target, *No staged change has one commit not pushed that last changed its lines.*, followed by the reason when all stay for one reason; when what is staged, `HEAD` or the commits not pushed are no longer what the question showed, *The staged changes are no longer what was shown. Try again.*
+@card desktop fixup.autosquash
+title: Squash the fixups into their commits
+place: the timeline
+show: show where
+Folds every `fixup!` commit not pushed into the commit it is for, with one rebase: what an absorb leaves to do, and what fixup commits made in a terminal wait for.
+Entry points: **Squash the fixups in**, on what `fixup.absorb` says once it ran; **Squash the fixups into their commits…** in the context menu of a commit of the timeline whose subject starts with `fixup! `.
+Offered when: the commit has a line to `HEAD` (`rebase.find-line-before-head`), and no operation or bisect is under way.
+Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; with a file in conflict, *Resolve the conflicts first.*; when no `fixup!` commit of the line has its commit in it, *No fixup commit has its commit among the commits not pushed.*; when a `squash!` or an `amend!` commit is among the commits it would make again, *A squash! or amend! commit is among them, which wants a message typed: use the interactive rebase.*.
 @card desktop drag.list-drop-entries
 title: What a drop offers
 place: the timeline
@@ -3168,7 +3206,7 @@ Offered when: the journal has an entry, or the reflog of `HEAD` has a previous p
 title: Remember what Undo needs
 place: the header and the bottom panel
 show: none
-The engine keeps, for each repository, a journal of Gitardo's operations, newest last, each with what Undo needs of it: a move of `HEAD` the reflog takes back, the commit a branch was at, a branch created, what was checked out before a branch with no history (`branch.create-orphan`, whose move git writes in no reflog), the commit of a stash, the files whose conflicts were resolved, the `HEAD` before a series, or why it cannot be taken back. It holds while `HEAD` is what the newest entry left, and is emptied once `HEAD` moves by something Gitardo did not do. An operation that cannot be taken back and changed only files and the index (staging, a save, a discard) adds nothing, and Undo goes past it; one that ran git for anything else (a push, a fetch, an upstream, a lock) is an entry with its reason even when nothing the read sees changed, since what it changed is on the remote or in git's configuration. It is kept in memory: a new engine starts with an empty journal, and Undo then goes by the reflog.
+The engine keeps, for each repository, a journal of Gitardo's operations, newest last, each with what Undo needs of it: a move of `HEAD` the reflog takes back, the commit a branch was at, a branch created, what was checked out before a branch with no history (`branch.create-orphan`, whose move git writes in no reflog), the commit of a stash, the files whose conflicts were resolved, the `HEAD` before a series or before the fixup commits of an absorb (`fixup.absorb`), or why it cannot be taken back. It holds while `HEAD` is what the newest entry left, and is emptied once `HEAD` moves by something Gitardo did not do. An operation that cannot be taken back and changed only files and the index (staging, a save, a discard) adds nothing, and Undo goes past it; one that ran git for anything else (a push, a fetch, an upstream, a lock) is an entry with its reason even when nothing the read sees changed, since what it changed is on the remote or in git's configuration. It is kept in memory: a new engine starts with an empty journal, and Undo then goes by the reflog.
 @card desktop undo.moved-branches
 title: Take back the branches a rewrite moved
 place: the header and the bottom panel
@@ -5332,6 +5370,42 @@ place: the timeline
 show: show where
 Folds the staged changes, or all the changes when nothing is staged, into an earlier commit, and makes the commits after it again.
 In VS Code: the entries of the context menu of a commit in the graph (`commitMenu` in) post `fixup`, which runs it. When the engine's binary is missing, it says so.
+@card extension fixup.read-unpushed-line
+title: The commits not pushed that a fixup can go to
+place: the timeline
+show: none
+The commits from `HEAD` down that no remote has yet and that a rebase can make again: where an absorb may put a change, and where the fixups are squashed in.
+In VS Code: the engine reads it for the operations that use it; the extension does not ask for it.
+@card extension fixup.read-staged-lines
+title: The staged changes, and who last changed their lines
+place: the timeline
+show: none
+What an absorb needs to decide: what is staged, cut into changes of lines, and for each change the commits that last changed, as of `HEAD`, the lines it removes and the lines right before and after it.
+In VS Code: the engine reads it for `fixup.absorb`; the extension does not ask for it.
+@card extension fixup.absorb-targets
+title: The commit each staged change goes to
+place: the timeline
+show: none
+For each staged change, the one commit not pushed that last changed its lines, or why it has none and stays staged.
+In VS Code: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+@card extension fixup.absorb-patches
+title: The patch of the changes of each commit
+place: the timeline
+show: none
+The changes that go to one commit, as a patch `git apply --cached --unidiff-zero` takes, each patch made to apply onto the index the patches before it left.
+In VS Code: the engine's, for `fixup.absorb`, which the extension runs on the engine.
+@card extension fixup.absorb
+title: Absorb the staged changes into the commits that last changed their lines
+place: the timeline
+show: show where
+Puts each staged change, as a fixup commit, on top of the commits not pushed, for the commit that last changed the lines it touches; what has no one commit to go to stays staged. Nothing is rewritten until the fixups are squashed in.
+In VS Code: **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph (`changesMenu` in), offered as in the window, and **Gitardo: Absorb Staged Changes…** in the Command Palette; each sends `feature/run` of `fixup.absorb` at `HEAD`, and the question is a modal message of VS Code with **Absorb**. What it says after is a message with the button **Squash the fixups in**.
+@card extension fixup.autosquash
+title: Squash the fixups into their commits
+place: the timeline
+show: show where
+Folds every `fixup!` commit not pushed into the commit it is for, with one rebase: what an absorb leaves to do, and what fixup commits made in a terminal wait for.
+In VS Code: **Squash the fixups into their commits…** in the context menu of a commit of the graph whose subject starts with `fixup! ` and that an interactive rebase can reach (`commitMenu` in), **Squash the fixups in** on the message after an absorb, and **Gitardo: Squash the Fixups into Their Commits…** in the Command Palette; each sends `feature/run` of `fixup.autosquash` at `HEAD`.
 @card extension drag.list-drop-entries
 title: What a drop offers
 place: the timeline
@@ -6708,7 +6782,7 @@ In VS Code: **Undo** in the toolbar of the graph, whose tooltip names the newest
 title: Remember what Undo needs
 place: the header and the bottom panel
 show: none
-The engine keeps, for each repository, a journal of Gitardo's operations, newest last, each with what Undo needs of it: a move of `HEAD` the reflog takes back, the commit a branch was at, a branch created, what was checked out before a branch with no history (`branch.create-orphan`, whose move git writes in no reflog), the commit of a stash, the files whose conflicts were resolved, the `HEAD` before a series, or why it cannot be taken back. It holds while `HEAD` is what the newest entry left, and is emptied once `HEAD` moves by something Gitardo did not do. An operation that cannot be taken back and changed only files and the index (staging, a save, a discard) adds nothing, and Undo goes past it; one that ran git for anything else (a push, a fetch, an upstream, a lock) is an entry with its reason even when nothing the read sees changed, since what it changed is on the remote or in git's configuration. It is kept in memory: a new engine starts with an empty journal, and Undo then goes by the reflog.
+The engine keeps, for each repository, a journal of Gitardo's operations, newest last, each with what Undo needs of it: a move of `HEAD` the reflog takes back, the commit a branch was at, a branch created, what was checked out before a branch with no history (`branch.create-orphan`, whose move git writes in no reflog), the commit of a stash, the files whose conflicts were resolved, the `HEAD` before a series or before the fixup commits of an absorb (`fixup.absorb`), or why it cannot be taken back. It holds while `HEAD` is what the newest entry left, and is emptied once `HEAD` moves by something Gitardo did not do. An operation that cannot be taken back and changed only files and the index (staging, a save, a discard) adds nothing, and Undo goes past it; one that ran git for anything else (a push, a fetch, an upstream, a lock) is an entry with its reason even when nothing the read sees changed, since what it changed is on the remote or in git's configuration. It is kept in memory: a new engine starts with an empty journal, and Undo then goes by the reflog.
 @card extension undo.moved-branches
 title: Take back the branches a rewrite moved
 place: the header and the bottom panel

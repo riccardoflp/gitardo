@@ -358,6 +358,57 @@ describe.skipIf(!built)('Rewriting, through the engine', { timeout: 60_000 }, ()
     expect((await git(fixed.root, ['show', 'HEAD~2:one.txt'])).stdout).toBe('one, fixed\n');
   });
 
+  it('absorbs the staged changes into the commits that last changed their lines, and Undo stages them again', async () => {
+    const staged = async (root: string) => {
+      await line(root);
+      fs.writeFileSync(path.join(root, 'one.txt'), 'one, fixed\n');
+      fs.writeFileSync(path.join(root, 'three.txt'), 'three, fixed\n');
+      fs.writeFileSync(path.join(root, 'new.txt'), 'new\n');
+      await git(root, ['add', '--', 'one.txt', 'three.txt', 'new.txt']);
+    };
+    const root = await made(staged);
+    const [one, three] = await Promise.all(['HEAD~2', 'HEAD'].map((revision) => head(root, revision)));
+    const before = (await git(root, ['diff', '--cached'])).stdout;
+    const asked: Question[] = [];
+    const absorb = (question: Question): Answer => {
+      asked.push(question);
+      return { kind: 'confirmed' };
+    };
+    const absorbed = await runEngine(root, await runsOf(root, { kind: 'absorb' }), { absorb });
+    expect(absorbed.kind, JSON.stringify(absorbed)).toBe('ran');
+    expect(asked[0].title).toBe('Absorb 2 of 3 staged changes into 2 commits?');
+    expect(asked[0].detail).toContain('Stay staged:\nnew.txt: a new file\n');
+    const apply = 'git apply --cached --unidiff-zero --whitespace=nowarn -';
+    expect(absorbed.lines).toEqual(['git reset --quiet', apply, `git commit --fixup=${one}`, apply, `git commit --fixup=${three}`]);
+    expect(absorbed.followUps).toEqual([
+      { kind: 'say', text: 'Absorbed 2 changes into 2 fixup commits. 1 stays staged.' },
+      { kind: 'offer', feature: 'fixup.autosquash', label: 'Squash the fixups in' },
+    ]);
+    expect(await subjects(root, 3)).toEqual(['fixup! Add three', 'fixup! Add one', 'Add three']);
+    expect((await git(root, ['status', '--porcelain'])).stdout).toBe('A  new.txt\n');
+    expect(await undo(root)).toBe(`git reset --soft ${three}`);
+    expect((await git(root, ['diff', '--cached'])).stdout).toBe(before);
+  });
+
+  it('squashes the fixups an absorb made into their commits, after asking', async () => {
+    const staged = async (root: string) => {
+      await line(root);
+      fs.writeFileSync(path.join(root, 'one.txt'), 'one, fixed\n');
+      fs.writeFileSync(path.join(root, 'two.txt'), 'two, fixed\n');
+      await git(root, ['add', '--', 'one.txt', 'two.txt']);
+    };
+    const root = await made(staged);
+    const one = await head(root, 'HEAD~2');
+    const absorbed = await runEngine(root, await runsOf(root, { kind: 'absorb' }), { absorb: () => ({ kind: 'confirmed' }) });
+    expect(absorbed.kind, JSON.stringify(absorbed)).toBe('ran');
+    const squashed = await runEngine(root, await runsOf(root, { kind: 'squashFixups' }));
+    expect(squashed.kind, JSON.stringify(squashed)).toBe('ran');
+    expect(squashed.lines).toEqual([`git -c sequence.editor=true rebase -i --autosquash --autostash ${one}^`]);
+    expect(await subjects(root, 4)).toEqual(['Add three', 'Add two', 'Add one', 'First commit']);
+    expect((await git(root, ['show', 'HEAD~2:one.txt'])).stdout).toBe('one, fixed\n');
+    expect((await git(root, ['show', 'HEAD~1:two.txt'])).stdout).toBe('two, fixed\n');
+  });
+
   it('splits the last commit, which Undo takes back whole, and an older one, which stops marked as a split with its message in the box', async () => {
     let last = '';
     const split = await scenario(line, async (root) => {

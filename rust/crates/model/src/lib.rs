@@ -22,6 +22,7 @@ pub mod file_history;
 pub mod file_search;
 pub mod file_view;
 pub mod filter;
+pub mod fixup;
 pub mod github;
 pub mod graph;
 pub mod help;
