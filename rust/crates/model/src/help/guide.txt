@@ -1995,6 +1995,11 @@ title: The same conflict, wherever it is
 place: the Conflicts page
 show: none
 A key that is the same for the same conflict as long as nobody edits it, wherever it is in the file, whatever is edited around it, and however git named the sides after the markers (which changes when `conflicts.restore` puts them back).
+@card desktop review.same
+title: Conflicts that are the same
+place: the Conflicts page
+show: none
+Tells which conflicts of the page are the same conflict as another: the same lines on each side, in one file or in several.
 @card desktop review.proposals
 title: What is proposed for each conflict
 place: the Conflicts page

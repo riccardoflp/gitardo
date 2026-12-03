@@ -1,14 +1,15 @@
 //! What the review of the conflicts reads and derives: the files in conflict with their conflicts (`review.page`),
 //! what each side changed of the base (`review.side-diff`), what is proposed for each conflict (`review.proposals`),
 //! where each line of a proposal comes from and what it does with the two sides (`review.proposal-lines`), what
-//! looks like a mistake in it (`review.proposal-warnings`), and where a line of a conflict is in the commits
-//! (`review.blame-places`).
+//! looks like a mistake in it (`review.proposal-warnings`), where a line of a conflict is in the commits
+//! (`review.blame-places`), and which conflicts are the same (`review.same`).
 
 mod blame_places;
 mod file;
 mod lines;
 mod proposals;
 mod resolutions;
+mod same;
 mod side_diff;
 mod warnings;
 
@@ -26,6 +27,7 @@ pub use proposals::{
     proposals,
 };
 pub use resolutions::{FileResolutions, Resolutions};
+pub use same::{SamePlace, same_conflicts};
 pub use side_diff::{LineChanges, SideDiff, SideDiffInput, SideRow, WordMarks, side_diff};
 pub use warnings::{JsonFile, Piece, ProposalWarning, WarningInput, proposal_warnings};
 
