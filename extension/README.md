@@ -722,6 +722,12 @@ Ask `@gitardo` in VS Code's Chat how to do something with Gitardo, in your own w
 
 The answer comes from a guide to Gitardo's features, made from their descriptions, not from what the model knows of git: when Gitardo does not do something, it says so. It is asked of the model chosen in the Chat, with the question, the earlier questions of the Chat and that guide; nothing of your repository is sent, no path, branch, message or diff. It needs a language model in VS Code, such as GitHub Copilot's.
 
+### Explain with AI
+
+**Explain with AI** in the context menu of a commit, of commits selected, of a branch and of a remote branch, and in the tab of a comparison, asks a language model of VS Code what they do and why, in a few lines. The answer shows as it comes in a tab, **Explain with AI**, with **Stop**, **Copy** and **Ask Again**. A branch is explained since it left another one, which Gitardo asks, `main` first. **Draft release notes with AI**, in the menus of commits selected and of a branch and as a button of the tab, asks the same commits for a draft of release notes, to copy.
+
+The model is sent the messages of the commits, at most 100 of them, and their diff, cut to 40,000 characters shared among the commits, with the counts of every file first: never the name or the email of an author, a date, or the path of your repository. The tab says under the answer what was sent, and VS Code asks whether Gitardo may use the model before the first time. Nothing is sent until you choose one of the two entries, nothing is written to the repository, and the answer is forgotten when the tab closes. It needs a language model in VS Code, such as GitHub Copilot's.
+
 ## Command preview
 
 Gitardo runs the `git` executable found on your `PATH`, and every command that changes the repository or a remote is written to the **Gitardo** output channel (**Gitardo: Show Command Log**), with what it was given on its standard input under it and, once it succeeded, what git printed, such as the link to open a pull request after a push.

@@ -331,6 +331,16 @@ export function CompareApp({ root, layout: remembered }: Props) {
                 Copy as patch
               </button>
             )}
+            {!worktree && from.hash !== to.hash && (
+              <button
+                className="button"
+                title="Send the messages and the diff of the two to the language model of VS Code, to say what the second side does"
+                onClick={() => post({ type: 'explainCompare' })}
+              >
+                <Icon name="sparkle" />
+                Explain with AI
+              </button>
+            )}
             {hosting && !worktree && from.hash !== to.hash && (!hosting.comparesSinceDiverged || mode === 'diverged') && (
               <button
                 className="button"

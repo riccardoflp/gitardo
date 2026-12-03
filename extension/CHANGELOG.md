@@ -4,6 +4,11 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ## Unreleased
 
+### Added
+
+- **Explain with AI** in the context menu of a commit, of commits selected, of a branch and of a remote branch, and in the tab of a comparison: a language model of VS Code says what they do and why, in a few lines, from their messages and their diff. The answer shows as it comes in a tab, with **Stop**, **Copy** and **Ask Again**, and the tab says what was sent: the messages of at most 100 commits and at most 40,000 characters of diff, with no name of an author. A branch is explained since it left another one, which is asked. Nothing is sent until the entry is chosen, and nothing is written to the repository.
+- **Draft release notes with AI** in the menus of commits selected and of a branch, and in the tab of an explanation: a draft of release notes of the same commits, to copy.
+
 ### Changed
 
 - The details and the tab of a commit no longer say **Checking the signature…** while Git reads it: the line **Signature** comes once Git says the commit is signed, so the parents and the files under it no longer move down and up again at every commit that is not signed.

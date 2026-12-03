@@ -20,8 +20,10 @@ opens the page where its answer comes.
 - **Extension**: the same entries in the menus of the graph and of the references (`commitMenu`, `selectionMenu`,
   `branchMenu` and `remoteBranchMenu` in `src/webview/menus.ts`) and a button of the comparison tab; each sends
   `feature/run` of `explain.changes` to Gitardo's engine, whose question is a pick of VS Code and whose follow-up
-  `explain` opens the tab of `explain.page`. No AI provider is needed: the language models of VS Code are asked. When
-  the engine's binary is missing, it says so (D49).
+  `explain` opens the tab of `explain.page`. No AI provider is needed: the language models of VS Code are asked. The
+  entries are `explainEntries` of `src/webview/menus.ts`, whose action `explain` becomes the run of the engine in
+  `explainRun` of `src/engine/actions.ts`; the commits selected go newest first, as the graph has them. When the
+  engine's binary is missing, it says so (D49).
 - **Offered when**: for a comparison, both sides are commits and are not the same one: the working tree is not
   explained (Q1842).
 - **Asks**: for a branch, **Where `<branch>` started** (*Its commits since it left the branch chosen are sent to the
@@ -72,6 +74,8 @@ Acceptance:
       notes with AI…**; the menu of a tag has neither.
 - [ ] Extension: **Explain with AI** on a commit of the graph opens the tab titled with its short hash, and the
       repository is as it was.
+- [ ] Extension: a commit has **Explain with AI** alone, commits selected and a branch have the draft of release notes
+      too, and the entries of a branch end with `…`.
 
 ### `explain.release-notes` — Draft release notes with AI
 
@@ -250,9 +254,12 @@ Where the answer shows as it comes, under what was asked and what was sent for i
   `src/extension/explainTab.ts`, the view kind `explain`, `ExplainApp.tsx`), opened by the follow-up `explain` in the
   repository the operation ran in. It asks `read/explain.ask`, shows the text as it comes and then the Markdown, and
   has the same buttons with VS Code's capitals: **Copy**, **Ask Again**, **Stop**, **Draft Release Notes** and
-  **Explain**. What was sent is said once the answer is whole, since the engine reads and asks in one read, with *the
-  language model of VS Code* in place of *the AI provider*; before the first time, VS Code asks whether Gitardo may use
-  the model, with the justification of `explain.ask`.
+  **Explain**. What was sent is said under the answer once it is whole, since the engine reads and asks in one read,
+  with *the language model of VS Code* in place of *the AI provider*, and with who wrote it after it; until the first
+  words it says *Reading the commits and waiting for the first words…*; before the first time, VS Code asks whether
+  Gitardo may use the model, with the justification of `explain.ask`. The Markdown is read into headings, paragraphs,
+  lists and code by `markdownBlocks` of `src/shared/explain.ts` and drawn as such: nothing the model writes is put in
+  the page as HTML, and a link opens only an address of the web.
 
 The page is named **Explain with AI** in the trail and is open once, as every page (D53): asking for another
 explanation puts it in place of the one there was, whose request is closed. From the top:

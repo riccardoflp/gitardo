@@ -59,6 +59,10 @@ const VIEWS: Record<ViewKind, () => Promise<ReactNode>> = {
     const { LargeFilesApp } = await import('./LargeFilesApp');
     return <LargeFilesApp />;
   },
+  explain: async () => {
+    const { ExplainApp } = await import('./ExplainApp');
+    return <ExplainApp />;
+  },
   rangeDiff: async () => {
     const { RangeDiffApp } = await import('./RangeDiffApp');
     return <RangeDiffApp />;

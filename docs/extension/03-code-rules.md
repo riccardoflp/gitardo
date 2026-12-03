@@ -180,8 +180,8 @@ Each rule answers a threat of the [security page](10-security.md).
   passed to git as arguments (R8.1, R8.3), shown as text in the webviews, never as HTML. *Answers T1, T4. Followed: React
   escapes text; the two uses of `innerHTML` in `src/flow/webview` write fixed markup.*
 - **R13.3** No network call the user did not cause or a setting did not allow: GitHub only for a repository whose remote
-  is on github.com, with a session the user granted; the language model only when the user asks for a draft or a
-  resolution. *Answers T3, T5. Followed.*
+  is on github.com, with a session the user granted; the language model only when the user asks for a draft, a
+  resolution or an explanation of commits (`explain.changes`). *Answers T3, T5. Followed.*
 - **R13.4** Commands that run in a terminal (`gitardo.worktrees.setupCommands`) are said in the question before they run
   and come only from settings, which VS Code reads in a trusted workspace only. *Answers T6. See the worktree cards.*
 

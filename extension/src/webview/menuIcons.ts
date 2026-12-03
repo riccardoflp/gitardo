@@ -185,6 +185,8 @@ export const OPERATION_ICONS: Record<string, Meaning> = {
   'compare.path-with': 'COMPARE',
   'details.compare-file-with': 'COMPARE',
   'range-diff.compare': 'COMPARE',
+  'explain.changes': 'DRAFTED',
+  'explain.release-notes': 'DRAFTED',
   'bisect.start': 'BISECT',
   'bisect.mark': 'BISECT',
   'changes.stage': 'ADD',

@@ -12,6 +12,7 @@ import { type Repository, reads } from '../engine/reads';
 import { settingLine, settingWritten } from '../engine/settings';
 import { samePath } from '../shared/paths';
 import type { Action, RepoState } from '../shared/protocol';
+import type { ExplainTarget } from '../shared/explain';
 import { COMPARE_REWRITE, buttonWords, type RangeDiffTarget } from '../shared/rangeDiff';
 import { stopWords } from '../shared/rerere';
 import { operationName } from '../shared/state';
@@ -35,7 +36,7 @@ export class RunFollowUps {
       | 'markTags'
       | 'memento'
       | 'openCommit'
-      | 'openRangeDiff'
+      | 'ownTabs'
       | 'openWorktreeSetup'
       | 'post'
       | 'resolveWithAI'
@@ -240,7 +241,9 @@ export class RunFollowUps {
     const state = on.state && samePath(on.state.root, repo.root) ? on.state : null;
     for (const followUp of followUps) {
       // The tab of what a rewrite changed (M36), in the repository the operation ran in.
-      if (followUp.kind === 'openRangeDiff') void this.host.openRangeDiff(followUp as RangeDiffTarget, repo);
+      if (followUp.kind === 'openRangeDiff') void this.host.ownTabs.rangeDiff.open(followUp as RangeDiffTarget, repo);
+      // The tab of an explanation (M57), which asks the engine about the commits the operation named.
+      if (followUp.kind === 'explain') void this.host.ownTabs.explain.open(followUp.target as ExplainTarget, repo);
       if (followUp.kind === 'selectHead' && state?.head.commit) this.host.show(state.head.commit, on);
       if (followUp.kind === 'selectCommit' && state) this.host.show(String(followUp.commit), on);
       if (followUp.kind === 'selectBeforeHead' && state?.head.commit) {

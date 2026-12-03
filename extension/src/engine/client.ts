@@ -9,6 +9,7 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { Connection, ENDED, EngineError, ErrorCode } from './connection';
 import type { JournalEntry } from './journal';
 import type { MermaidAnswer, MermaidTheme } from '../shared/mermaid';
+import type { ExplainAnswer, ExplainTarget } from '../shared/explain';
 import type { RangeDiffPairs, RangeDiffRanges } from '../shared/rangeDiff';
 import type { FolderSummary } from '../shared/summaries';
 import type { TagComparison } from '../shared/tagMarks';
@@ -61,6 +62,7 @@ import {
   GitFoldersMethod,
   HelpMethod,
   MermaidMethod,
+  ExplainMethod,
   RangeDiffMethod,
   Method,
   PROTOCOL,
@@ -730,15 +732,17 @@ export class EngineClient {
     onText: (text: string) => void,
     signal?: AbortSignal,
   ): Promise<ConflictAnswerResult> {
-    const connection = await this.ready();
     await this.ensureOpen(repository);
-    const { id, answer } = connection.send<ConflictAnswerResult>(AiMethod.askConflict, { ...question, repository }, signal);
-    this.modelText.set(id, onText);
-    try {
-      return await answer;
-    } finally {
-      this.modelText.delete(id);
-    }
+    return this.askShown(AiMethod.askConflict, { ...question, repository }, onText, signal);
+  }
+
+  /**
+   * What some commits do, or a draft of their release notes, asked of VS Code's first language model (`explain.ask`,
+   * 1.20): the engine reads the commits and writes the question; `onText` is given the whole answer so far as it comes.
+   */
+  async askExplain(repository: string, target: ExplainTarget, onText: (text: string) => void, signal?: AbortSignal): Promise<ExplainAnswer> {
+    await this.ensureOpen(repository);
+    return this.askShown(ExplainMethod.ask, { repository, target }, onText, signal);
   }
 
   /**
@@ -746,9 +750,14 @@ export class EngineClient {
    * the whole answer so far as the model writes it, with the features it may name, and the answer read comes back. No
    * repository is read, so none is opened for it.
    */
-  async askHelp(params: HelpAskParams, onText: (text: string, request: LanguageModelRequest) => void, signal?: AbortSignal): Promise<HelpAnswerResult> {
+  askHelp(params: HelpAskParams, onText: (text: string, request: LanguageModelRequest) => void, signal?: AbortSignal): Promise<HelpAnswerResult> {
+    return this.askShown(HelpMethod.ask, params, onText, signal);
+  }
+
+  /** A read that asks a language model, whose answer so far is given to `onText` as it comes, under the id of the read. */
+  private async askShown<T>(method: string, params: object, onText: (text: string, request: LanguageModelRequest) => void, signal?: AbortSignal): Promise<T> {
     const connection = await this.ready();
-    const { id, answer } = connection.send<HelpAnswerResult>(HelpMethod.ask, params, signal);
+    const { id, answer } = connection.send<T>(method, params, signal);
     this.modelText.set(id, onText);
     try {
       return await answer;

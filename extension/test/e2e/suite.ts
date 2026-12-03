@@ -4349,6 +4349,68 @@ export async function run(): Promise<void> {
     );
   });
 
+  await step('explains a commit with the language model of VS Code in a tab, with what was sent, and changes nothing', async () => {
+    // Milestone M57: the engine reads the commit, writes the question and asks the model; without it there is no entry to try.
+    if (!internals.engine?.running) return;
+    const head = state().head.commit!;
+    const before = [(await git(app, ['reflog', '--all'])).stdout, (await git(app, ['status', '--porcelain'])).stdout];
+    const lm = vscode.lm as unknown as Record<string, unknown>;
+    const select = lm.selectChatModels;
+    const prompts: string[] = [];
+    const reply = ['Adds the file ', 'the review resolves.\n\n', '- **Why**: the message does not say.'];
+    const model = {
+      id: 'test-explains',
+      name: 'Explaining model',
+      vendor: 'test',
+      family: 'explains',
+      sendRequest: async (messages: vscode.LanguageModelChatMessage[]) => {
+        prompts.push(messages.map((each) => each.content.map((part) => (part instanceof vscode.LanguageModelTextPart ? part.value : '')).join('')).join('\n'));
+        return {
+          text: (async function* () {
+            for (const chunk of reply) {
+              await sleep(100);
+              yield chunk;
+            }
+          })(),
+        };
+      },
+    };
+    lm.selectChatModels = async () => [model];
+    const explained = () => posted.flatMap((message) => (message.type === 'explain' ? [message.read] : []));
+    try {
+      posted.length = 0;
+      addressed.length = 0;
+      asked.length = 0;
+      await controller.action({ kind: 'explain', on: { commits: [head] } });
+      const answered = await until('the explanation', () => explained().find((read) => read.kind === 'answered'));
+      assert.ok(kinds().includes('explain'), kinds().join(', '));
+      assert.equal(answered.target.title, `Commit ${head.slice(0, 7)}`);
+      assert.equal(answered.kind === 'answered' && answered.markdown, reply.join(''));
+      assert.equal(answered.kind === 'answered' && answered.model, 'Explaining model');
+      assert.equal(answered.kind === 'answered' && answered.sent.commits, 1);
+      // The answer showed as it came, before it was whole.
+      assert.ok(explained().some((read) => read.kind === 'asking' && read.text === reply[0]), JSON.stringify(explained()));
+      assert.equal(prompts.length, 1);
+      assert.match(prompts[0], /^You explain changes of a Git repository/);
+      assert.ok(prompts[0].includes(`commit ${head.slice(0, 7)}`), prompts[0]);
+      // Nothing was asked before it ran, and nothing in the repository changed.
+      assert.deepEqual(asked, []);
+      assert.deepEqual([(await git(app, ['reflog', '--all'])).stdout, (await git(app, ['status', '--porcelain'])).stdout], before);
+
+      // **Ask Again** in the tab asks the same commit again; with no model, the tab says so.
+      lm.selectChatModels = async () => [];
+      posted.length = 0;
+      addressed.length = 0;
+      await internals.onMessage(view('explain'), { type: 'explain', ask: 'again' });
+      const failed = await until('the failure', () => explained().find((read) => read.kind === 'failed'));
+      assert.match(failed.kind === 'failed' ? failed.message : '', /No language model is available in VS Code/);
+      assert.equal(prompts.length, 1);
+    } finally {
+      lm.selectChatModels = select;
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    }
+  });
+
   await step('names who changed each line of a file, what is typed as not committed, and stops when asked', async () => {
     const before = errors.length;
     const uri = vscode.Uri.file(path.join(app, 'a.txt'));

@@ -741,12 +741,12 @@ earns it.
 
 | Feature | Title | Kind | Desktop | Extension |
 | --- | --- | --- | --- | --- |
-| [`explain.changes`](22-explain-with-ai.md#explainchanges--explain-with-ai) | Explain with AI | Operation | Built | Planned |
-| [`explain.release-notes`](22-explain-with-ai.md#explainrelease-notes--draft-release-notes-with-ai) | Draft release notes with AI | Operation | Built | Planned |
-| [`explain.read-material`](22-explain-with-ai.md#explainread-material--read-what-is-explained) | Read what is explained | Read | Built | Planned |
-| [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Built | Planned |
-| [`explain.ask`](22-explain-with-ai.md#explainask--ask-what-the-commits-do) | Ask what the commits do | Read | Built | Planned |
-| [`explain.page`](22-explain-with-ai.md#explainpage--the-page-of-an-explanation) | The page of an explanation | View | Built | Planned |
+| [`explain.changes`](22-explain-with-ai.md#explainchanges--explain-with-ai) | Explain with AI | Operation | Built | Built |
+| [`explain.release-notes`](22-explain-with-ai.md#explainrelease-notes--draft-release-notes-with-ai) | Draft release notes with AI | Operation | Built | Built |
+| [`explain.read-material`](22-explain-with-ai.md#explainread-material--read-what-is-explained) | Read what is explained | Read | Built | Built |
+| [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Built | Built |
+| [`explain.ask`](22-explain-with-ai.md#explainask--ask-what-the-commits-do) | Ask what the commits do | Read | Built | Built |
+| [`explain.page`](22-explain-with-ai.md#explainpage--the-page-of-an-explanation) | The page of an explanation | View | Built | Built |
 
 ## The extension's identifiers
 

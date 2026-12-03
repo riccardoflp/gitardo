@@ -6,6 +6,7 @@
  */
 
 import type { HostingService } from '../shared/hosting';
+import type { ExplainTarget } from '../shared/explain';
 import type { RangeDiffTarget } from '../shared/rangeDiff';
 import type { LfsLock } from '../shared/lfs';
 import type { FolderSummary } from '../shared/summaries';
@@ -40,7 +41,7 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
  * which it looks at again every two seconds (milestone M52).
  */
-export const PROTOCOL = '1.15';
+export const PROTOCOL = '1.20';
 
 /** The names of the methods. */
 export const Method = {
@@ -270,6 +271,8 @@ export type FollowUp =
   | { kind: 'offerRun'; label: string; feature: string; target: Target; answers: Record<string, Answer> }
   /** The tab of what a rewrite changed opens (1.11, `range-diff.page`). */
   | ({ kind: 'openRangeDiff' } & RangeDiffTarget)
+  /** The tab of an explanation opens on these commits, and asks `read/explain.ask` (1.20, `explain.page`). */
+  | { kind: 'explain'; target: ExplainTarget }
   /** An operation offered in the warning of the plan, in its place: **Compare First** before a force push (1.11). */
   | { kind: 'offerBeforeRun'; label: string; feature: string; target: Target; answers: Record<string, Answer> }
   | ({ kind: string } & Record<string, unknown>);
@@ -719,7 +722,7 @@ export const AiMethod = {
 /** A question of the engine to a language model of VS Code (`host/languageModel`). */
 export interface LanguageModelRequest {
   /** What it is for, which says the justification VS Code shows. */
-  purpose: 'commitMessage' | 'conflict' | 'help';
+  purpose: 'commitMessage' | 'conflict' | 'help' | 'explain';
   /** The id of the model; null for the first VS Code has. */
   model: string | null;
   /** How much the model thinks, as `ai.effort` names it; null for as the model is set up. */
@@ -898,6 +901,11 @@ export interface HelpAskParams {
 
 /** The answer of `read/help.ask`: its Markdown, each feature named in bold by its title, and the features named; or why there is none. */
 export type HelpAnswerResult = { kind: 'answered'; markdown: string; named: string[]; model: string } | { kind: 'failed'; message: string };
+
+// Milestone M57, from 1.20 (`rust/crates/protocol/src/explain.rs`): what some commits do, asked of a language model.
+export const ExplainMethod = {
+  ask: 'read/explain.ask',
+} as const;
 
 // Milestone M36, from 1.11 (`rust/crates/protocol/src/range_diff.rs`): what a rewrite changed, commit by commit.
 export const RangeDiffMethod = {
