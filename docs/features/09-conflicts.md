@@ -1634,7 +1634,8 @@ proposal to accept or not.
   Resolve Conflicts with AI** in the Command Palette and the sparkle on a file in the Changes view, tooltip **Resolve
   with AI, after looking at what is proposed**. The settings are `gitardo.conflicts.ai`, `gitardo.conflicts.aiModel`
   and `gitardo.conflicts.aiEffort`; with the first off it says **Gitardo: resolving conflicts with AI is experimental,
-  and it is switched off in the settings.** with **Open Settings**.
+  and it is switched off in the settings.** with **Open Settings**. `gitardo.conflicts.aiHistory` is sent to the
+  engine as it is, and asks first what `ai.history-notice` says.
 
 - Every entry point opens `review.page` (of that file, from a file's sparkle) and asks about each conflict that has
   nothing proposed; **Ask the AI** on a card asks about that one, and **Ask again** asks again, its answer taking the
@@ -1839,6 +1840,14 @@ waits for the user to agree ([D98](../08-decisions.md#d98--the-ai-is-told-the-da
 - **Offered when**: `conflicts.ai` and `conflicts.aiHistory` are on, and the user has not agreed yet.
 - **Settings**: `conflicts.aiHistory`.
 - **Uses**: `ai.resolve-conflicts`, `ai.conflict-history`.
+- **Extension**: a question of VS Code, asked by `mayAsk` of `src/shared/aiHistory.ts` from `ConflictReviewTab.ask`
+  before anything is put in line, with `gitardo.conflicts.aiHistory` on: **Send the AI the commits of these lines?**,
+  the same detail with *the language model* for *the AI provider* and `gitardo.conflicts.aiHistory` for the setting,
+  and **Send**. **Send** is remembered in the workspace state under `gitardo.aiHistoryAgreed`, so once for each
+  workspace, not for the user (Q1829). Tested by `test/aiHistory.test.ts` ("tells what is sent before the first
+  question, and asks nothing until the answer is Send", "remembers Send for the workspace, and does not tell again")
+  and `test/engineAi.test.ts` ("ends the question about a conflict with the commits of the lines of its sides when
+  gitardo.conflicts.aiHistory is on, and names no author").
 
 - The question is titled **Send the AI the commits of these lines?** and says: *With each question about a conflict,
   Gitardo also sends the AI provider the date and the summary, the first line of the message, of the commit that last
@@ -1857,6 +1866,8 @@ Acceptance:
 - [x] **Send** sends the question about the conflict, and asking about another conflict afterwards shows no question.
 - [x] **Cancel** sends nothing, and asking again shows the question again.
 - [x] With `conflicts.aiHistory` off, asking shows no question.
+- [ ] Extension: with `gitardo.conflicts.aiHistory` on, asking the model shows **Send the AI the commits of these
+      lines?** first; any answer but **Send** asks nothing, and **Send** is not asked again in that workspace.
 
 ### `ai.read-answer` — The answer, read
 

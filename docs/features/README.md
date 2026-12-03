@@ -400,7 +400,7 @@ earns it.
 | [`review.side-diff`](09-conflicts.md#reviewside-diff--what-a-side-changed-of-the-base) | What a side changed of the base | Derivation | Built | Built |
 | [`review.blame-places`](09-conflicts.md#reviewblame-places--where-a-line-of-a-conflict-is-in-the-commits) | Where a line of a conflict is in the commits | Derivation | Built | Built |
 | [`review.line-blame`](09-conflicts.md#reviewline-blame--who-last-changed-a-line-of-a-conflict) | Who last changed a line of a conflict | View | Built | Built |
-| [`review.read-sides-blame`](09-conflicts.md#reviewread-sides-blame--who-last-changed-the-lines-of-the-two-sides-of-a-conflict) | Who last changed the lines of the two sides of a conflict | Read | Built | Planned |
+| [`review.read-sides-blame`](09-conflicts.md#reviewread-sides-blame--who-last-changed-the-lines-of-the-two-sides-of-a-conflict) | Who last changed the lines of the two sides of a conflict | Read | Built | Built |
 | [`review.fingerprint`](09-conflicts.md#reviewfingerprint--the-same-conflict-wherever-it-is) | The same conflict, wherever it is | Derivation | Built | Built |
 | [`review.proposals`](09-conflicts.md#reviewproposals--what-is-proposed-for-each-conflict) | What is proposed for each conflict | Derivation | Built | Built |
 | [`review.proposal-lines`](09-conflicts.md#reviewproposal-lines--where-the-lines-of-a-proposal-come-from) | Where the lines of a proposal come from | Derivation | Built | Built |
@@ -419,8 +419,8 @@ earns it.
 | [`ai.resolve-conflicts`](09-conflicts.md#airesolve-conflicts--resolve-conflicts-with-ai) | Resolve conflicts with AI | View | Built | Built |
 | [`ai.ask-conflict`](09-conflicts.md#aiask-conflict--one-question-about-one-conflict) | One question about one conflict | Read | Built | Built |
 | [`ai.conflict-question`](09-conflicts.md#aiconflict-question--what-is-sent-about-a-conflict) | What is sent about a conflict | Derivation | Built | Built |
-| [`ai.conflict-history`](09-conflicts.md#aiconflict-history--what-the-ai-is-told-of-the-commits-of-the-lines-of-a-conflict) | What the AI is told of the commits of the lines of a conflict | Derivation | Built | Planned |
-| [`ai.history-notice`](09-conflicts.md#aihistory-notice--what-is-sent-of-the-commits-said-before-the-first-time) | What is sent of the commits, said before the first time | View | Built | Planned |
+| [`ai.conflict-history`](09-conflicts.md#aiconflict-history--what-the-ai-is-told-of-the-commits-of-the-lines-of-a-conflict) | What the AI is told of the commits of the lines of a conflict | Derivation | Built | Built |
+| [`ai.history-notice`](09-conflicts.md#aihistory-notice--what-is-sent-of-the-commits-said-before-the-first-time) | What is sent of the commits, said before the first time | View | Built | Built |
 | [`ai.read-answer`](09-conflicts.md#airead-answer--the-answer-read) | The answer, read | Derivation | Built | Built |
 | [`ai.trim-answer`](09-conflicts.md#aitrim-answer--the-lines-around-the-conflict-written-again) | The lines around the conflict, written again | Derivation | Built | Built |
 | [`ai.choose-model`](09-conflicts.md#aichoose-model--choose-the-model-that-resolves-conflicts) | Choose the model that resolves conflicts | Operation | Built | Built |

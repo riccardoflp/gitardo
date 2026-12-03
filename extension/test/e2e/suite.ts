@@ -17,6 +17,7 @@ import { WORKTREE, type CompareMode, type CompareSide, type Filter, type HostMes
 import type { Hosting } from '../../src/shared/hosting';
 import type { ConflictReview } from '../../src/shared/resolution';
 import { blameOf, hintWords, runBlameOf, type RunLines, type ShownConflict } from '../../src/shared/lineBlame';
+import { HISTORY_DETAIL, HISTORY_NOTICE, SEND } from '../../src/shared/aiHistory';
 import { proposalLines } from '../../src/shared/proposalLines';
 import { subjectAndBody } from '../../src/shared/message';
 import { buildLabels } from '../../src/webview/labels';
@@ -4289,6 +4290,22 @@ export async function run(): Promise<void> {
       const stopped = asked.find((question) => /stopped: 1 file has conflicts/.test(question.message));
       assert.deepEqual(stopped?.items, ['Resolve Automatically', 'Resolve with AI', 'Show Log']);
       const marked = read('e.txt');
+
+      // With `gitardo.conflicts.aiHistory`, what is sent of the commits of the lines is said first, and the model is
+      // asked nothing until the answer is **Send** (`ai.history-notice`).
+      await set('conflicts.aiHistory', true);
+      try {
+        asked.length = 0;
+        answer = () => undefined;
+        await fromWebview({ type: 'reviewConflicts', ai: true });
+        const told = await until('what is sent to be said', () => asked.find((question) => question.message === HISTORY_NOTICE));
+        assert.equal(told.detail, HISTORY_DETAIL);
+        assert.deepEqual(told.items, [SEND]);
+        assert.equal(prompts.length, 0, 'the model is asked nothing');
+      } finally {
+        await set('conflicts.aiHistory', undefined);
+        answer = run;
+      }
 
       // The rules propose for the first conflict; the model is asked about the second, and its answer shows as it comes.
       posted.length = 0;
