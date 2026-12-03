@@ -2467,7 +2467,7 @@ Decision D101, questions from Q1856, version 1.22.
 banner of a bisect or with the bisect itself, its output in the log as it runs, stopped when asked, and the first
 bad commit shown in the timeline at the end. Decision D102, questions from Q1866, version 1.23.
 
-## M61 — The numbers of a repository
+## M61 — The numbers of a repository (done)
 
 Asked by the maintainer on 2026-12-03. A page **Insights** says, for the history of what is checked out, of a branch,
 or of one folder or file of it, over the last 30 days, 90 days, year or all of it: the commits of each week, the files
@@ -2519,6 +2519,26 @@ history asked for, the first numbers are on the page less than a second after it
 less than 8 ms while they come, counting takes less than a tenth of the time `git log --numstat` itself takes to
 print them, and git is stopped less than 100 ms after the page closes or the span changes; a history longer than that
 says it was counted to its newest 100,000 commits; every card of the milestone passes its tests.
+
+Built on 2026-12-03 and 2026-12-04, in the four phases. What fell short of the exit, and what was built otherwise:
+
+- The speed was measured once, on a history of 100,000 commits made for it (40 authors, 5,000 files, one to four
+  files a commit), through the debug build of `gitardo-engine` as the extension asks it, on a machine that other
+  builds kept at a load of 30 to 46: the first numbers came 8 and 9 ms after the read was asked, 500 notifications
+  carried the numbers as they grew, and git was stopped 3 and 5 ms after the read was cancelled. The whole read took
+  7.7 and 10.1 s where `git log --numstat` alone took 9.8 and 7.0 s in the same runs: on that machine the two cannot
+  be told apart, so that counting costs less than a tenth of git's time is not shown, nor refuted. It is to be
+  measured again on a quiet machine with the release build. The frame of the page of Gitardo Desktop while the
+  numbers come was not timed in a window: the page draws the rows in sight, and the store takes one message of at
+  most 100 files and 100 people for each 200 commits.
+- The branch counted is chosen on the page, from a menu of the local and the remote branches; the menus of a branch
+  in the branch rail and of a label have no **Insights** (Q1882).
+- The page of a file counts the commits of its path, not of the names it had before (Q1879), and a commit of a
+  branch printed before the commit that renamed a file is counted under the old name.
+- The entries of the menus that open the page have no icon in either app: none of those drawn says numbers.
+- In the extension the tab opened again starts from 90 days, where the window keeps the span chosen while it is
+  open.
+- The snapshots of the page were recorded on Linux only; the other systems are the pipeline's.
 
 ## Before a release
 

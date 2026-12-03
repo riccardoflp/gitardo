@@ -4,6 +4,10 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ## Unreleased
 
+### Added
+
+- **Insights**, an editor tab with the numbers of a repository: the commits of each week as bars, the files changed most often, and the people, each with their commits and the lines added and removed, over the last 30 days, 90 days, year, or the whole history, for what is checked out or a branch chosen in the tab, and for all of it or one folder or file. It opens from **Insights…** in the menu of the row of a repository in **Gitardo Repositories**, from **Gitardo: Insights** in the Command Palette, and from **Gitardo: Insights** in the context menu of a folder or a file of the Explorer. Gitardo's engine counts the numbers from one `git log --numstat` and the tab shows them as git prints them; another span, another branch or closing the tab stops git. A click on a file shows its history in the graph, a click on a person their commits. Names are those of `.mailmap`; a history of more than 100,000 commits says it was counted to its newest 100,000. Nothing is sent anywhere and nothing is kept.
+
 ### Changed
 
 - The details and the tab of a commit no longer say **Checking the signature…** while Git reads it: the line **Signature** comes once Git says the commit is signed, so the parents and the files under it no longer move down and up again at every commit that is not signed.

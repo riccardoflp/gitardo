@@ -477,6 +477,7 @@ describe('the menu of a row of the Repositories view', () => {
       'Show in Gitardo',
       'Copy path',
       'Large files…',
+      'Insights…',
     ]);
     expect(run(menu, 'Open in terminal')).toEqual([{ type: 'action', action: { kind: 'worktreeTerminal', path: 'C:/prj/web' } }]);
     expect(run(menu, /^Reveal in|^Open containing folder$/)).toEqual([{ type: 'action', action: { kind: 'worktreeReveal', path: 'C:/prj/web' } }]);
@@ -531,8 +532,11 @@ describe('the menu of a row of the Repositories view', () => {
       { folder: 'C:/prj/app', isShown: true, kind: 'repository' },
     ] as const) {
       expect(run(repositoryRowMenu(row, shown), 'Large files…')).toEqual([{ type: 'openLargeFiles', root: row.folder }]);
+      // The numbers of its history too (`insights.page`).
+      expect(run(repositoryRowMenu(row, shown), 'Insights…')).toEqual([{ type: 'openInsights', root: row.folder }]);
     }
     expect(labels(repositoryRowMenu({ folder: 'c:\\prj\\app-login', isShown: false, kind: 'worktree' }, shown))).not.toContain('Large files…');
+    expect(labels(repositoryRowMenu({ folder: 'c:\\prj\\app-login', isShown: false, kind: 'worktree' }, shown))).not.toContain('Insights…');
     expect(labels(repositoryRowMenu({ folder: 'C:/prj/app/lib/core', isShown: false, kind: 'submodule' }, shown))).not.toContain('Large files…');
   });
 

@@ -66,8 +66,8 @@ moved to the engine, each card is the desktop's, in `../features/`, with a statu
 were never written in `features/extension/`, has its cards there, and needs none of its own. Checked against what the
 extension does today in M49: the side bar's views (`branch.read-log` for **Commits**), the walkthrough
 (`welcome.page`, *Host only*), the blame beside the lines (`blame.*`), the Flow Diff and the Flow Merge (`diff.*`,
-`merge-view.*`, `file-view.*`), Ask Gitardo (`help.*`), the tasks (`tasks.*`) and the **Large files** tab (`lfs.*`)
-each have theirs.
+`merge-view.*`, `file-view.*`), Ask Gitardo (`help.*`), the tasks (`tasks.*`), the **Large files** tab (`lfs.*`) and the
+**Insights** tab (`insights.*`) each have theirs.
 
 | File | Area | Prefixes | Cards |
 | --- | --- | --- | --- |

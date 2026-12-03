@@ -59,6 +59,7 @@ export const FEATURE_COMMANDS: Readonly<Record<string, string>> = {
   'worktree.switch': 'gitardo.switchWorktree',
   'worktree-setup.page': 'gitardo.worktreeSetup',
   'lfs.page': 'gitardo.largeFiles',
+  'insights.page': 'gitardo.insights',
   'submodule.add': 'gitardo.addSubmodule',
   'patch.apply': 'gitardo.applyPatch',
 };

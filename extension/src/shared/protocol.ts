@@ -2,6 +2,7 @@ import type { ImagePair } from './images';
 import type { SyntaxTheme } from '../flow/diff/protocol';
 import type { FileIconTheme } from './fileIcons';
 import type { Hosting, HostingService } from './hosting';
+import type { InsightsAsk, InsightsInfo } from './insights';
 import type { LargeFilesAsk, LargeFilesInfo } from './lfs';
 import type { RangeDiffPairs, RangeDiffTarget } from './rangeDiff';
 import type { RepositoryRow, ShownParts } from './repositories';
@@ -360,7 +361,8 @@ export interface CompareView {
  * ignores is chosen. `conflicts` is the tab where what is proposed for the conflicts is looked at before it is written.
  * `repositories` is the view of the side bar that lists the repositories of the workspace, with their worktrees and
  * their submodules under them and what each is on: it is sent its rows, and no state. `largeFiles` is the tab of what
- * a repository stores with Git LFS (`lfs.page`), which reads what it shows itself.
+ * a repository stores with Git LFS (`lfs.page`), which reads what it shows itself. `insights` is the tab of the numbers
+ * of a history over a span (`insights.page`), sent as the engine counts them.
  */
 export type ViewKind =
   | 'graph'
@@ -375,7 +377,8 @@ export type ViewKind =
   | 'conflicts'
   | 'repositories'
   | 'rangeDiff'
-  | 'largeFiles';
+  | 'largeFiles'
+  | 'insights';
 
 /** The pairs of the tab of what a rewrite changed: being read, read, or what git said. */
 export type RangeDiffRead =
@@ -690,7 +693,9 @@ export type HostMessage =
   /** What the tab of what a rewrite changed shows (`range-diff.page`): the pairs while they are read, once read, or why not. */
   | { type: 'rangeDiff'; read: RangeDiffRead }
   /** What the Large files tab shows (`lfs.page`). Null, with `error`, when it could not be read. */
-  | { type: 'largeFiles'; info: LargeFilesInfo | null; error?: string };
+  | { type: 'largeFiles'; info: LargeFilesInfo | null; error?: string }
+  /** What the Insights tab shows (`insights.page`): what it counts and the numbers so far, each time they change. */
+  | { type: 'insights'; info: InsightsInfo };
 
 /** Things the UI can ask for that need the extension to prompt, pick or open something. */
 export type UiCommand =
@@ -832,6 +837,12 @@ export type WebviewMessage =
   | { type: 'largeFiles'; ask: LargeFilesAsk }
   /** Opens the Large files tab of a repository, from the menu of its row in the Repositories view (`lfs.page`). */
   | { type: 'openLargeFiles'; root: string }
+  /** Asks for what the Insights tab shows, as it opens (`insights.page`). */
+  | { type: 'getInsights' }
+  /** What the Insights tab asks: another span, branch or path, a read again, a file or a person shown in the graph. */
+  | { type: 'insights'; ask: InsightsAsk }
+  /** Opens the Insights tab of a repository, from the menu of its row in the Repositories view (`insights.page`). */
+  | { type: 'openInsights'; root: string }
   /**
    * Opens the tab of the review of the conflicts, of these files or of all of them, or shows the one open. With `ai`
    * the language model is asked about the conflicts the rules leave.

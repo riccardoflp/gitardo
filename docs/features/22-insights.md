@@ -33,7 +33,8 @@ hundred commits, so that the page shows them while git still reads.
 - **Extension**: `read/insights.read-numbers` (protocol 1.24): `{ revision, span, path }` beside `repository`; the
   numbers so far come in the notification `read/insights.numbers`, `{ read, numbers }`, and the request is answered
   with the last ones when git ends. `$/cancel` stops git. Answered by the engine (`server::reads::insights`), the
-  span counted back from the engine's clock.
+  span counted back from the engine's clock. Built: `insightsNumbers` of `src/engine/insights.ts` asks it with a
+  signal whose abort sends `$/cancel`, and hands the notifications of its request to whoever asked.
 
 - The read is `git log` as the timeline reads it ([D54](../08-decisions.md#d54--the-timeline-is-read-by-one-git-log-as-it-prints)):
   what git prints is taken a part at a time, the commits whose record is whole are counted, and the numbers are given
@@ -79,6 +80,7 @@ changed most often, the people, and the commits of each week.
 - **Function**: `model::insights::count(counted: &mut Counted, commits: &[CommitChanges])`, and
   `Counted::numbers(&self, shape: &NumbersShape) -> Numbers`
 - **Uses**: `insights.week-bars`; by `insights.read-numbers`.
+- **Extension**: built: counted by the engine, whose numbers the tab draws as they are sent.
 
 Rules:
 
@@ -119,6 +121,8 @@ more bars than fit.
 - **Kind**: Derivation
 - **Function**: `model::insights::week_bars(weeks: &BTreeMap<i64, u32>, between: &WeekRange) -> Vec<WeekBar>`
 - **Uses**: by `insights.count`.
+- **Extension**: built: the bars come with the numbers the engine sends; the tab says each as the page does
+  (`weekText` of `src/shared/insights.ts`).
 
 Rules:
 
@@ -159,7 +163,14 @@ changed them, each with their commits and the lines added and removed.
   **Insights · `<repository>`**. It has the same head, bars and lists, read by the engine
   (`read/insights.read-numbers`) and shown as they come; closing the tab, or asking for another span, branch or path,
   cancels the read. A click on a file shows its history in the graph, on a person the commits of that author as a
-  list, and **Open file** opens it in an editor. The tab keeps nothing across a reload of the window.
+  list, and **Open file** opens it in an editor. The tab keeps nothing across a reload of the window. Built:
+  `InsightsTabs` in `src/extension/insights.ts`, which `ViewMessages` owns, `InsightsApp.tsx`, and what both use in
+  `src/shared/insights.ts`; the bars are elements sized in CSS, in the color of the focus border. The branch is
+  chosen from the menu the webviews draw. The tab of a repository open already is shown and counts the folder or the
+  file asked for. A click on a person sets the filter **Author** of the graph to the name, with the graph in focus.
+  The tab reads when it opens with the span of 90 days whatever the tab before had. Tested by
+  `test/insights.test.ts`, "insights.page", by `test/engineInsights.test.ts`, "insights.read-numbers", and by
+  `test/e2e/suite.ts`, step "counts the commits, the files and the people in the Insights tab".
 
 - The page is titled **Insights** in its trail. Its head says what the numbers are of: the name of the repository;
   the branch, on a button that opens the list of the local and the remote branches, **What is checked out** first,
@@ -215,5 +226,5 @@ Acceptance:
 - [x] Choosing a branch in the head counts the history of that branch.
 - [x] **Insights…** in the menu of the row of a repository opens the page, and Quick search has **Insights**.
 - [x] The page matches its snapshots in the dark and the light theme, with numbers and with no commit in the span.
-- [ ] Extension: **Gitardo: Insights** opens the tab of the repository, which lists the files changed most often and
+- [x] Extension: **Gitardo: Insights** opens the tab of the repository, which lists the files changed most often and
       the people, and a click on a file shows its history in the graph.

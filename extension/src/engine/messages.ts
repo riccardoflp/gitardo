@@ -38,9 +38,10 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * steps: `first` in `repository/open`, `read/repo.read-first`, and the reason `rest` of `repository/state`, the whole
  * state read behind the first step answered (milestone M50); 1.15 has `repository/gitFolderChanged`, what the engine
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
- * which it looks at again every two seconds (milestone M52).
+ * which it looks at again every two seconds (milestone M52); 1.24 has `read/insights.read-numbers`, the numbers of a
+ * history over a span, and `read/insights.numbers`, those so far while git prints (milestone M61, `insights.ts`).
  */
-export const PROTOCOL = '1.15';
+export const PROTOCOL = '1.24';
 
 /** The names of the methods. */
 export const Method = {

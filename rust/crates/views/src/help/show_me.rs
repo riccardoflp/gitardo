@@ -56,6 +56,10 @@ pub fn page_of(feature: &str) -> Option<(&'static str, Intent)> {
             crate::text::worktree_setup::PAGE,
             Intent::WorktreeSetup(crate::worktree_setup::SetupIntent::Open),
         ),
+        "insights.page" => (
+            crate::text::insights::PAGE,
+            Intent::Insights(crate::insights::InsightsIntent::Open),
+        ),
         "review.page" => (crate::text::review::PAGE, quick(QuickCommand::ReviewConflicts)),
         "compare.page" => (
             crate::text::views::COMPARE,

@@ -258,6 +258,7 @@ export function activate(context: vscode.ExtensionContext): GitardoApi {
     command('gitardo.switchWorktree', () => controller.commands.command('switchWorktree')),
     command('gitardo.worktreeSetup', () => controller.commands.command('worktreeSetup')),
     command('gitardo.largeFiles', () => controller.commands.command('largeFiles')),
+    command('gitardo.insights', (uri) => controller.messages.insights.open(uri instanceof vscode.Uri ? uri : undefined)),
     ...(
       [
         ['gitardo.linkIntoWorktrees', 'link'],

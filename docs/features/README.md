@@ -741,10 +741,10 @@ earns it.
 
 | Feature | Title | Kind | Desktop | Extension |
 | --- | --- | --- | --- | --- |
-| [`insights.read-numbers`](22-insights.md#insightsread-numbers--what-the-commits-of-a-span-changed-counted-as-git-prints-them) | What the commits of a span changed, counted as git prints them | Read | Built | Planned |
-| [`insights.count`](22-insights.md#insightscount--the-numbers-from-what-the-commits-changed) | The numbers, from what the commits changed | Derivation | Built | Planned |
-| [`insights.week-bars`](22-insights.md#insightsweek-bars--the-commits-of-each-week-as-bars-that-fit) | The commits of each week, as bars that fit | Derivation | Built | Planned |
-| [`insights.page`](22-insights.md#insightspage--the-insights-page) | The Insights page | View | Built | Planned |
+| [`insights.read-numbers`](22-insights.md#insightsread-numbers--what-the-commits-of-a-span-changed-counted-as-git-prints-them) | What the commits of a span changed, counted as git prints them | Read | Built | Built |
+| [`insights.count`](22-insights.md#insightscount--the-numbers-from-what-the-commits-changed) | The numbers, from what the commits changed | Derivation | Built | Built |
+| [`insights.week-bars`](22-insights.md#insightsweek-bars--the-commits-of-each-week-as-bars-that-fit) | The commits of each week, as bars that fit | Derivation | Built | Built |
+| [`insights.page`](22-insights.md#insightspage--the-insights-page) | The Insights page | View | Built | Built |
 
 ## The extension's identifiers
 
