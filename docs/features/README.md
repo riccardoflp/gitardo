@@ -608,7 +608,7 @@ earns it.
 | [`hosting.read-merge-requests`](15-github.md#hostingread-merge-requests--read-the-open-merge-requests-of-gitlab) | Read the open merge requests of GitLab | Read | Built | Built |
 | [`hosting.read-pull-request-list`](15-github.md#hostingread-pull-request-list--read-the-open-pull-requests-to-pick-from) | Read the open pull requests to pick from | Read | Built | Built |
 | [`hosting.checkout-pull-request`](15-github.md#hostingcheckout-pull-request--check-out-a-pull-request) | Check out a pull request | Operation | Built | Built |
-| [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Specified | Planned |
+| [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Built | Planned |
 | [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Specified | Planned |
 | [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Specified | Planned |
 | [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Specified | Planned |

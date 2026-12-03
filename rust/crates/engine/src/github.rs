@@ -1,5 +1,6 @@
 //! The open pull requests of the repository on GitHub, each with the result of the checks of its last commit, read
-//! from the GraphQL API of `api.github.com` (`github.read-pull-requests`).
+//! from the GraphQL API of `api.github.com` (`github.read-pull-requests`), and the checks of its commits by name
+//! (`github.read-commit-checks`).
 
 use std::fmt;
 
@@ -76,37 +77,73 @@ impl std::error::Error for GitHubError {}
 ///
 /// When the request fails, GitHub answers a status that is not 2xx or with errors, or the answer cannot be read.
 pub fn read_pull_requests(http: &Http, request: &PullsRequest) -> Result<PullRequests, GitHubError> {
+    let asked = Asked {
+        token: &request.token,
+        cancel: &request.cancel,
+    };
+    let body = post(http, &asked, &query_body(QUERY, &request.repository, &[]))?;
+    parse_pull_requests(&body, &request.repository.owner)
+}
+
+/// What a query is asked with.
+pub(crate) struct Asked<'a> {
+    /// The token.
+    pub(crate) token: &'a Token,
+    /// What cancels the request.
+    pub(crate) cancel: &'a Cancel,
+}
+
+/// Sends a query to [`ENDPOINT`], with the token in the `Authorization` header only, and gives the body of an answer
+/// whose status is 2xx.
+pub(crate) fn post(http: &Http, asked: &Asked<'_>, query: &Value) -> Result<Vec<u8>, GitHubError> {
     let url = Url::parse(ENDPOINT).map_err(GitHubError::Http)?;
-    let body = json::to_compact_text(&query_body(&request.repository));
+    let body = json::to_compact_text(query);
     let sent = Request::post(url, body.into_bytes())
         .header("Content-Type", "application/json")
         .header("User-Agent", "gitardo-desktop")
-        .secret_header("Authorization", &format!("Bearer {}", request.token.0));
-    let response = http.send(&sent, &request.cancel).map_err(GitHubError::Http)?;
+        .secret_header("Authorization", &format!("Bearer {}", asked.token.0));
+    let response = http.send(&sent, asked.cancel).map_err(GitHubError::Http)?;
     if !response.head.is_success() {
         return Err(GitHubError::Status {
             status: response.head.status,
             line: response.head.status_line(),
         });
     }
-    parse_pull_requests(&response.body, &request.repository.owner)
+    Ok(response.body)
 }
 
-/// `{"query": <the query>, "variables": {"owner": <owner>, "repo": <repo>}}`.
-fn query_body(repository: &GitHubRepo) -> Value {
+/// The JSON of an answer, and the message of the first of its errors when it has some.
+pub(crate) fn answer_of(body: &[u8]) -> Result<(Value, Option<String>), GitHubError> {
+    let text = std::str::from_utf8(body).map_err(|error| GitHubError::Unreadable(error.to_string()))?;
+    let answer = json::parse(text).map_err(|error| GitHubError::Unreadable(error.to_string()))?;
+    let refused = answer
+        .get("errors")
+        .and_then(Value::as_array)
+        .and_then(<[Value]>::first)
+        .map(|first| {
+            first
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("GitHub refused the request.")
+                .to_owned()
+        });
+    Ok((answer, refused))
+}
+
+/// `{"query": <the query>, "variables": {"owner": <owner>, "repo": <repo>, …}}`, with the other variables given.
+pub(crate) fn query_body(query: &str, repository: &GitHubRepo, others: &[(&str, Value)]) -> Value {
     let member = |name: &str, value: Value| Member {
         name: name.to_owned(),
         value,
     };
+    let mut variables = vec![
+        member("owner", Value::String(repository.owner.clone())),
+        member("repo", Value::String(repository.repo.clone())),
+    ];
+    variables.extend(others.iter().map(|(name, value)| member(name, value.clone())));
     Value::Object(vec![
-        member("query", Value::String(QUERY.to_owned())),
-        member(
-            "variables",
-            Value::Object(vec![
-                member("owner", Value::String(repository.owner.clone())),
-                member("repo", Value::String(repository.repo.clone())),
-            ]),
-        ),
+        member("query", Value::String(query.to_owned())),
+        member("variables", Value::Object(variables)),
     ])
 }
 
@@ -117,18 +154,9 @@ fn query_body(repository: &GitHubRepo) -> Value {
 ///
 /// When the answer has errors, or is not what was asked for.
 pub fn parse_pull_requests(body: &[u8], owner: &str) -> Result<PullRequests, GitHubError> {
-    let text = std::str::from_utf8(body).map_err(|error| GitHubError::Unreadable(error.to_string()))?;
-    let answer = json::parse(text).map_err(|error| GitHubError::Unreadable(error.to_string()))?;
-    if let Some(first) = answer
-        .get("errors")
-        .and_then(Value::as_array)
-        .and_then(<[Value]>::first)
-    {
-        let message = first
-            .get("message")
-            .and_then(Value::as_str)
-            .unwrap_or("GitHub refused the request.");
-        return Err(GitHubError::Refused(message.to_owned()));
+    let (answer, refused) = answer_of(body)?;
+    if let Some(message) = refused {
+        return Err(GitHubError::Refused(message));
     }
     let nodes = answer
         .get("data")
@@ -182,7 +210,7 @@ fn pull_request(node: &Value) -> Option<PullRequest> {
 }
 
 /// What the state of the checks of a commit says.
-fn checks(state: &str) -> Option<Checks> {
+pub(crate) fn checks(state: &str) -> Option<Checks> {
     match state {
         "SUCCESS" => Some(Checks::Passed),
         "FAILURE" | "ERROR" => Some(Checks::Failed),
@@ -192,5 +220,11 @@ fn checks(state: &str) -> Option<Checks> {
     }
 }
 
+mod checks;
+
+pub use checks::{ChecksRequest, checks_query, parse_commit_checks, read_commit_checks};
+
+#[cfg(test)]
+mod checks_tests;
 #[cfg(test)]
 mod tests;

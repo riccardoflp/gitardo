@@ -3085,6 +3085,11 @@ Checks out the commits of a pull request in a local branch, also one from a fork
 Entry points: **Check out a pull request…** (**Check out a merge request…** on GitLab) in Quick search and in the **…** menu of the header; **Check out pull request #`<n>`** in the context menu of a remote branch whose label shows a pull request (`graph.pull-request-badge`), in the timeline and in the branch rail.
 Offered when: the main remote is on GitHub, GitLab, Gitea or Forgejo, which keep the commits of each pull request under a reference of their own; no merge, rebase, cherry-pick, revert, patch or bisect is under way.
 Refuses: *Finish or abort the `<operation>` first.*; *End the bisect first.*; "`<name>` is checked out in another worktree: check out the pull request there." when it is. What is typed in the pick and is neither a pull request listed nor a number is refused while it is typed: "Type the number of a pull request".
+@card desktop github.read-commit-checks
+title: Read the checks of commits
+place: the branch rail
+show: none
+How the checks of some commits went on GitHub, each check by its name.
 @card desktop preview.confirm
 title: Show the commands before they run
 place: the header and the bottom panel

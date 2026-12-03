@@ -1,11 +1,14 @@
 //! GitHub: the repository on GitHub that the main remote names, if it names one (`github.detect-remote`), its open
-//! pull requests, the link that opens the pull request of a branch (`github.open-pull-request`), and the offer to
-//! create one after the first push of a branch (`github.offer-after-push`).
+//! pull requests, the checks of its commits by name (`github.read-commit-checks`), the link that opens the pull
+//! request of a branch (`github.open-pull-request`), and the offer to create one after the first push of a branch
+//! (`github.offer-after-push`).
 
+mod checks;
 pub(crate) mod link;
 mod offer;
 mod pulls;
 
+pub use checks::{CHECKS_PER_REQUEST, CheckCounts, CheckRun, CheckState, ChecksOfCommit, CommitChecks};
 pub use link::{BranchOf, ComparedOnGitHub, PullLink, PullLinkInput, PullLinkKind, comparison_url, pull_request_link};
 pub use offer::{Notice, PushOutcome, offer_after_push};
 pub use pulls::{Checks, HelperAsked, PullRequest, PullRequests, Token};
