@@ -1024,6 +1024,8 @@ The commit of each version of a file in conflict:
 
 - A commit picked or reverted that has more than one parent has no `^` to name here: the versions that would need it
   have no commit.
+- `model::review::revision_of` names the commit of a version from this table, for the review and for the Merge page
+  alike (`merge-view.read-line-blame`).
 - A line of a side, as **Compare with the sides** and the columns show it, is in the commit of that side; a line the
   side took out of the base, shown with a minus, is in the commit of the base, as is a line of **Show the base**.
 - A line proposed is where `review.proposal-lines` paired it: in the commit of the current side for a line of the

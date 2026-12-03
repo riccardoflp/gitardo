@@ -14,7 +14,7 @@ mod warnings;
 
 pub use blame_places::{
     BlamePlace, BlamePlaces, BlamePlacesInput, LineSpot, OperationCommits, Paired, ShownSide, Version, Versions,
-    blame_places, column_spots, proposed_spot, row_spots,
+    blame_places, column_spots, proposed_spot, revision_of, row_spots,
 };
 pub use file::{
     ConflictStretch, DeletedFile, FileLine, KeptChanges, KeptRow, Overlap, RecordedFile, ReviewConflict, ReviewFile,

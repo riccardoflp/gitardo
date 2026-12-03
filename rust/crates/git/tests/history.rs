@@ -1,4 +1,5 @@
-//! The reads of the history against throwaway repositories: the search, the blame, the history of a file, the reflog,
+//! The reads of the history against throwaway repositories: the search, the blame, the blame of the versions of a file
+//! in conflict, the history of a file, the reflog,
 //! the bisect and what rewriting commits reads; and their parsers on what git printed in awkward repositories
 //! (`history/golden.rs`).
 
@@ -12,6 +13,8 @@ mod blame;
 mod file_history;
 #[path = "history/golden.rs"]
 mod golden;
+#[path = "history/merge_line_blame.rs"]
+mod merge_line_blame;
 #[path = "history/rebase.rs"]
 mod rebase;
 #[path = "history/reflog_and_bisect.rs"]

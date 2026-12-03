@@ -3383,6 +3383,12 @@ place: the Diff and Merge pages
 show: none
 Closing a Merge page never loses what was chosen or typed in it.
 Entry points: closing a Merge page.
+@card desktop merge-view.read-line-blame
+title: Who last changed the lines of a version of a file in conflict
+place: the Diff and Merge pages
+show: none
+Reads, for a line of a version git kept of a file in conflict, the lines around it with the commit that last changed each, so that the Merge page can say it in a hint.
+Entry points: none: used by `merge-view.line-blame`.
 @card desktop file-view.page
 title: The File page
 place: the Diff and Merge pages

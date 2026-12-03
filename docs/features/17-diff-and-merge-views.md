@@ -1194,13 +1194,13 @@ Rules:
 
 Acceptance:
 
-- [ ] In a merge, line 2 of the current version gives the lines of the version from line 1, each with the commit that
+- [x] In a merge, line 2 of the current version gives the lines of the version from line 1, each with the commit that
       last changed it in `HEAD`; the incoming version gives them in `MERGE_HEAD`, and the base in the merge base.
-- [ ] Line 250 of a version of 300 lines gives lines 201 to 300.
-- [ ] After `git stash pop` with conflicts, the lines of the incoming version have no blame and those of the current
+- [x] Line 250 of a version of 300 lines gives lines 201 to 300.
+- [x] After `git stash pop` with conflicts, the lines of the incoming version have no blame and those of the current
       version have theirs.
-- [ ] A line the commit has with another text has no blame.
-- [ ] A file that is not in conflict, and a line past the end of the version, give no line.
+- [x] A line the commit has with another text has no blame.
+- [x] A file that is not in conflict, and a line past the end of the version, give no line.
 
 ### `merge-view.line-blame` — Who last changed a line of a side, in the Merge page
 
