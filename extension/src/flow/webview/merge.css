@@ -195,3 +195,18 @@
     animation: none;
   }
 }
+
+/* The link of the hint of a line (merge-view.line-blame): the page has no styles of buttons of its own. */
+.line-hint .link {
+  all: unset;
+  color: var(--vscode-textLink-foreground);
+  cursor: pointer;
+}
+
+.line-hint .link:hover {
+  text-decoration: underline;
+}
+
+.line-hint[hidden] {
+  display: none;
+}

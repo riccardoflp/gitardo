@@ -6841,6 +6841,18 @@ place: the Diff and Merge pages
 show: none
 Closing a Merge page never loses what was chosen or typed in it.
 Entry points: closing a Merge page.
+@card extension merge-view.read-line-blame
+title: Who last changed the lines of a version of a file in conflict
+place: the Diff and Merge pages
+show: none
+Reads, for a line of a version git kept of a file in conflict, the lines around it with the commit that last changed each, so that the Merge page can say it in a hint.
+In VS Code: the engine's, asked through the read `read/merge-view.line-blame` of the protocol (1.17), which answers the line the first of the lines is at and the lines, each with its text and its blame.
+@card extension merge-view.line-blame
+title: Who last changed a line of a side, in the Merge page
+place: the Diff and Merge pages
+show: page
+Resting the pointer on a line of the current side, of the incoming side or of the base says, in a hint, who last changed it, when and with which commit, as in the review of the resolutions. Nothing is drawn beside the lines.
+In VS Code: in the Flow Merge, on the lines of the panes of the current side, of the incoming side and of the base: `LineHints` of opens the hint of the review, with its styles, once the pointer rested 400 ms on a line of Monaco, and asks with the message `lineBlame` the first time a line of a version is in no run it has; `MergePanel.lineBlame` asks the engine with, the read `read/merge-view.line-blame` of the protocol, and the page keeps the runs answered until a version of the file changes; `runBlameOf` and `hintWords` of tell which line answered a line of a pane is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph of the panel. Tested by ("says who last changed a line of a side in the words of the hint of the review, and links to its commit in the graph") and ("answers the lines of each version of a file in conflict of a merge, and the hint of a line of a pane finds its commit").
 @card extension file-view.page
 title: The File page
 place: the Diff and Merge pages

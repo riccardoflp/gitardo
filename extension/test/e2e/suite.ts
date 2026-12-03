@@ -16,7 +16,7 @@ import { samePath } from '../../src/shared/paths';
 import { WORKTREE, type CompareMode, type CompareSide, type Filter, type HostMessage, type RebaseStep, type RepoState, type SentState, type ToViews, type ViewKind, type WebviewMessage } from '../../src/shared/protocol';
 import type { Hosting } from '../../src/shared/hosting';
 import type { ConflictReview } from '../../src/shared/resolution';
-import { blameOf, hintWords, type ShownConflict } from '../../src/shared/lineBlame';
+import { blameOf, hintWords, runBlameOf, type RunLines, type ShownConflict } from '../../src/shared/lineBlame';
 import { proposalLines } from '../../src/shared/proposalLines';
 import { subjectAndBody } from '../../src/shared/message';
 import { buildLabels } from '../../src/webview/labels';
@@ -3893,6 +3893,22 @@ export async function run(): Promise<void> {
       );
       fs.writeFileSync(file, marked);
       await until('the conflict to show again', () => panel.currentModel?.regions[0]?.unresolved === true);
+
+      // Resting on a line of the current side asks the engine who last changed the lines of that version around it, and
+      // the hint says the author, how long ago and the summary in the words of the review, with a link that shows the
+      // commit in the graph (`merge-view.line-blame`).
+      const blamer = panel as unknown as { lineBlame(version: 'current' | 'incoming' | 'base', line: number): Promise<RunLines | null>; onMessage(message: unknown): void };
+      const [author, hash, summary] = (await git(app, ['log', '-1', '--format=%an%x00%H%x00%s', 'main', '--', 'b.txt'])).stdout.trim().split('\0');
+      const currentRun = await blamer.lineBlame('current', 2);
+      assert.equal(currentRun?.first, 1);
+      const hint = hintWords(null, runBlameOf(2, 'main', currentRun ? [currentRun] : []));
+      assert.equal(hint.said?.startsWith(`${author}, `) && hint.said.endsWith(` • ${summary}`), true, hint.said ?? 'no blame');
+      assert.equal(hint.link, `Show ${hash.slice(0, 7)} in the graph`);
+      assert.equal(runBlameOf(2, 'feature', currentRun ? [currentRun] : []), null, 'a line shown with another text has no blame');
+      const incomingRun = await blamer.lineBlame('incoming', 2);
+      assert.equal(runBlameOf(2, 'feature', incomingRun ? [incomingRun] : [])?.hash, (await git(app, ['rev-parse', 'feature'])).stdout.trim());
+      blamer.onMessage({ type: 'reveal', hash: hint.hash ?? '' });
+      await until('the commit shown in the graph', () => posted.some((outgoing) => outgoing.type === 'reveal' && outgoing.hash === hash));
 
       // A side chosen in the page, as its band button sends it: in the file, not saved until Ctrl+S.
       const send = (message: { type: 'edit'; text: string } | { type: 'saveFile' }) => (panel as unknown as { onMessage(message: unknown): void }).onMessage(message);

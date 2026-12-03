@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { blameOf, hintWords, versionOf, type ShownConflict, type ShownLine, type VersionLines } from '../shared/lineBlame';
 import type { ConflictRef } from '../shared/resolution';
 import { onMessage, post } from './vscode';
+import './lineHint.css';
 
 // The hint of a line of a conflict (`review.line-blame`): what the line says first, where it comes from or which side
 // took it out, and under it who last changed it, with a link that shows the commit in the graph. It opens once the

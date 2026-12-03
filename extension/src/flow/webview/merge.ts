@@ -23,6 +23,7 @@ import { Columns } from './columns';
 import { type ChunkActionsConfig, Connectors } from './connectors';
 import { applyPaneOptions, createPane, setupMonacoEnvironment } from './editors';
 import { initHighlighting } from './highlight';
+import { LineHints } from './lineHint';
 import { Navigation } from './navigation';
 import { ScrollSync, sideExtent } from './scrollSync';
 import './styles.css';
@@ -66,6 +67,8 @@ function keep(state: PageState): void {
 let model: MergeModel | undefined;
 let layout: Layout | undefined;
 let editors: Record<Pane, Editor> | undefined;
+/** The hints of who last changed a line of a side or of the base (`merge-view.line-blame`). */
+let hints: LineHints | undefined;
 const decorations = new Map<Pane, monaco.editor.IEditorDecorationsCollection>();
 const active = new Map<Pane, monaco.editor.IEditorDecorationsCollection>();
 
@@ -132,6 +135,9 @@ window.addEventListener('message', (event: MessageEvent) => {
         setDecorations(model); // ruler colors are resolved, not CSS vars
       }
       break;
+    case 'lineBlame':
+      hints?.answered(message.version, message.lines);
+      break;
     case 'editorConfig':
       if (editors) {
         applyPaneOptions(editors.base, message.options, 'reference', true);
@@ -171,6 +177,10 @@ async function onInit(m: MergeModel, settings: MergeSettings, theme: SyntaxTheme
   });
   wireEditing(eds.result);
   wireKeys(eds);
+  hints = new LineHints(
+    { base: eds.base, current: eds.ours, incoming: eds.theirs },
+    { ask: (version, line) => post({ type: 'lineBlame', version, line }), reveal: (hash) => post({ type: 'reveal', hash }) },
+  );
   refreshAll(m);
 }
 
@@ -178,7 +188,12 @@ function onUpdate(m: MergeModel): void {
   if (!editors) return;
   const eds = editors;
   remote(() => {
-    for (const pane of ['base', 'ours', 'theirs'] as const) if (eds[pane].getValue() !== m[pane]) eds[pane].setValue(m[pane]);
+    for (const pane of ['base', 'ours', 'theirs'] as const) {
+      if (eds[pane].getValue() === m[pane]) continue;
+      eds[pane].setValue(m[pane]);
+      // Another version of the file: its lines are blamed again when they are next rested on.
+      hints?.forget();
+    }
     const typed = eds.result.getValue();
     // The same text: the file has what was typed. Another, with nothing typed on its way: the file changed elsewhere.
     if (typed === m.result) localDirty = false;

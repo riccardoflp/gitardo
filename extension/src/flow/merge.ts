@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { samePath } from '../shared/paths';
+import type { BlameVersion, RunLines } from '../shared/lineBlame';
 import type { Operation } from '../shared/protocol';
 import { CONFLICT, contentUri } from '../extension/content';
 import { answers } from '../extension/answers';
@@ -388,12 +389,28 @@ export class MergePanel {
         this.webviewReady = true;
         void this.sendInit();
         break;
+      case 'lineBlame': {
+        const { version, line } = message;
+        void this.lineBlame(version, line).then((lines) => this.post({ type: 'lineBlame', version, line, lines }));
+        break;
+      }
+      case 'reveal':
+        void vscode.commands.executeCommand('gitardo.revealCommit', message.hash);
+        break;
       case 'openAt': {
         const line = Math.max(0, message.line - 1);
         void vscode.window.showTextDocument(fileUri(this.descriptor), { selection: new vscode.Range(line, 0, line, 0), preview: false });
         break;
       }
     }
+  }
+
+  /**
+   * Who last changed the lines of a version of the file around a line, from 1, as the page asks the first time the
+   * pointer rests on one of them (`merge-view.line-blame`); null when the engine cannot say. Public for the tests.
+   */
+  lineBlame(version: BlameVersion, line: number): Promise<RunLines | null> {
+    return reads.mergeLineBlame({ root: this.descriptor.repoRoot }, this.descriptor.path, version, line).catch(() => null);
   }
 
   private async run(message: Extract<MergeWebviewMessage, { type: 'edit' | 'saveFile' | 'markResolved' }>): Promise<void> {

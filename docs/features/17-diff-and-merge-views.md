@@ -1221,6 +1221,16 @@ changed it, when and with which commit, as in the review of the resolutions. Not
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked.
 - **Uses**: `merge-view.read-line-blame`, `blame.format-line` (for how long ago), the hover and the words of
   `review.line-blame`.
+- **Extension**: in the Flow Merge, on the lines of the panes of the current side, of the incoming side and of the
+  base: `LineHints` of `src/flow/webview/lineHint.ts` opens the hint of the review, with its styles, once the pointer
+  rested 400 ms on a line of Monaco, and asks with the message `lineBlame` the first time a line of a version is in
+  no run it has; `MergePanel.lineBlame` asks the engine with `reads.mergeLineBlame(repo, file, version, line)`, the
+  read `read/merge-view.line-blame` of the protocol, and the page keeps the runs answered until a version of the
+  file changes; `runBlameOf` and `hintWords` of `src/shared/lineBlame.ts` tell which line answered a line of a pane
+  is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph
+  of the panel (Q1891). Tested by `test/flowLineBlame.test.ts` ("says who last changed a line of a side in the words
+  of the hint of the review, and links to its commit in the graph") and `test/engineMergeLineBlame.test.ts` ("answers
+  the lines of each version of a file in conflict of a merge, and the hint of a line of a pane finds its commit").
 
 What the hint says:
 

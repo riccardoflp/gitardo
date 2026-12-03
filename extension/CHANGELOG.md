@@ -6,6 +6,7 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ### Added
 
+- In the Flow Merge, resting the pointer on a line of the current side, of the incoming side or of the base says in the same hint as the review who last changed it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the graph. Git is asked the first time the pointer rests on a line, for the 200 lines around it, and not when the Flow Merge opens; the result, which is the file, has no hint, and nothing is drawn beside the lines.
 - In the review of the resolutions of the conflicts, resting the pointer on a line says in a hint who last changed it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the graph: a line proposed, under where it comes from, a line of a side in **Columns** and under **Compare with the sides**, a line of the base, and a line a side took out, which says **Taken out by** that side first. A line the AI or you wrote says it is new and nothing else. Git is asked once for a conflict and a version, the first time the pointer rests on one of its lines, never when the review opens, and nothing is drawn beside the lines. `gitardo.blame.ignoreWhitespaceAndMoves` holds here too.
 
 ### Changed

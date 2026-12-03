@@ -20,7 +20,7 @@ import type {
   TakeRequest,
 } from './messages';
 import type { Hosting, HostingService } from '../shared/hosting';
-import type { BlameVersion, VersionLines } from '../shared/lineBlame';
+import type { BlameVersion, RunLines, VersionLines } from '../shared/lineBlame';
 import {
   type ComparedSides,
   type ShownBlameLine,
@@ -385,6 +385,21 @@ export class Reads {
       lines: read.lines.map((line) => ({
         text: line.text,
         blame: line.blame && { hash: line.blame.commit, author: line.blame.author, date: line.blame.authorTime, summary: line.blame.summary },
+      })),
+    };
+  }
+
+  /**
+   * The lines of the run a line of a version of a file in conflict is in, from 1, each with the commit that last
+   * changed it in the commit of that version, for the hint of the Flow Merge (`merge-view.read-line-blame`).
+   */
+  async mergeLineBlame(repo: Repository, file: string, version: BlameVersion, line: number): Promise<RunLines> {
+    const read = await this.client().mergeLineBlame(repo.root, file, version, line);
+    return {
+      first: read.first,
+      lines: read.lines.map((each) => ({
+        text: each.text,
+        blame: each.blame && { hash: each.blame.commit, author: each.blame.author, date: each.blame.authorTime, summary: each.blame.summary },
       })),
     };
   }
