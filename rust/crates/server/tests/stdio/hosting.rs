@@ -77,3 +77,41 @@ fn hosting_read_merge_requests__the_extension_is_asked_for_the_token_of_the_gitl
     assert_eq!(asked[0]["method"], json!("host/githubToken"));
     assert_eq!(asked[0]["params"], json!({ "host": "gitlab.com", "ask": false }));
 }
+
+#[test]
+fn github_read_commit_checks__the_extension_is_asked_for_the_token_silently_and_with_none_nothing_is_sent() {
+    let repository = repository();
+    let _ = repository.git(&["remote", "add", "origin", "https://github.com/owner/app.git"]);
+    let mut engine = opened_with_settings(&repository, &json!({}));
+    let params = json!({ "repository": folder(&repository), "commits": ["a".repeat(40)] });
+    let id = engine.send("read/github.read-commit-checks", &params);
+    let mut asked = Vec::new();
+    let answer = engine.answer_asked(id, |request| {
+        asked.push(request.clone());
+        json!({ "token": null })
+    });
+    assert_eq!(answer["result"], json!({ "kind": "noToken" }), "{answer}");
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0]["method"], json!("host/githubToken"));
+    assert_eq!(asked[0]["params"], json!({ "host": "github.com", "ask": false }));
+    let _ = repository.git(&["remote", "set-url", "origin", "https://example.test/owner/app.git"]);
+    let elsewhere = result(&mut engine, &repository, "read/github.read-commit-checks", params);
+    assert_eq!(elsewhere, json!({ "kind": "notOnGitHub" }));
+}
+
+#[test]
+fn github_read_review_comments__the_extension_is_asked_for_the_token_silently_and_with_none_nothing_is_sent() {
+    let repository = repository();
+    let _ = repository.git(&["remote", "add", "origin", "git@github.com:owner/app.git"]);
+    let mut engine = opened_with_settings(&repository, &json!({}));
+    let params = json!({ "repository": folder(&repository), "number": 3 });
+    let id = engine.send("read/github.read-review-comments", &params);
+    let mut asked = Vec::new();
+    let answer = engine.answer_asked(id, |request| {
+        asked.push(request.clone());
+        json!({ "token": null })
+    });
+    assert_eq!(answer["result"], json!({ "kind": "noToken" }), "{answer}");
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0]["params"], json!({ "host": "github.com", "ask": false }));
+}

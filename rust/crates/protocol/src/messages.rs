@@ -92,8 +92,10 @@ pub mod methods {
 /// reason `rest` of `repository/state`, the whole state of a repository whose first step was answered; 1.15 what
 /// milestone M52 needs ([`crate::git_folders`]): `repository/gitFolderChanged`, the engine saying what it saw change in
 /// the git folder of a repository opened, which it watches itself, and `repository/shown`, the extension saying which
-/// repositories its views show, whose git folders the engine then looks at again every two seconds.
-pub const VERSION: &str = "1.15";
+/// repositories its views show, whose git folders the engine then looks at again every two seconds; 1.21 what
+/// milestone M58 needs: the reads `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
+/// `read/github.read-review-comments`, the review comments of a pull request ([`crate::reads`]).
+pub const VERSION: &str = "1.21";
 
 /// Whether a version of the protocol is one the engine speaks: the same major number, whatever the minor one.
 #[must_use]
