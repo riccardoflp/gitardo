@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 595 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -25,7 +25,7 @@ earns it.
 | [06-branches-tags-remotes.md](06-branches-tags-remotes.md) | Branches, tags, remotes and sync | 47 |
 | [07-history-rewriting.md](07-history-rewriting.md) | History rewriting | 37 |
 | [08-stashes.md](08-stashes.md) | Stashes | 14 |
-| [09-conflicts.md](09-conflicts.md) | Conflicts | 49 |
+| [09-conflicts.md](09-conflicts.md) | Conflicts | 52 |
 | [10-compare.md](10-compare.md) | Compare | 27 |
 | [11-history-and-blame.md](11-history-and-blame.md) | History and blame | 31 |
 | [12-worktrees.md](12-worktrees.md) | Worktrees | 48 |
@@ -395,17 +395,20 @@ earns it.
 | [`conflicts.resolve-automatically`](09-conflicts.md#conflictsresolve-automatically--resolve-conflicts-automatically) | Resolve conflicts automatically | Operation | Built | Built |
 | [`conflicts.restore`](09-conflicts.md#conflictsrestore--undo-a-resolution) | Undo a resolution | Operation | Built | Built |
 | [`review.page`](09-conflicts.md#reviewpage--the-review-of-the-resolutions) | The review of the resolutions | View | Built | Built |
+| [`review.keyboard`](09-conflicts.md#reviewkeyboard--the-review-from-the-keyboard) | The review from the keyboard | View | Specified | Planned |
 | [`review.file-list`](09-conflicts.md#reviewfile-list--the-files-and-the-filters) | The files and the filters | View | Built | Built |
 | [`review.card`](09-conflicts.md#reviewcard--a-conflict-as-a-card) | A conflict, as a card | View | Built | Built |
 | [`review.side-diff`](09-conflicts.md#reviewside-diff--what-a-side-changed-of-the-base) | What a side changed of the base | Derivation | Built | Built |
 | [`review.blame-places`](09-conflicts.md#reviewblame-places--where-a-line-of-a-conflict-is-in-the-commits) | Where a line of a conflict is in the commits | Derivation | Built | Built |
 | [`review.line-blame`](09-conflicts.md#reviewline-blame--who-last-changed-a-line-of-a-conflict) | Who last changed a line of a conflict | View | Built | Built |
 | [`review.fingerprint`](09-conflicts.md#reviewfingerprint--the-same-conflict-wherever-it-is) | The same conflict, wherever it is | Derivation | Built | Built |
+| [`review.same`](09-conflicts.md#reviewsame--conflicts-that-are-the-same) | Conflicts that are the same | Derivation | Specified | Planned |
 | [`review.proposals`](09-conflicts.md#reviewproposals--what-is-proposed-for-each-conflict) | What is proposed for each conflict | Derivation | Built | Built |
 | [`review.proposal-lines`](09-conflicts.md#reviewproposal-lines--where-the-lines-of-a-proposal-come-from) | Where the lines of a proposal come from | Derivation | Built | Built |
 | [`review.proposal-warnings`](09-conflicts.md#reviewproposal-warnings--what-looks-like-a-mistake-in-a-proposal) | What looks like a mistake in a proposal | Derivation | Built | Built |
 | [`review.choose`](09-conflicts.md#reviewchoose--choose-a-side-or-write-the-lines) | Choose a side, or write the lines | View | Built | Built |
 | [`review.accept`](09-conflicts.md#reviewaccept--accept) | Accept | View | Built | Built |
+| [`review.accept-same`](09-conflicts.md#reviewaccept-same--accept-the-conflicts-that-are-the-same) | Accept the conflicts that are the same | View | Specified | Planned |
 | [`review.accept-file`](09-conflicts.md#reviewaccept-file--accept-the-file) | Accept the file | View | Built | Built |
 | [`review.accept-all`](09-conflicts.md#reviewaccept-all--accept-all-proposed) | Accept all proposed | View | Built | Built |
 | [`review.clear`](09-conflicts.md#reviewclear--clear) | Clear | View | Built | Built |

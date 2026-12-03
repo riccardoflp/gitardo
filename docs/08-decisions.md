@@ -2636,6 +2636,66 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D97 — The review has its keys, and conflicts that are the same are accepted together only when asked (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M55: the review of the resolutions from the keyboard, the
+conflict in focus shown as such, and conflicts with the same fingerprint, in one file or in several, said to be the
+same and accepted together when the user asks. The keys and the details proposed while planning. Both apps.*
+
+A merge of a long branch stops on tens of conflicts, most of which are looked at for a moment and accepted. Each of
+them takes a move of the pointer to a button of its card, and the same conflict that comes in five files, as a line
+of a licence or an import does, is decided five times.
+
+- **A conflict in focus** (`review.keyboard`): one conflict of those shown is the one the keys act on. It is
+  outlined in the accent color and brought into sight when the focus goes to it. No conflict is in focus when the
+  review opens; `F7` takes the first, and a button of a card used with the pointer puts the focus on its card.
+- **The keys**, the same in both apps:
+
+  | Key | On macOS | Does, on the conflict in focus |
+  | --- | --- | --- |
+  | `F7` | `F7` | Goes to the next conflict shown |
+  | `Shift+F7` | `Shift+F7` | Goes to the previous one |
+  | `Alt+A` | `Ctrl+Option+A` | **Accept**, or **Accepted** to take it back |
+  | `Shift+Alt+A` | `Ctrl+Option+Shift+A` | **Accept all N**: it and those that are the same |
+  | `Alt+C` | `Ctrl+Option+C` | **Current only** |
+  | `Alt+I` | `Ctrl+Option+I` | **Incoming only** |
+  | `Alt+Q` | `Ctrl+Option+Q` | **Ask the AI**, or **Ask again** |
+  | `Alt+M` | `Ctrl+Option+M` | **Resolve by hand** |
+  | `Alt+L` | `Ctrl+Option+L` | Folds it to one line, or unfolds it |
+  | `Alt+W` | `Ctrl+Option+W` | **Write N resolutions**, whatever is in focus |
+
+  `F7` and `Shift+F7` are what goes from change to change in the Diff page, the Merge page, the Flow Diff and the
+  Flow Merge; `Alt` with a letter is what the Diff page stages lines with (`Alt+S`), and on macOS `Ctrl+Option`, as
+  there (Q1071), since `Option` with a letter types a character. None of them is a key of the window, of VS Code as
+  it is installed or of its menus, and each does what its button does and nothing while its button is not offered.
+- **Nothing while a text is typed**: with the box of **Edit** open (`review.choose`), the keys of the review do
+  nothing, and the box keeps `Ctrl+Enter` and `Escape`.
+- **Where the keys are said**: in the tooltip of each button, as **Next change (F7)** is; in the extension each is
+  a command with its key, so that VS Code lists them in **Keyboard Shortcuts**, where they can be changed. Gitardo
+  Desktop has no setting for keys, here as elsewhere.
+- **The same conflict** (`review.same`): two conflicts of the page with the same `review.fingerprint`, in one file
+  or in two. Each says **Same as N others**, and where they are.
+- **Accepted together only when asked** (`review.accept-same`): **Accept** takes the conflict of its card and no
+  other, also where another of its file is the same. **Accept all N** gives the resolution of its card to the
+  others, a choice made on each or the answer of the AI kept for each, and accepts them; one whose proposal then
+  has a warning stays to be looked at.
+- **One answer of the AI, where the lines around are the same file's**: the conflicts that are the same in one file
+  are one question, and its answer is the proposal of each, as the answers are kept by file and fingerprint. In
+  another file the conflict is asked about for itself, with the lines around it there, until **Accept all N** gives
+  it the answer of the card.
+
+Rejected:
+
+- *Letters alone, as `j`, `k` and `a`.* A button that has the keyboard, the search of a page and the box of
+  **Edit** all take letters, and one typed in the wrong place would accept a resolution.
+- *`Enter` to accept.* It is the click of the button that has the keyboard, which may be another.
+- *Accepting the conflicts that are the same with the first.* A resolution right in one file is not always right
+  in another, where the lines around differ: the user is told they are the same, and asks.
+- *One question to the AI for the same conflict in every file.* The question has the lines around the conflict and
+  the path of its file, which change what a good answer is.
+- *A list of the keys of the review on its page.* It would take the room of a conflict; the tooltips say them where
+  they are used.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6414,3 +6474,34 @@ maintainer answers otherwise.
   cannot move a pointer over a page. Its step asks what the page asks when the pointer rests on a line of the current
   side, and reads the author in the words the hint is made of; the pointer itself, the 400 ms and the place of the
   hint are not tested in the extension. Should `npm run test:ui` rest on a line? Not built.
+
+### Of the keys of the review and of the conflicts that are the same, from Q1816
+
+Questions of milestone M55 ([D97](#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1816** — `review.keyboard`: the keys are `F7`, `Shift+F7` and `Alt` with a letter, fixed in Gitardo Desktop,
+  which has no setting for keys, and commands with keys that can be changed in VS Code. Should Gitardo Desktop have
+  a page that lists its keys, and lets them be changed? Not built.
+- **Q1817** — `review.keyboard`: a button of a card used with the pointer puts the focus on its card; a click on an
+  empty part of a card does not. Should any click on a card do it? Built with the buttons alone.
+- **Q1818** — `review.keyboard`: after `Alt+A` the focus stays on the conflict accepted, folded, and `F7` goes on.
+  Should accepting go to the next conflict not accepted by itself? Built staying.
+- **Q1819** — `review.keyboard`: `F7` past the last conflict goes round to the first, as in the Merge page. Should
+  it stop at the last? Built going round.
+- **Q1820** — `review.accept-same`: **Accept all N** puts the resolution of its card in place of a choice the user
+  made on another of the same conflicts, since it was asked to; **Drop your choice** on that one brings back what
+  was proposed, not the choice it had before. Should a conflict with a choice of its own be left out instead? Built
+  replacing it.
+- **Q1821** — `review.same`: across files the AI is asked about each of the same conflicts with the lines around it
+  in its file, and one answer serves them all only once **Accept all N** is asked. Should **Ask the AI about the
+  rest** ask once for the same conflict wherever it is? Built asking for each file.
+- **Q1822** — `review.accept`: Gitardo Desktop kept what is accepted by file and fingerprint, so that of two
+  conflicts that are the same in one file **Accept** on one took both, without saying it. Built by the place of
+  the conflict among those of its file that are the same, which a conflict resolved above it does not move. A
+  fold made by hand, and the sides and the base shown, are still kept by file and fingerprint: should they be of
+  one card as well?
+- **Q1823** — `review.keyboard`: the end-to-end suite of the extension does not press keys in a page: its step runs
+  the commands the keys are bound to and reads what the tab was told to do; what the tab then does with the
+  conflict in focus is tested as the function `reviewKey`. Should `npm run test:ui` press them in a window? Not
+  built.

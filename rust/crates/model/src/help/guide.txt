@@ -2015,14 +2015,14 @@ title: Choose a side, or write the lines
 place: the Conflicts page
 show: none
 Puts in place of what is proposed for a conflict one of its sides, both one after the other, or lines written in the card, accepted at once, without leaving the review.
-Entry points: **Current only**, **Incoming only**, **Both, current first**, **Both, incoming first** and **Edit** under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice.
+Entry points: **Current only**, **Incoming only**, **Both, current first**, **Both, incoming first** and **Edit** under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice; `Alt+C` and `Alt+I` for **Current only** and **Incoming only** on the conflict in focus (`review.keyboard`).
 Offered when: the language model is not writing about the conflict, and nothing runs.
 @card desktop review.accept
 title: Accept
 place: the Conflicts page
 show: none
 Takes the proposal of one conflict, to be written with the others.
-Entry points: **Accept** on a card; **Accepted** on the same card takes it back.
+Entry points: **Accept** on a card; **Accepted** on the same card takes it back; `Alt+A` on the conflict in focus (`review.keyboard`).
 Offered when: the conflict has a proposal.
 @card desktop review.accept-file
 title: Accept the file
@@ -2050,7 +2050,7 @@ title: Write the resolutions
 place: the Conflicts page
 show: show where
 Writes the accepted resolutions in the files as one operation, and stages the files left with no conflict.
-Entry points: **Write N resolutions** (*Write the accepted resolutions in the files, and stage the files left with no conflict*) in the head of `review.page`.
+Entry points: **Write N resolutions** (*Write the accepted resolutions in the files, and stage the files left with no conflict*) in the head of `review.page`; `Alt+W` there (`review.keyboard`).
 Offered when: at least one conflict is accepted; otherwise the button reads **Write the accepted** and is disabled.
 Refuses: *No resolution is accepted.*; *src/app.rs has changed since it was read, so nothing was written. Try again.*, and then the page reads the files again.
 @card desktop review.report

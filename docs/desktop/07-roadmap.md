@@ -2454,10 +2454,56 @@ Decision D96, questions from Q1806, version 1.17 of the protocol if it needs one
 
 ## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
 
-In the review of the resolutions: the next and the previous conflict, accept, take a side, ask the AI and write,
-each with a key, the conflict in focus shown as such; and conflicts with the same fingerprint, in one file or in
-several, said to be the same and accepted together when the user asks. After M53, whose views it shares. Decision
-D97, questions from Q1816, version 1.18.
+Asked by the maintainer on 2026-12-03. A review of many conflicts is gone through with the hands on the keyboard:
+the next and the previous conflict, accept or take back, the current or the incoming side, ask the AI, resolve by
+hand, fold, and write, each with a key, the conflict the keys act on shown as such and kept in sight. And a conflict
+that comes several times, in one file or in several, is said to be the same as the others and decided once: one
+button gives its resolution to them all and accepts them, when the user asks and never before
+([D97](../08-decisions.md#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed), Q1816–Q1823).
+
+Built in five phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the extension. The engine gains nothing the extension asks: the review and its proposals stay in
+the extension, so [the protocol](../transition/02-protocol.md) stays at its version, and 1.18 is not used.
+
+1. **Which conflicts are the same.** `model::review::same_conflicts`: from the fingerprints of the conflicts of each
+   file of the page, the others each conflict is the same as, in its file and in the others. Unit tests as a table,
+   no process of git: three conflicts of a file of which two are the same, the same conflict in two files, conflicts
+   that differ by a line. Cards: `review.same`.
+2. **The same said and accepted together, in Gitardo Desktop.** What is accepted is kept for each conflict, no
+   longer for a file and a fingerprint, so that **Accept** on one of two that are the same in a file takes that one
+   alone; a card says **Same as N others** and has **Accept all N**, `views::review::accept_same_view`, which gives
+   the choice or the answer of the AI to the others and accepts them; **Ask the AI about the rest** sends one
+   question for the conflicts that are the same in a file. Application tests on a merge with the same conflict
+   twice in a file and in two files, with a proposal of the rules, a choice and an answer of the AI. Cards:
+   `review.accept-same`; `review.accept`, `review.card`, `review.choose`, `review.fingerprint` and
+   `ai.resolve-conflicts`, what they say of the same conflicts. `rust/README.md` and `rust/CHANGELOG.md`.
+3. **The keys, in Gitardo Desktop.** `views::review::keyboard_view`, read after the widgets of the page: the
+   conflict in focus kept with the page, outlined and brought into sight, the arrows of the head with where it is
+   among the conflicts shown, and each key as the click of its button; the tooltips of the buttons say their keys.
+   `Ui::reveal_once` brings a part of a scroll area into sight, once for each move. Application tests that press
+   the keys on a merge of three conflicts, and that type the same letters in the box of **Edit**. Cards:
+   `review.keyboard`; `review.page`, `review.card`, `review.choose`, `review.accept` and `review.write`, their
+   entry points. `rust/README.md` and `rust/CHANGELOG.md`.
+4. **The same said and accepted together, in the extension.** `sameConflicts` in `src/shared/review.ts`; the note
+   and the button of a card in `ConflictCard.tsx`; the message `acceptSame`, which `ConflictReviewTab` answers by
+   giving the choice or the answer to the others and naming the conflicts to accept. Unit tests of
+   `sameConflicts`, and a step of `test/e2e/suite.ts` on a merge with the same conflict in two files. Cards:
+   `review.same` and `review.accept-same` Built in the extension. `extension/README.md` and
+   `extension/CHANGELOG.md`.
+5. **The keys, in the extension.** Ten commands with their keys in `package.json`, offered while the tab of the
+   review is the active one, so that VS Code lists them in **Keyboard Shortcuts**; each is sent to the tab, which
+   does it on the conflict in focus, shown as such and scrolled into sight, and does nothing while the box of
+   **Edit** has the keyboard. What a key does is `reviewKey` in `src/shared/reviewKeys.ts`, with unit tests; a step
+   of `test/e2e/suite.ts` runs the commands and reads what the tab was told. Cards: `review.keyboard` Built in the
+   extension. `extension/README.md` and `extension/CHANGELOG.md`.
+
+Exit: in both apps, with the review open on a merge of several conflicts, `F7` and `Shift+F7` go from conflict to
+conflict, the one in focus outlined and in sight, and each of accept, take back, the current side, the incoming
+side, ask the AI, resolve by hand, fold and write is done with its key and with no pointer; the keys are said in
+the tooltips of the buttons and, in the extension, listed in **Keyboard Shortcuts**; typing in the box of **Edit**
+does none of it. A conflict that comes more than once says how many others are the same, **Accept** takes it
+alone, and **Accept all N** gives its resolution to the others and accepts them, with no further question to the
+AI; every card of the milestone passes its tests.
 
 ## M56 — What the AI is told of who wrote the lines of a conflict
 
