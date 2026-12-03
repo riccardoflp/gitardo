@@ -185,22 +185,6 @@ needed for the hint of a line of a conflict: the read `read/review.line-blame`, 
 never asks it; an older engine answers it with the error of a method it does not have, which the extension takes as
 no blame.
 
-Version 1.20 adds what milestone M57
-([D99](../08-decisions.md#d99--the-ai-says-what-commits-do-from-their-messages-and-their-diff-on-a-page-that-says-what-was-sent-proposed))
-needed for Explain with AI: the follow-up `explain`, which opens the tab of an explanation;
-[`read/explain.ask`](#explain-with-ai), which reads the commits and asks a language model of the host what they do;
-and the purpose `explain` of `host/languageModel`. An older engine has neither `explain.changes` nor the read; an
-older extension is never sent the follow-up, since it never runs the two operations. The versions 1.16 to 1.19 are
-kept for the milestones M53 to M56.
-
-Version 1.21 adds what milestone M58
-([D100](../08-decisions.md#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed))
-needed to read more of GitHub: the reads `read/github.read-commit-checks`, how the checks of up to 50 commits went,
-each check by its name, and `read/github.read-review-comments`, the threads of review comments of one pull request
-with its commits. Each asks the extension `host/githubToken` with `ask` false, as `read/github.read-pull-requests`
-does. An older engine answers either with the error of a method it does not have, which the extension takes as
-nothing read; the versions 1.16 to 1.20 are kept for the milestones M53 to M57.
-
 Version 1.17 adds what milestone M54
 ([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed))
 needed for the same hint in the Flow Merge: the read `read/merge-view.line-blame`, in the table of the
@@ -208,12 +192,20 @@ needed for the same hint in the Flow Merge: the read `read/merge-view.line-blame
 each. An older extension never asks it; an older engine answers it with the error of a method it does not have, which
 the extension takes as no blame.
 
-Version 1.24 adds what milestone M61
-([D103](../08-decisions.md#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed))
-needed for the **Insights** tab (`insights.read-numbers`): the read
-[`read/insights.read-numbers`](#the-numbers-of-a-history), and the notification `read/insights.numbers`, its numbers
-so far while git still prints. An older extension asks neither; an older engine answers the read with the error of a
-method it does not have, which the tab says.
+Version 1.20 adds what milestone M57
+([D99](../08-decisions.md#d99--the-ai-says-what-commits-do-from-their-messages-and-their-diff-on-a-page-that-says-what-was-sent-proposed))
+needed for Explain with AI: the follow-up `explain`, which opens the tab of an explanation;
+[`read/explain.ask`](#explain-with-ai), which reads the commits and asks a language model of the host what they do;
+and the purpose `explain` of `host/languageModel`. An older engine has neither `explain.changes` nor the read; an
+older extension is never sent the follow-up, since it never runs the two operations.
+
+Version 1.21 adds what milestone M58
+([D100](../08-decisions.md#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed))
+needed to read more of GitHub: the reads `read/github.read-commit-checks`, how the checks of up to 50 commits went,
+each check by its name, and `read/github.read-review-comments`, the threads of review comments of one pull request
+with its commits. Each asks the extension `host/githubToken` with `ask` false, as `read/github.read-pull-requests`
+does. An older engine answers either with the error of a method it does not have, which the extension takes as
+nothing read.
 
 Version 1.23 adds what milestone M60
 ([D102](../08-decisions.md#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed))
@@ -224,6 +216,16 @@ written, before the answer of the request, and not after it as the lines of the 
 `feature/run` ends the step, git and every process the test started, and the request answers `cancelled`; the state
 of the repository is read and sent after it, as after a step that failed. An older engine answers `feature/run` of
 `bisect.run` with the error of a feature it does not have.
+
+Version 1.24 adds what milestone M61
+([D103](../08-decisions.md#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed))
+needed for the **Insights** tab (`insights.read-numbers`): the read
+[`read/insights.read-numbers`](#the-numbers-of-a-history), and the notification `read/insights.numbers`, its numbers
+so far while git still prints. An older extension asks neither; an older engine answers the read with the error of a
+method it does not have, which the tab says.
+
+The versions 1.18, 1.19 and 1.22 were kept for the milestones M55, M56 and M59, which needed nothing of the protocol:
+no engine and no extension speaks them.
 
 ## Transport
 

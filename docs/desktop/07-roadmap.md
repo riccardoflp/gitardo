@@ -2440,11 +2440,11 @@ building (Q1890–Q1892):
 
 ## M54 to M61 — asked on 2026-12-03
 
-Eight milestones the maintainer asked for on 2026-12-03, from ideas proposed that day. Each is here with what it is
-for and the numbers kept for it; whoever builds one writes its decision, its cards, its questions and its phases in
-its first commit, in place of its paragraph here, as M53 has them. Each is built Gitardo Desktop first, then the
-engine under the extension, then the extension
-([D39](../08-decisions.md#d39--desktop-first-and-a-status-for-each-app)).
+Eight milestones the maintainer asked for on 2026-12-03, from ideas proposed that day, each with the numbers that
+were kept for it. They were built side by side, each on a branch of its own with its decision, its cards, its
+questions and its phases, Gitardo Desktop first, then the engine under the extension, then the extension
+([D39](../08-decisions.md#d39--desktop-first-and-a-status-for-each-app)), and joined after: M53, M57, M58, M59, M54
+with M56, M55, M61, M60. What each fell short of is under it.
 
 ## M54 — Who last changed a line, in the Merge page and in the Flow Merge (done)
 

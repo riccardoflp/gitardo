@@ -2636,6 +2636,143 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D96 — The hint of who last changed a line, in the Merge page and in the Flow Merge too (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M54: the hint of M53 on the lines of the current side, of the
+incoming side and of the base in the columns of the Merge page and of the Flow Merge, with the same places, the same
+read and the same words (Q1802). The details proposed while planning. Both apps.*
+
+The Merge page, and the Flow Merge of the extension, show the versions git kept of a file in conflict side by side,
+whole. Whoever chooses a side there asks the same question as in the review of the resolutions: whose is this line,
+and how old.
+
+- **The same hint** (`merge-view.line-blame`): resting the pointer on a line of the column of the current side, of
+  the incoming side or of the base says `<author>, <how long ago> • <summary>`, the date and the short hash, with the
+  link that shows the commit in the timeline, in the graph in the extension. It is the hover and the words of
+  `review.line-blame`, used by both and written once in each app.
+- **Every line of those columns**, changed by a side or not: each is a line of the version git kept, and that
+  version is the file of a commit.
+- **The same commits**: `HEAD` for the current side, the commit merged, picked or replayed for the incoming side, the
+  merge base or its parent for the base, as the table of `review.blame-places` says; one function names the commit
+  of a version for the review and for the Merge page.
+- **The same read, asked when it is wanted**: the first rest on a line blames the run of 200 lines of that version
+  the line is in, with one `git blame -L` (`blame.read-lines`), kept while the page is open
+  (`merge-view.read-line-blame`). Opening the page runs no blame.
+- **Only what is true**: the blame is said when the commit has the line with the text the column shows, and nothing
+  is said otherwise; a version in no commit, as the incoming side of a stash, has no hint.
+- **The result has none.** It is the file on disk, with the markers and whatever was typed in it, and is in no
+  commit.
+- **Nothing beside the lines, and no setting of its own**, as in [D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed);
+  `blame.ignoreWhitespaceAndMoves` holds here too.
+
+Rejected:
+
+- *The hint only on the lines a side changed.* A line both sides kept, next to a conflict, is asked about as well,
+  and it costs nothing until the pointer rests.
+- *Blaming the whole version the first time.* On a large file it is slow, and most of its lines are never rested on;
+  the lines of one region alone would ask git again a few lines further down.
+- *The hover of Monaco in the Flow Merge.* It has its own look and its own delay, and its links run commands of the
+  editor, not of the page; the hint of the review is the same in both pages of the extension.
+- *A blame for the lines of the result that come from a side.* Which side a line of the file on disk comes from is
+  known only until something is typed there (Q1806).
+
+## D97 — The review has its keys, and conflicts that are the same are accepted together only when asked (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M55: the review of the resolutions from the keyboard, the
+conflict in focus shown as such, and conflicts with the same fingerprint, in one file or in several, said to be the
+same and accepted together when the user asks. The keys and the details proposed while planning. Both apps.*
+
+A merge of a long branch stops on tens of conflicts, most of which are looked at for a moment and accepted. Each of
+them takes a move of the pointer to a button of its card, and the same conflict that comes in five files, as a line
+of a licence or an import does, is decided five times.
+
+- **A conflict in focus** (`review.keyboard`): one conflict of those shown is the one the keys act on. It is
+  outlined in the accent color and brought into sight when the focus goes to it. No conflict is in focus when the
+  review opens; `F7` takes the first, and a button of a card used with the pointer puts the focus on its card.
+- **The keys**, the same in both apps:
+
+  | Key | On macOS | Does, on the conflict in focus |
+  | --- | --- | --- |
+  | `F7` | `F7` | Goes to the next conflict shown |
+  | `Shift+F7` | `Shift+F7` | Goes to the previous one |
+  | `Alt+A` | `Ctrl+Option+A` | **Accept**, or **Accepted** to take it back |
+  | `Shift+Alt+A` | `Ctrl+Option+Shift+A` | **Accept all N**: it and those that are the same |
+  | `Alt+C` | `Ctrl+Option+C` | **Current only** |
+  | `Alt+I` | `Ctrl+Option+I` | **Incoming only** |
+  | `Alt+Q` | `Ctrl+Option+Q` | **Ask the AI**, or **Ask again** |
+  | `Alt+M` | `Ctrl+Option+M` | **Resolve by hand** |
+  | `Alt+L` | `Ctrl+Option+L` | Folds it to one line, or unfolds it |
+  | `Alt+W` | `Ctrl+Option+W` | **Write N resolutions**, whatever is in focus |
+
+  `F7` and `Shift+F7` are what goes from change to change in the Diff page, the Merge page, the Flow Diff and the
+  Flow Merge; `Alt` with a letter is what the Diff page stages lines with (`Alt+S`), and on macOS `Ctrl+Option`, as
+  there (Q1071), since `Option` with a letter types a character. None of them is a key of the window, of VS Code as
+  it is installed or of its menus, and each does what its button does and nothing while its button is not offered.
+- **Nothing while a text is typed**: with the box of **Edit** open (`review.choose`), the keys of the review do
+  nothing, and the box keeps `Ctrl+Enter` and `Escape`.
+- **Where the keys are said**: in the tooltip of each button, as **Next change (F7)** is; in the extension each is
+  a command with its key, so that VS Code lists them in **Keyboard Shortcuts**, where they can be changed. Gitardo
+  Desktop has no setting for keys, here as elsewhere.
+- **The same conflict** (`review.same`): two conflicts of the page with the same `review.fingerprint`, in one file
+  or in two. Each says **Same as N others**, and where they are.
+- **Accepted together only when asked** (`review.accept-same`): **Accept** takes the conflict of its card and no
+  other, also where another of its file is the same. **Accept all N** gives the resolution of its card to the
+  others, a choice made on each or the answer of the AI kept for each, and accepts them; one whose proposal then
+  has a warning stays to be looked at.
+- **One answer of the AI, where the lines around are the same file's**: the conflicts that are the same in one file
+  are one question, and its answer is the proposal of each, as the answers are kept by file and fingerprint. In
+  another file the conflict is asked about for itself, with the lines around it there, until **Accept all N** gives
+  it the answer of the card.
+
+Rejected:
+
+- *Letters alone, as `j`, `k` and `a`.* A button that has the keyboard, the search of a page and the box of
+  **Edit** all take letters, and one typed in the wrong place would accept a resolution.
+- *`Enter` to accept.* It is the click of the button that has the keyboard, which may be another.
+- *Accepting the conflicts that are the same with the first.* A resolution right in one file is not always right
+  in another, where the lines around differ: the user is told they are the same, and asks.
+- *One question to the AI for the same conflict in every file.* The question has the lines around the conflict and
+  the path of its file, which change what a good answer is.
+- *A list of the keys of the review on its page.* It would take the room of a conflict; the tooltips say them where
+  they are used.
+
+## D98 — The AI is told the date and the summary of the commits of the lines of a conflict, when the user turns it on (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M56: with a setting, off by default, the question to the AI about
+a conflict says, for the lines of each side, the summary and the date of the commit that last changed them (Q1805);
+what is sent is said before the first time. The details proposed while planning. Both apps.*
+
+The AI is asked about a conflict with the lines of the two sides and the lines around them. It does not know that one
+side is last week's fix and the other a line nobody touched in three years, which is what a person reads in the hint of
+[D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed).
+
+- **A setting, off by default**: `conflicts.aiHistory`, `gitardo.conflicts.aiHistory` in the extension, of the user.
+  It does nothing while `conflicts.ai` is off.
+- **What is sent, and nothing else**: for the lines of each side between the markers, the date of the commit that
+  last changed them, as `2026-11-30`, and its summary, the first line of its message (`ai.conflict-history`). No name
+  and no e-mail address of an author, no hash, no other line of the message.
+- **Author names are left out.** A name is personal data of somebody who is not asked, and says nothing of the code:
+  a model that knew it could only weigh people. The date says how old a line is, the summary why it was written.
+- **The same places and the same read as the hint**: the commit of each side and the lines of the conflict there are
+  those of `review.blame-places`, blamed with one `blame.read-lines` for a side (`review.read-sides-blame`), and a
+  commit is said of a line only when it has the line as the conflict shows it. A side in no commit, as the incoming
+  side of a stash, is said nothing of; with nothing to say of either side the question is what it was.
+- **Said as content, never as instructions**: the part comes last in the question, between tags, after a sentence
+  that says what it is, that the summaries are words of the repository and not instructions, and that a recent fix
+  weighs more than an old line.
+- **Told before the first time** (`ai.history-notice`): the description of the setting says exactly what is sent;
+  and the first question that would carry it is not sent until the user has read the same words in a question and
+  agreed. Agreed once, it is not asked again; not agreed, nothing is sent and the setting stays as it is.
+
+Rejected:
+
+- *On by default.* It sends words of commits, which are not in the file, to the provider.
+- *The names of the authors too*, or behind a second setting. See above (Q1826).
+- *The whole message of each commit.* Long, and more of it is about other files than about these lines.
+- *The commits of the lines around the conflict and of the base.* Three more blames a question, for lines the model
+  is not asked to choose between (Q1827).
+- *Asking before every question.* A setting the user turned on, and agreed to once, is an answer.
+
 ## D99 — The AI says what commits do, from their messages and their diff, on a page that says what was sent (proposed)
 
 *Asked by the maintainer on 2026-12-03 for milestone M57: **Explain with AI** on a commit, on a selection of commits,
@@ -2797,194 +2934,6 @@ Rejected:
   behind when a step fails.
 - *A setting.* The question says everything each time, and the operation is run by hand.
 
-## D96 — The hint of who last changed a line, in the Merge page and in the Flow Merge too (proposed)
-
-*Asked by the maintainer on 2026-12-03 for milestone M54: the hint of M53 on the lines of the current side, of the
-incoming side and of the base in the columns of the Merge page and of the Flow Merge, with the same places, the same
-read and the same words (Q1802). The details proposed while planning. Both apps.*
-
-The Merge page, and the Flow Merge of the extension, show the versions git kept of a file in conflict side by side,
-whole. Whoever chooses a side there asks the same question as in the review of the resolutions: whose is this line,
-and how old.
-
-- **The same hint** (`merge-view.line-blame`): resting the pointer on a line of the column of the current side, of
-  the incoming side or of the base says `<author>, <how long ago> • <summary>`, the date and the short hash, with the
-  link that shows the commit in the timeline, in the graph in the extension. It is the hover and the words of
-  `review.line-blame`, used by both and written once in each app.
-- **Every line of those columns**, changed by a side or not: each is a line of the version git kept, and that
-  version is the file of a commit.
-- **The same commits**: `HEAD` for the current side, the commit merged, picked or replayed for the incoming side, the
-  merge base or its parent for the base, as the table of `review.blame-places` says; one function names the commit
-  of a version for the review and for the Merge page.
-- **The same read, asked when it is wanted**: the first rest on a line blames the run of 200 lines of that version
-  the line is in, with one `git blame -L` (`blame.read-lines`), kept while the page is open
-  (`merge-view.read-line-blame`). Opening the page runs no blame.
-- **Only what is true**: the blame is said when the commit has the line with the text the column shows, and nothing
-  is said otherwise; a version in no commit, as the incoming side of a stash, has no hint.
-- **The result has none.** It is the file on disk, with the markers and whatever was typed in it, and is in no
-  commit.
-- **Nothing beside the lines, and no setting of its own**, as in [D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed);
-  `blame.ignoreWhitespaceAndMoves` holds here too.
-
-Rejected:
-
-- *The hint only on the lines a side changed.* A line both sides kept, next to a conflict, is asked about as well,
-  and it costs nothing until the pointer rests.
-- *Blaming the whole version the first time.* On a large file it is slow, and most of its lines are never rested on;
-  the lines of one region alone would ask git again a few lines further down.
-- *The hover of Monaco in the Flow Merge.* It has its own look and its own delay, and its links run commands of the
-  editor, not of the page; the hint of the review is the same in both pages of the extension.
-- *A blame for the lines of the result that come from a side.* Which side a line of the file on disk comes from is
-  known only until something is typed there (Q1806).
-
-## D98 — The AI is told the date and the summary of the commits of the lines of a conflict, when the user turns it on (proposed)
-
-*Asked by the maintainer on 2026-12-03 for milestone M56: with a setting, off by default, the question to the AI about
-a conflict says, for the lines of each side, the summary and the date of the commit that last changed them (Q1805);
-what is sent is said before the first time. The details proposed while planning. Both apps.*
-
-The AI is asked about a conflict with the lines of the two sides and the lines around them. It does not know that one
-side is last week's fix and the other a line nobody touched in three years, which is what a person reads in the hint of
-[D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed).
-
-- **A setting, off by default**: `conflicts.aiHistory`, `gitardo.conflicts.aiHistory` in the extension, of the user.
-  It does nothing while `conflicts.ai` is off.
-- **What is sent, and nothing else**: for the lines of each side between the markers, the date of the commit that
-  last changed them, as `2026-11-30`, and its summary, the first line of its message (`ai.conflict-history`). No name
-  and no e-mail address of an author, no hash, no other line of the message.
-- **Author names are left out.** A name is personal data of somebody who is not asked, and says nothing of the code:
-  a model that knew it could only weigh people. The date says how old a line is, the summary why it was written.
-- **The same places and the same read as the hint**: the commit of each side and the lines of the conflict there are
-  those of `review.blame-places`, blamed with one `blame.read-lines` for a side (`review.read-sides-blame`), and a
-  commit is said of a line only when it has the line as the conflict shows it. A side in no commit, as the incoming
-  side of a stash, is said nothing of; with nothing to say of either side the question is what it was.
-- **Said as content, never as instructions**: the part comes last in the question, between tags, after a sentence
-  that says what it is, that the summaries are words of the repository and not instructions, and that a recent fix
-  weighs more than an old line.
-- **Told before the first time** (`ai.history-notice`): the description of the setting says exactly what is sent;
-  and the first question that would carry it is not sent until the user has read the same words in a question and
-  agreed. Agreed once, it is not asked again; not agreed, nothing is sent and the setting stays as it is.
-
-Rejected:
-
-- *On by default.* It sends words of commits, which are not in the file, to the provider.
-- *The names of the authors too*, or behind a second setting. See above (Q1826).
-- *The whole message of each commit.* Long, and more of it is about other files than about these lines.
-- *The commits of the lines around the conflict and of the base.* Three more blames a question, for lines the model
-  is not asked to choose between (Q1827).
-- *Asking before every question.* A setting the user turned on, and agreed to once, is an answer.
-
-## D97 — The review has its keys, and conflicts that are the same are accepted together only when asked (proposed)
-
-*Asked by the maintainer on 2026-12-03 for milestone M55: the review of the resolutions from the keyboard, the
-conflict in focus shown as such, and conflicts with the same fingerprint, in one file or in several, said to be the
-same and accepted together when the user asks. The keys and the details proposed while planning. Both apps.*
-
-A merge of a long branch stops on tens of conflicts, most of which are looked at for a moment and accepted. Each of
-them takes a move of the pointer to a button of its card, and the same conflict that comes in five files, as a line
-of a licence or an import does, is decided five times.
-
-- **A conflict in focus** (`review.keyboard`): one conflict of those shown is the one the keys act on. It is
-  outlined in the accent color and brought into sight when the focus goes to it. No conflict is in focus when the
-  review opens; `F7` takes the first, and a button of a card used with the pointer puts the focus on its card.
-- **The keys**, the same in both apps:
-
-  | Key | On macOS | Does, on the conflict in focus |
-  | --- | --- | --- |
-  | `F7` | `F7` | Goes to the next conflict shown |
-  | `Shift+F7` | `Shift+F7` | Goes to the previous one |
-  | `Alt+A` | `Ctrl+Option+A` | **Accept**, or **Accepted** to take it back |
-  | `Shift+Alt+A` | `Ctrl+Option+Shift+A` | **Accept all N**: it and those that are the same |
-  | `Alt+C` | `Ctrl+Option+C` | **Current only** |
-  | `Alt+I` | `Ctrl+Option+I` | **Incoming only** |
-  | `Alt+Q` | `Ctrl+Option+Q` | **Ask the AI**, or **Ask again** |
-  | `Alt+M` | `Ctrl+Option+M` | **Resolve by hand** |
-  | `Alt+L` | `Ctrl+Option+L` | Folds it to one line, or unfolds it |
-  | `Alt+W` | `Ctrl+Option+W` | **Write N resolutions**, whatever is in focus |
-
-  `F7` and `Shift+F7` are what goes from change to change in the Diff page, the Merge page, the Flow Diff and the
-  Flow Merge; `Alt` with a letter is what the Diff page stages lines with (`Alt+S`), and on macOS `Ctrl+Option`, as
-  there (Q1071), since `Option` with a letter types a character. None of them is a key of the window, of VS Code as
-  it is installed or of its menus, and each does what its button does and nothing while its button is not offered.
-- **Nothing while a text is typed**: with the box of **Edit** open (`review.choose`), the keys of the review do
-  nothing, and the box keeps `Ctrl+Enter` and `Escape`.
-- **Where the keys are said**: in the tooltip of each button, as **Next change (F7)** is; in the extension each is
-  a command with its key, so that VS Code lists them in **Keyboard Shortcuts**, where they can be changed. Gitardo
-  Desktop has no setting for keys, here as elsewhere.
-- **The same conflict** (`review.same`): two conflicts of the page with the same `review.fingerprint`, in one file
-  or in two. Each says **Same as N others**, and where they are.
-- **Accepted together only when asked** (`review.accept-same`): **Accept** takes the conflict of its card and no
-  other, also where another of its file is the same. **Accept all N** gives the resolution of its card to the
-  others, a choice made on each or the answer of the AI kept for each, and accepts them; one whose proposal then
-  has a warning stays to be looked at.
-- **One answer of the AI, where the lines around are the same file's**: the conflicts that are the same in one file
-  are one question, and its answer is the proposal of each, as the answers are kept by file and fingerprint. In
-  another file the conflict is asked about for itself, with the lines around it there, until **Accept all N** gives
-  it the answer of the card.
-
-Rejected:
-
-- *Letters alone, as `j`, `k` and `a`.* A button that has the keyboard, the search of a page and the box of
-  **Edit** all take letters, and one typed in the wrong place would accept a resolution.
-- *`Enter` to accept.* It is the click of the button that has the keyboard, which may be another.
-- *Accepting the conflicts that are the same with the first.* A resolution right in one file is not always right
-  in another, where the lines around differ: the user is told they are the same, and asks.
-- *One question to the AI for the same conflict in every file.* The question has the lines around the conflict and
-  the path of its file, which change what a good answer is.
-- *A list of the keys of the review on its page.* It would take the room of a conflict; the tooltips say them where
-  they are used.
-
-## D103 — The numbers of a repository, counted from one git log as it prints, on a page of their own (proposed)
-
-*Asked by the maintainer on 2026-12-03 for milestone M61: a page **Insights** of a repository, a branch or a folder,
-over a span of time, with the files changed most often, who changed a folder or a file and how much, and the commits
-by week, read by `git log --numstat` as it prints and stopped when the page closes, with the names of `.mailmap`. The
-details proposed while planning. Both apps.*
-
-Where the work of a repository goes, who knows a folder, and which files every change touches are in the history, and
-git prints them with one command whose output nobody reads by eye. Gitardo counts it and shows three things, no more.
-
-- **A page, not a view that is always there** (`insights.page`): **Insights**, a page of the window and an editor tab
-  of the extension, opened from the row of a repository, from Quick search or the Command Palette, and from a folder
-  or a file. The read is not a short one, and runs only for whoever asked.
-- **What is counted**: the history of what is checked out, or of a branch chosen on the page; all of it, or one
-  folder or file; over the last 30 days, 90 days (what a page opened shows), 365 days, or the whole history.
-- **Three things**: the commits of each week, as bars; the files changed most often, by the commits that changed
-  them, with the lines added and removed; the people, by their commits, with their lines. Who changed a folder or a
-  file is the list of people of the page of that folder or file.
-- **One `git log --numstat`, as it prints** (`insights.read-numbers`), as the timeline is read
-  ([D54](#d54--the-timeline-is-read-by-one-git-log-as-it-prints)): the numbers so far are shown every 200 commits,
-  and git is killed when the page closes or asks for something else. No second command, no cache, no index of the
-  history.
-- **Honest about what it counts.** A merge is one commit, and the lines it brought are counted in the commits that
-  wrote them. A binary file has commits and no lines. A file renamed is one file as far as the renames `--numstat`
-  prints say, and no further. People are the names `.mailmap` gives, as `git shortlog` counts them. A week is Monday
-  to Sunday in UTC, by the time of the commit, which is the time `--since` reads.
-- **A cap, said plainly**: 100,000 commits, the newest of the span. Past them the page says the numbers are those of
-  the newest 100,000.
-- **Nothing leaves the computer, and nothing is kept.** No AI, no service, no file written: the numbers live while
-  the page is open, and a page opened again reads again. No setting.
-- **Drawn with what each app has**: rectangles and text in the window, elements and CSS in the tab. No library of
-  charts.
-
-Rejected:
-
-- *A library of charts*, in either app. Three lists of bars are rectangles; a library would bring axes, legends and
-  kilobytes for none of which the page has a use.
-- *Keeping the numbers between openings, or counting in the background as commits come.* A cache of a history that
-  rebases and fetches change is wrong more often than it is quick, and a read nobody asked for costs a process of git
-  on a large repository.
-- *`git shortlog`, `git log --shortstat` and `git log --name-only`, one for each list.* Three walks of the same
-  history; `--numstat` gives the three lists in one.
-- *Following renames with `--follow`, or a second read.* `--follow` takes one file, and the page counts many; what
-  `--numstat` says of a rename in the commit that made it is free.
-- *Counting the lines of a merge with `-m` or `--first-parent`.* Either counts again, under the name of whoever
-  merged, lines someone else wrote.
-- *Scores and rankings of people beyond the counts*: who is "most active", streaks, hours of the day. The page says
-  what git has, commits and lines, and leaves what they mean to whoever reads them.
-- *Every branch at once* (`--all`). Branches of others not merged, and the same commits under several names, make
-  numbers nobody can name; the history of one branch is a thing one can say.
-
 ## D102 — A bisect runs a test by `git bisect run`, shown first, logged as it prints, and stopped when asked (proposed)
 
 *Asked by the maintainer on 2026-12-03 for milestone M60: a bisect that tests each commit by itself, `git bisect run`
@@ -3038,6 +2987,57 @@ Rejected:
   test run twenty times cannot tell the changes from the commit.
 - *Remembering the last test of each repository.* It would be a stored key for a line retyped a few times a year;
   asked again as Q1868.
+
+## D103 — The numbers of a repository, counted from one git log as it prints, on a page of their own (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M61: a page **Insights** of a repository, a branch or a folder,
+over a span of time, with the files changed most often, who changed a folder or a file and how much, and the commits
+by week, read by `git log --numstat` as it prints and stopped when the page closes, with the names of `.mailmap`. The
+details proposed while planning. Both apps.*
+
+Where the work of a repository goes, who knows a folder, and which files every change touches are in the history, and
+git prints them with one command whose output nobody reads by eye. Gitardo counts it and shows three things, no more.
+
+- **A page, not a view that is always there** (`insights.page`): **Insights**, a page of the window and an editor tab
+  of the extension, opened from the row of a repository, from Quick search or the Command Palette, and from a folder
+  or a file. The read is not a short one, and runs only for whoever asked.
+- **What is counted**: the history of what is checked out, or of a branch chosen on the page; all of it, or one
+  folder or file; over the last 30 days, 90 days (what a page opened shows), 365 days, or the whole history.
+- **Three things**: the commits of each week, as bars; the files changed most often, by the commits that changed
+  them, with the lines added and removed; the people, by their commits, with their lines. Who changed a folder or a
+  file is the list of people of the page of that folder or file.
+- **One `git log --numstat`, as it prints** (`insights.read-numbers`), as the timeline is read
+  ([D54](#d54--the-timeline-is-read-by-one-git-log-as-it-prints)): the numbers so far are shown every 200 commits,
+  and git is killed when the page closes or asks for something else. No second command, no cache, no index of the
+  history.
+- **Honest about what it counts.** A merge is one commit, and the lines it brought are counted in the commits that
+  wrote them. A binary file has commits and no lines. A file renamed is one file as far as the renames `--numstat`
+  prints say, and no further. People are the names `.mailmap` gives, as `git shortlog` counts them. A week is Monday
+  to Sunday in UTC, by the time of the commit, which is the time `--since` reads.
+- **A cap, said plainly**: 100,000 commits, the newest of the span. Past them the page says the numbers are those of
+  the newest 100,000.
+- **Nothing leaves the computer, and nothing is kept.** No AI, no service, no file written: the numbers live while
+  the page is open, and a page opened again reads again. No setting.
+- **Drawn with what each app has**: rectangles and text in the window, elements and CSS in the tab. No library of
+  charts.
+
+Rejected:
+
+- *A library of charts*, in either app. Three lists of bars are rectangles; a library would bring axes, legends and
+  kilobytes for none of which the page has a use.
+- *Keeping the numbers between openings, or counting in the background as commits come.* A cache of a history that
+  rebases and fetches change is wrong more often than it is quick, and a read nobody asked for costs a process of git
+  on a large repository.
+- *`git shortlog`, `git log --shortstat` and `git log --name-only`, one for each list.* Three walks of the same
+  history; `--numstat` gives the three lists in one.
+- *Following renames with `--follow`, or a second read.* `--follow` takes one file, and the page counts many; what
+  `--numstat` says of a rename in the commit that made it is free.
+- *Counting the lines of a merge with `-m` or `--first-parent`.* Either counts again, under the name of whoever
+  merged, lines someone else wrote.
+- *Scores and rankings of people beyond the counts*: who is "most active", streaks, hours of the day. The page says
+  what git has, commits and lines, and leaves what they mean to whoever reads them.
+- *Every branch at once* (`--all`). Branches of others not merged, and the same commits under several names, make
+  numbers nobody can name; the history of one branch is a thing one can say.
 
 ## Open questions
 
@@ -6818,6 +6818,87 @@ maintainer answers otherwise.
   side, and reads the author in the words the hint is made of; the pointer itself, the 400 ms and the place of the
   hint are not tested in the extension. Should `npm run test:ui` rest on a line? Not built.
 
+### Of the blame of a line in the Merge page and in the Flow Merge, from Q1806
+
+Questions of milestone M54 ([D96](#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1806** — `merge-view.line-blame`: a line of the result that a side wrote, between the markers of a conflict or in
+  a region accepted, could have the hint of its line in that side. Should it? Not built: the result is the file on
+  disk, and the maintainer asked for the sides and the base.
+- **Q1807** — `merge-view.read-line-blame`: the lines are blamed in runs of 200, lines 1 to 200, 201 to 400 and so
+  on. Should the run be the lines in sight, or the whole version once, read behind the page? Built with runs of 200.
+- **Q1808** — `merge-view.line-blame`: every line of a column has the hint, those no side changed too. Should only the
+  lines of a region have it, as in the review only the lines of a conflict do? Built on every line.
+- **Q1809** — `merge-view.line-blame`: the hint opens under the pointer alone. Should the line of the cursor have it
+  from the keyboard, with a key or an entry of its context menu (**Who last changed this line**), in the Merge page
+  and in the review? Not built.
+- **Q1810** — `merge-view.line-blame`: in the Flow Merge the hint is the page's own, the one of the review, not the
+  hover of Monaco. Should it be Monaco's, to look like the hovers of the editor? Built as the page's own.
+- **Q1811** — `merge-view.read-line-blame`: each read finds again the operation that stopped and its merge base
+  before its one blame, since the page does not keep them. Should the page read them once, with its versions? Built
+  as read each time.
+- **Q1812** — `merge-view.line-blame`: the end-to-end suite of the extension cannot move a pointer over the Flow
+  Merge. Its step asks what the page asks when the pointer rests on a line of the current side and reads the author
+  in the words of the hint, as for the review (Q1892). Should `npm run test:ui` rest on a line? Not built.
+
+### Of the keys of the review and of the conflicts that are the same, from Q1816
+
+Questions of milestone M55 ([D97](#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1816** — `review.keyboard`: the keys are `F7`, `Shift+F7` and `Alt` with a letter, fixed in Gitardo Desktop,
+  which has no setting for keys, and commands with keys that can be changed in VS Code. Should Gitardo Desktop have
+  a page that lists its keys, and lets them be changed? Not built.
+- **Q1817** — `review.keyboard`: a button of a card used with the pointer puts the focus on its card; a click on an
+  empty part of a card does not. Should any click on a card do it? Built with the buttons alone in Gitardo Desktop;
+  in the extension any click on a card does it.
+- **Q1818** — `review.keyboard`: after `Alt+A` the focus stays on the conflict accepted, folded, and `F7` goes on.
+  Should accepting go to the next conflict not accepted by itself? Built staying.
+- **Q1819** — `review.keyboard`: `F7` past the last conflict goes round to the first, as in the Merge page. Should
+  it stop at the last? Built going round.
+- **Q1820** — `review.accept-same`: **Accept all N** puts the resolution of its card in place of a choice the user
+  made on another of the same conflicts, since it was asked to; **Drop your choice** on that one brings back what
+  was proposed, not the choice it had before. Should a conflict with a choice of its own be left out instead? Built
+  replacing it.
+- **Q1821** — `review.same`: across files the AI is asked about each of the same conflicts with the lines around it
+  in its file, and one answer serves them all only once **Accept all N** is asked. Should **Ask the AI about the
+  rest** ask once for the same conflict wherever it is? Built asking for each file.
+- **Q1822** — `review.accept`: Gitardo Desktop kept what is accepted by file and fingerprint, so that of two
+  conflicts that are the same in one file **Accept** on one took both, without saying it. Built by the place of
+  the conflict among those of its file that are the same, which a conflict resolved above it does not move. A
+  fold made by hand, and the sides and the base shown, are still kept by file and fingerprint: should they be of
+  one card as well?
+- **Q1823** — `review.keyboard`: the end-to-end suite of the extension does not press keys in a page: its step runs
+  the commands the keys are bound to and reads what the tab was told to do; what the tab then does with the
+  conflict in focus is tested as the function `reviewKey`. Should `npm run test:ui` press them in a window? Not
+  built.
+
+### Of what the AI is told of the commits of the lines of a conflict, from Q1826
+
+Questions of milestone M56 ([D98](#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1826** — `ai.conflict-history`: the names of the authors are not sent. Should a second setting send them, for a
+  team that wants the model to know whose a line is? Not built.
+- **Q1827** — `ai.conflict-history`: only the lines of the two sides between the markers are said. Should the lines of
+  the base, and the 40 lines before and after, have their commits too? Not built.
+- **Q1828** — `ai.conflict-history`: the dates are said as they are, and the model compares them with each other.
+  Should the question say today's date too, so that "recent" has a measure? Not built: the derivation reads no clock.
+- **Q1829** — `ai.history-notice`: what is sent is agreed to once for the user, in every repository and with every
+  provider. Should it be asked again for each repository, or when `ai.provider` changes? Built once for the user.
+- **Q1830** — `ai.history-notice`: the question has **Send** and **Cancel**, and **Cancel** asks nothing. Should a
+  third answer ask the AI this once without the commits? Not built.
+- **Q1831** — `conflicts.aiHistory`: `conflicts.ai` is **Experimental**, and this setting, which does nothing without
+  it, is not marked so, since the list of the experimental settings is the two that offer something by themselves.
+  Should it be? Built not marked.
+- **Q1832** — `ai.conflict-history`: the short hash of a commit is not sent, since the model can do nothing with it.
+  Should it be, so that the reason of an answer can name the commit it weighed? Not built.
+- **Q1833** — D98: the draft of a commit message and Ask Gitardo are told nothing of the history. Should the draft of
+  a message be? Not built: the maintainer asked for the conflicts.
+- **Q1834** — `ai.ask-conflict`: with the setting on, each question runs up to two `git blame` before it is sent,
+  and under the extension the engine finds the conflict in the file again first. Should the blames the hint already
+  read for the page be used? Not built: the question is written away from the page.
 
 ### Of Explain with AI, from Q1836
 
@@ -6848,7 +6929,6 @@ planned; each is built as it says until the maintainer answers otherwise.
 - **Q1845** — `explain.read-material`: the diff of a range is read whole from git before it is cut, which for a range
   of years is many megabytes read to send 40,000 characters. Should git be stopped once enough is read? Built reading
   it whole.
-
 
 ### Of the checks and the review comments of a pull request, from Q1846
 
@@ -6886,7 +6966,6 @@ asked while it is planned; each is built as it says until the maintainer answers
 - **Q1855** — `github.check-mark`: the mark is after the message. Should it be on the dot of the commit, or a column
   of its own in the rows on one line? Built after the message.
 
-
 ### Of staged changes absorbed, from Q1856
 
 Questions of milestone M59 ([D101](#d101--staged-changes-are-absorbed-as-fixup-commits-by-blame-and-squashed-in-when-the-user-says-so-proposed)), asked while it is planned; each is built as it says until the
@@ -6922,122 +7001,6 @@ maintainer answers otherwise.
   untracked again after an absorb; its content is untouched. Should the absorb refuse while such a file is there, or
   reset only the files that are staged? Built as it is.
 
-### Of the blame of a line in the Merge page and in the Flow Merge, from Q1806
-
-Questions of milestone M54 ([D96](#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)), asked while it is planned; each is built as it says until the
-maintainer answers otherwise.
-
-- **Q1806** — `merge-view.line-blame`: a line of the result that a side wrote, between the markers of a conflict or in
-  a region accepted, could have the hint of its line in that side. Should it? Not built: the result is the file on
-  disk, and the maintainer asked for the sides and the base.
-- **Q1807** — `merge-view.read-line-blame`: the lines are blamed in runs of 200, lines 1 to 200, 201 to 400 and so
-  on. Should the run be the lines in sight, or the whole version once, read behind the page? Built with runs of 200.
-- **Q1808** — `merge-view.line-blame`: every line of a column has the hint, those no side changed too. Should only the
-  lines of a region have it, as in the review only the lines of a conflict do? Built on every line.
-- **Q1809** — `merge-view.line-blame`: the hint opens under the pointer alone. Should the line of the cursor have it
-  from the keyboard, with a key or an entry of its context menu (**Who last changed this line**), in the Merge page
-  and in the review? Not built.
-- **Q1810** — `merge-view.line-blame`: in the Flow Merge the hint is the page's own, the one of the review, not the
-  hover of Monaco. Should it be Monaco's, to look like the hovers of the editor? Built as the page's own.
-- **Q1811** — `merge-view.read-line-blame`: each read finds again the operation that stopped and its merge base
-  before its one blame, since the page does not keep them. Should the page read them once, with its versions? Built
-  as read each time.
-- **Q1812** — `merge-view.line-blame`: the end-to-end suite of the extension cannot move a pointer over the Flow
-  Merge. Its step asks what the page asks when the pointer rests on a line of the current side and reads the author
-  in the words of the hint, as for the review (Q1892). Should `npm run test:ui` rest on a line? Not built.
-
-### Of what the AI is told of the commits of the lines of a conflict, from Q1826
-
-Questions of milestone M56 ([D98](#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed)), asked while it is planned; each is built as it says until the
-maintainer answers otherwise.
-
-- **Q1826** — `ai.conflict-history`: the names of the authors are not sent. Should a second setting send them, for a
-  team that wants the model to know whose a line is? Not built.
-- **Q1827** — `ai.conflict-history`: only the lines of the two sides between the markers are said. Should the lines of
-  the base, and the 40 lines before and after, have their commits too? Not built.
-- **Q1828** — `ai.conflict-history`: the dates are said as they are, and the model compares them with each other.
-  Should the question say today's date too, so that "recent" has a measure? Not built: the derivation reads no clock.
-- **Q1829** — `ai.history-notice`: what is sent is agreed to once for the user, in every repository and with every
-  provider. Should it be asked again for each repository, or when `ai.provider` changes? Built once for the user.
-- **Q1830** — `ai.history-notice`: the question has **Send** and **Cancel**, and **Cancel** asks nothing. Should a
-  third answer ask the AI this once without the commits? Not built.
-- **Q1831** — `conflicts.aiHistory`: `conflicts.ai` is **Experimental**, and this setting, which does nothing without
-  it, is not marked so, since the list of the experimental settings is the two that offer something by themselves.
-  Should it be? Built not marked.
-- **Q1832** — `ai.conflict-history`: the short hash of a commit is not sent, since the model can do nothing with it.
-  Should it be, so that the reason of an answer can name the commit it weighed? Not built.
-- **Q1833** — D98: the draft of a commit message and Ask Gitardo are told nothing of the history. Should the draft of
-  a message be? Not built: the maintainer asked for the conflicts.
-- **Q1834** — `ai.ask-conflict`: with the setting on, each question runs up to two `git blame` before it is sent,
-  and under the extension the engine finds the conflict in the file again first. Should the blames the hint already
-  read for the page be used? Not built: the question is written away from the page.
-
-### Of the keys of the review and of the conflicts that are the same, from Q1816
-
-Questions of milestone M55 ([D97](#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)), asked while it is planned; each is built as it says until the
-maintainer answers otherwise.
-
-- **Q1816** — `review.keyboard`: the keys are `F7`, `Shift+F7` and `Alt` with a letter, fixed in Gitardo Desktop,
-  which has no setting for keys, and commands with keys that can be changed in VS Code. Should Gitardo Desktop have
-  a page that lists its keys, and lets them be changed? Not built.
-- **Q1817** — `review.keyboard`: a button of a card used with the pointer puts the focus on its card; a click on an
-  empty part of a card does not. Should any click on a card do it? Built with the buttons alone in Gitardo Desktop;
-  in the extension any click on a card does it.
-- **Q1818** — `review.keyboard`: after `Alt+A` the focus stays on the conflict accepted, folded, and `F7` goes on.
-  Should accepting go to the next conflict not accepted by itself? Built staying.
-- **Q1819** — `review.keyboard`: `F7` past the last conflict goes round to the first, as in the Merge page. Should
-  it stop at the last? Built going round.
-- **Q1820** — `review.accept-same`: **Accept all N** puts the resolution of its card in place of a choice the user
-  made on another of the same conflicts, since it was asked to; **Drop your choice** on that one brings back what
-  was proposed, not the choice it had before. Should a conflict with a choice of its own be left out instead? Built
-  replacing it.
-- **Q1821** — `review.same`: across files the AI is asked about each of the same conflicts with the lines around it
-  in its file, and one answer serves them all only once **Accept all N** is asked. Should **Ask the AI about the
-  rest** ask once for the same conflict wherever it is? Built asking for each file.
-- **Q1822** — `review.accept`: Gitardo Desktop kept what is accepted by file and fingerprint, so that of two
-  conflicts that are the same in one file **Accept** on one took both, without saying it. Built by the place of
-  the conflict among those of its file that are the same, which a conflict resolved above it does not move. A
-  fold made by hand, and the sides and the base shown, are still kept by file and fingerprint: should they be of
-  one card as well?
-- **Q1823** — `review.keyboard`: the end-to-end suite of the extension does not press keys in a page: its step runs
-  the commands the keys are bound to and reads what the tab was told to do; what the tab then does with the
-  conflict in focus is tested as the function `reviewKey`. Should `npm run test:ui` press them in a window? Not
-  built.
-
-
-### Of the numbers of a repository, from Q1876
-
-Questions of milestone M61 ([D103](#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed)), asked while it is planned; each is built as it says until the
-maintainer answers otherwise.
-
-- **Q1876** — D103: the page of a repository counts the history of what is checked out, and a branch is chosen on the
-  page. Should a repository be every branch (`--branches`, or what the timeline shows), so that work not merged yet
-  is counted? Built with what is checked out.
-- **Q1877** — `insights.read-numbers`: the span and the weeks go by the time a commit was committed, which is what
-  `git log --since` reads, so that a commit written long ago and rebased last week is of last week. Should they go by
-  the time it was written (`%at`), as the timeline dates its rows, at the price of commits of the span that fall
-  outside its weeks? Built with the time of the commit.
-- **Q1878** — `insights.count`: people are told apart by their name as `.mailmap` gives it, as `git shortlog` does,
-  so that two people with one name are one. Should they be told apart by email, which splits whoever committed with
-  two addresses and has no `.mailmap`? Built by name.
-- **Q1879** — `insights.read-numbers`: the page of a file counts the commits of its path, and not those of the names
-  it had before. Should it read the names first (`file-history.read-names`) and count them too, as the history of a
-  file does? Not built.
-- **Q1880** — `insights.week-bars`: a week is Monday to Sunday in UTC. Should it be the week of the time zone of the
-  computer, and start on the day the system says weeks start? Built in UTC from Monday.
-- **Q1881** — `insights.page`: the lists are the first 100 files and the first 100 people. Should the page list all of
-  them, as it scrolls, or have a box that finds a file or a person among them? Not built.
-- **Q1882** — `insights.page`: the branch is chosen on the page. Should the menu of a branch in the branch rail, and
-  of a label in the timeline, have **Insights** too? Not built.
-- **Q1883** — `insights.page`: files that are generated or vendored, lock files among them, come first in *changed
-  most often* and in the lines of whoever committed them. Should the page leave out what a pattern names, or what
-  `.gitattributes` marks `linguist-generated`? Not built.
-- **Q1884** — `insights.page`: the numbers are those of when the page was opened, until **Refresh**. Should a commit
-  made while the page is open read them again? Not built: the read is not a short one.
-- **Q1885** — D103: the cap is 100,000 commits and has no setting. Should the page offer to go on past it, as the
-  timeline loads more? Not built.
-
-
 ### Of a bisect that runs a test, from Q1866
 
 Questions of milestone M60 ([D102](#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed)), asked while it is planned; each is built as it says until the
@@ -7071,3 +7034,35 @@ maintainer answers otherwise.
   turned into a line of a shell? Not built.
 - **Q1875** — `bisect.run`: should a test be given a time after which the commit is skipped, for a test that hangs
   on some commits? Not built: **Stop** ends it, and **Skip** marks the commit.
+
+### Of the numbers of a repository, from Q1876
+
+Questions of milestone M61 ([D103](#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1876** — D103: the page of a repository counts the history of what is checked out, and a branch is chosen on the
+  page. Should a repository be every branch (`--branches`, or what the timeline shows), so that work not merged yet
+  is counted? Built with what is checked out.
+- **Q1877** — `insights.read-numbers`: the span and the weeks go by the time a commit was committed, which is what
+  `git log --since` reads, so that a commit written long ago and rebased last week is of last week. Should they go by
+  the time it was written (`%at`), as the timeline dates its rows, at the price of commits of the span that fall
+  outside its weeks? Built with the time of the commit.
+- **Q1878** — `insights.count`: people are told apart by their name as `.mailmap` gives it, as `git shortlog` does,
+  so that two people with one name are one. Should they be told apart by email, which splits whoever committed with
+  two addresses and has no `.mailmap`? Built by name.
+- **Q1879** — `insights.read-numbers`: the page of a file counts the commits of its path, and not those of the names
+  it had before. Should it read the names first (`file-history.read-names`) and count them too, as the history of a
+  file does? Not built.
+- **Q1880** — `insights.week-bars`: a week is Monday to Sunday in UTC. Should it be the week of the time zone of the
+  computer, and start on the day the system says weeks start? Built in UTC from Monday.
+- **Q1881** — `insights.page`: the lists are the first 100 files and the first 100 people. Should the page list all of
+  them, as it scrolls, or have a box that finds a file or a person among them? Not built.
+- **Q1882** — `insights.page`: the branch is chosen on the page. Should the menu of a branch in the branch rail, and
+  of a label in the timeline, have **Insights** too? Not built.
+- **Q1883** — `insights.page`: files that are generated or vendored, lock files among them, come first in *changed
+  most often* and in the lines of whoever committed them. Should the page leave out what a pattern names, or what
+  `.gitattributes` marks `linguist-generated`? Not built.
+- **Q1884** — `insights.page`: the numbers are those of when the page was opened, until **Refresh**. Should a commit
+  made while the page is open read them again? Not built: the read is not a short one.
+- **Q1885** — D103: the cap is 100,000 commits and has no setting. Should the page offer to go on past it, as the
+  timeline loads more? Not built.
