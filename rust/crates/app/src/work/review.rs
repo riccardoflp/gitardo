@@ -210,6 +210,9 @@ pub fn review_file(path: &str, text: &str, marked: &[MarkedConflict], resolution
                     .and_then(|ruled| ruled.stretch.as_ref())
                     .map(|stretch| ConflictStretch {
                         file_lines: stretch.file_lines.clone(),
+                        base_start: stretch.base_lines.start,
+                        current_start: stretch.current_start,
+                        incoming_start: stretch.incoming_start,
                         base: stretch.base.iter().map(|line| line.text.to_owned()).collect(),
                         current: stretch.current.iter().map(|line| line.text.to_owned()).collect(),
                         incoming: stretch.incoming.iter().map(|line| line.text.to_owned()).collect(),

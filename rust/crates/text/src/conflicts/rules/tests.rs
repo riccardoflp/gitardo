@@ -251,3 +251,54 @@ fn each_row_of_the_card_written_by_hand() {
         }
     }
 }
+
+#[test]
+fn conflicts_resolve_by_rules__the_stretch_says_where_it_starts_in_the_base_and_in_the_version_of_each_side() {
+    let texts = Texts {
+        file: &[
+            "X",
+            "a",
+            "b",
+            "<<<<<<< HEAD",
+            "C",
+            "=======",
+            "c2",
+            ">>>>>>> feature",
+            "d",
+            "e",
+            "Y",
+        ],
+        base: &["a", "b", "c", "d", "e"],
+        current: &["X", "a", "b", "C", "d", "e"],
+        incoming: &["a", "b", "c2", "d", "e", "Y"],
+    };
+    let [file, base, current, incoming] = [texts.file, texts.base, texts.current, texts.incoming].map(joined);
+    let found = resolutions(
+        file.as_bytes(),
+        [base.as_bytes(), current.as_bytes(), incoming.as_bytes()],
+    );
+    let RuleResolutions::LookedInto(conflicts) = found else {
+        panic!("the file was left alone: {found:?}");
+    };
+    let stretch = conflicts[0]
+        .stretch
+        .as_ref()
+        .expect("the sides meet again around the conflict");
+    assert_eq!(stretch.base_lines, 2..3);
+    assert_eq!(stretch.current_start, Some(3), "the current side wrote a line above");
+    assert_eq!(stretch.incoming_start, Some(2));
+    // A version git kept that is not the file the stretch was read from has no place for it.
+    let other = joined(&["a", "b", "elsewhere", "d", "e"]);
+    let found = resolutions(
+        file.as_bytes(),
+        [base.as_bytes(), other.as_bytes(), incoming.as_bytes()],
+    );
+    let RuleResolutions::LookedInto(conflicts) = found else {
+        panic!("the file was left alone: {found:?}");
+    };
+    let stretch = conflicts[0]
+        .stretch
+        .as_ref()
+        .expect("the sides meet again around the conflict");
+    assert_eq!((stretch.current_start, stretch.incoming_start), (None, Some(2)));
+}

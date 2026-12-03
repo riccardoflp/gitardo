@@ -70,6 +70,13 @@ pub struct RuleProposal {
 pub struct ConflictStretch {
     /// Where it is in the file, from 0: from the line after the upper anchor to the line before the lower one.
     pub file_lines: Range<usize>,
+    /// The line of the base git kept, `:1:`, its lines of the base start at, from 0.
+    pub base_start: usize,
+    /// The line of the version git kept for the current side, `:2:`, its lines of that side start at, from 0; none
+    /// when that version does not have them there.
+    pub current_start: Option<usize>,
+    /// The same in the version git kept for the incoming side, `:3:`.
+    pub incoming_start: Option<usize>,
     /// The lines of the base.
     pub base: Vec<String>,
     /// The lines of the current side.

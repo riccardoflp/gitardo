@@ -112,6 +112,11 @@ pub struct Stretch<'a> {
     pub file_lines: Range<usize>,
     /// Where its lines are in the base, counted from 0.
     pub base_lines: Range<usize>,
+    /// The line of the current side's own version, `:2:`, its lines of that side start at, counted from 0; none when
+    /// that version does not have them as consecutive lines between the same anchors.
+    pub current_start: Option<usize>,
+    /// The same in the incoming side's own version, `:3:`.
+    pub incoming_start: Option<usize>,
     /// The lines of the base.
     pub base: Vec<Line<'a>>,
     /// The lines of the current side.
@@ -217,9 +222,12 @@ fn agreed<'a>(both: &[Paired<'_, 'a>; 2], index: usize) -> Option<RuleResolution
 /// What the base and each side have in the stretch of a conflict.
 fn stretch<'a>(paired: &Paired<'_, 'a>, places: &Places) -> Option<Stretch<'a>> {
     let parts = paired.parts(places)?;
+    let (current_start, incoming_start) = paired.own_starts(places);
     Some(Stretch {
         file_lines: places.file.clone(),
         base_lines: places.base.clone(),
+        current_start,
+        incoming_start,
         base: parts.base.to_vec(),
         current: parts.current.lines.to_vec(),
         incoming: parts.incoming.lines.to_vec(),

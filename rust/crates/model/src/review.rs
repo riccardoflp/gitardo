@@ -1,8 +1,10 @@
 //! What the review of the conflicts reads and derives: the files in conflict with their conflicts (`review.page`),
 //! what each side changed of the base (`review.side-diff`), what is proposed for each conflict (`review.proposals`),
-//! where each line of a proposal comes from and what it does with the two sides (`review.proposal-lines`), and what
-//! looks like a mistake in it (`review.proposal-warnings`).
+//! where each line of a proposal comes from and what it does with the two sides (`review.proposal-lines`), what
+//! looks like a mistake in it (`review.proposal-warnings`), and where a line of a conflict is in the commits
+//! (`review.blame-places`).
 
+mod blame_places;
 mod file;
 mod lines;
 mod proposals;
@@ -10,6 +12,10 @@ mod resolutions;
 mod side_diff;
 mod warnings;
 
+pub use blame_places::{
+    BlamePlace, BlamePlaces, BlamePlacesInput, LineSpot, OperationCommits, Paired, ShownSide, Version, Versions,
+    blame_places, column_spots, proposed_spot, row_spots,
+};
 pub use file::{
     ConflictStretch, DeletedFile, FileLine, KeptChanges, KeptRow, Overlap, RecordedFile, ReviewConflict, ReviewFile,
     ReviewRead, RuleCase, RuleProposal, Which, replaced_text, split_lines,

@@ -1978,6 +1978,11 @@ title: What a side changed of the base
 place: the Conflicts page
 show: none
 What one side of a conflict changed of the base, as a diff shows it, numbered as in the file.
+@card desktop review.blame-places
+title: Where a line of a conflict is in the commits
+place: the Conflicts page
+show: none
+Tells, for a line a conflict shows, which commit has it and at which line of the file there, so that it can be blamed.
 @card desktop review.fingerprint
 title: The same conflict, wherever it is
 place: the Conflicts page

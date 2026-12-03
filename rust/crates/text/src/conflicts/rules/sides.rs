@@ -284,6 +284,13 @@ impl<'s, 'a> Paired<'s, 'a> {
     /// Whether the stretch of each side, with its anchors, is found as consecutive lines in that side's own file, its
     /// anchors paired there with the lines of the base they are anchors for.
     pub(super) fn sides_have_it(&self, places: &Places) -> bool {
+        let (current, incoming) = self.own_starts(places);
+        current.is_some() && incoming.is_some()
+    }
+
+    /// Where the stretch starts in the own file of each side, the current one first: where it is found there, with
+    /// its anchors, as [`sides_have_it`](Self::sides_have_it) says; none for a side whose file does not have it so.
+    pub(super) fn own_starts(&self, places: &Places) -> (Option<usize>, Option<usize>) {
         let wanted = |stretch: &[Line<'a>]| -> Vec<&'a str> {
             let anchor = |line: Option<usize>| line.and_then(|line| self.read.file.get(line)).map(|line| line.text);
             anchor(places.upper)
@@ -312,7 +319,10 @@ impl<'s, 'a> Paired<'s, 'a> {
             lines: self.read.own_incoming,
             paired: &self.own_incoming,
         };
-        own_current.has(&wanted(current), places) && own_incoming.has(&wanted(incoming), places)
+        (
+            own_current.start_of(&wanted(current), places),
+            own_incoming.start_of(&wanted(incoming), places),
+        )
     }
 
     /// Whether every line of a stretch outside the markers of its conflict is kept by both sides from the same line of
@@ -366,25 +376,25 @@ struct Own<'o, 'a> {
 }
 
 impl Own<'_, '_> {
-    /// Whether some lines, a stretch with its anchors, are consecutive lines of the file with the anchors paired with
-    /// the lines of the base they stand for: at its very start when the stretch starts at the start of the file, at
-    /// its very end when it ends at its end.
-    fn has(&self, wanted: &[&str], places: &Places) -> bool {
-        let Some(last_start) = self.lines.len().checked_sub(wanted.len()) else {
-            return false;
-        };
+    /// Where a stretch starts in the file, when the stretch with its anchors is consecutive lines of the file with the
+    /// anchors paired with the lines of the base they stand for: at its very start when the stretch starts at the
+    /// start of the file, at its very end when it ends at its end.
+    fn start_of(&self, wanted: &[&str], places: &Places) -> Option<usize> {
+        let last_start = self.lines.len().checked_sub(wanted.len())?;
         let is_paired = |line: usize, base: usize| self.paired.get(line).copied().flatten() == Some(base);
-        (0..=last_start).any(|start| {
+        let found = (0..=last_start).find(|start| {
             let end = start + wanted.len();
-            self.lines.get(start..end) == Some(wanted)
+            self.lines.get(*start..end) == Some(wanted)
                 && match places.upper {
-                    Some(_) => is_paired(start, places.base.start.wrapping_sub(1)),
-                    None => start == 0,
+                    Some(_) => is_paired(*start, places.base.start.wrapping_sub(1)),
+                    None => *start == 0,
                 }
                 && match places.lower {
                     Some(_) => is_paired(end.wrapping_sub(1), places.base.end),
                     None => end == self.lines.len(),
                 }
-        })
+        })?;
+        // The stretch itself starts after its upper anchor.
+        Some(found + usize::from(places.upper.is_some()))
     }
 }

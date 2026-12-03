@@ -525,7 +525,10 @@ Its output, for each conflict of `conflicts.parse-markers`: whether it is resolv
 the file it replaces (from a first line to a last, which can take some lines around the markers) with the lines to put
 in their place; and, whether resolved or not, the **stretch**: what the base, the current side and the incoming side
 have from where the two sides are known to be at the same place before the conflict to where they are again after it.
-The stretch is what the review page shows each side changed, and what the AI provider is told of the base.
+The stretch is what the review page shows each side changed, and what the AI provider is told of the base. It also
+says at which line its lines start in the base git kept and, for each side, in the version git kept for that side,
+when that version has the stretch between the same anchors (step 4); a version that does not has no such line. It is
+what `review.blame-places` blames the lines from.
 
 #### Files left alone
 
@@ -1026,6 +1029,12 @@ The commit of each version of a file in conflict:
   current and the incoming version of `merge-view.read-sides`): where the rules found the stretch, from where the
   stretch starts in that version; otherwise the lines of the side between the markers are looked for in the version as
   one run, and taken when they are there exactly once.
+- A line proposed that comes from a side or from the base and is not paired in order with a line of it is the one
+  line of that version of the conflict with its text, the spaces at the ends aside; when two or more have it, it has
+  no place.
+- The lines of a conflict in a version are those of the stretch where the rules found it, the lines both sides keep
+  around the markers included, and otherwise those between the markers; where the rules found the stretch and the
+  version of a side does not have it, only the lines between the markers are looked for in that version.
 - A line with no commit, or not found, has no place, and so no blame. The 3 lines of the file shown around a conflict
   have none either (Q1800).
 
