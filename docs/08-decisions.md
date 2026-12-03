@@ -2636,6 +2636,65 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D101 — Staged changes are absorbed as fixup commits, by blame, and squashed in when the user says so (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M59: "Absorb: each staged change goes, as a fixup, to the commit
+not pushed that last changed the lines it touches, found by blame; what goes where is shown first with the exact
+commands, a change with no one commit to go to stays staged, and the fixups are squashed in by a rebase with
+`--autosquash` when the user says so. Undone by Undo". The details proposed while planning. Both apps.*
+
+A branch of several commits not pushed gets fixes after a review, each of which belongs to the commit that wrote the
+lines it corrects. `fixup.commit` adds changes to one commit the user names, with a rebase each time. Finding the
+commit of each change is what `git blame` does, and Gitardo can do the looking.
+
+- **A change is one run of lines git reports with no context** (`git diff --cached --unified=0`), in a file that is a
+  change of lines: staged, not added, not deleted, not renamed, not binary, its mode as it was
+  (`fixup.read-staged-lines`).
+- **Its commit is found by the blame of `HEAD`** (`fixup.absorb-targets`): the lines the change removes are all of
+  one commit, and that commit is its target; a change that only adds lines goes by the line before it and the line
+  after it. Whitespace and moves count: `blame.ignoreWhitespaceAndMoves` is for reading, and here the commit that
+  last wrote the line as it is must be the one.
+- **Only a commit not pushed is a target** (`fixup.read-unpushed-line`): one of the commits from `HEAD` down, by
+  first parents, that are on no remote branch of any remote, as far as the first merge, which a rebase would not
+  keep. A commit that is pushed, a merge, and whatever is before either, are never rewritten.
+- **A change with no one commit to go to stays staged, and says why**: its lines are of several commits; its commit
+  is pushed or before a merge; a later commit not pushed changed a line right beside it, so that the rebase would
+  stop on it; an addition between the lines of two commits not pushed; a whole file added, deleted or binary.
+  Nothing is guessed.
+- **Shown first** (`fixup.absorb`): one question lists each target with the changes that go to it, what stays and
+  why, and the commands as they run. It is the confirmation, whatever `commandPreview` says, and the staged changes
+  are read again once it is answered: when they are no longer what was shown, nothing runs.
+- **Fixup commits, not a rewrite.** For each target, oldest first, the patch of its changes is given to
+  `git apply --cached` on an index emptied of what was staged (`git reset --quiet`), then
+  `git commit --fixup=<hash>`. The last step puts the index back as it was, by the tree `git write-tree` gave it
+  before (`git read-tree -m <tree>`): the fixup commits hold what was absorbed, so what is left staged is exactly
+  what was not. That step runs also when a step before it fails or the plan is cancelled, so that no staged change
+  is ever lost from the index. The working tree is never written.
+- **Squashed in when the user says so** (`fixup.autosquash`): **Squash the fixups into their commits…**, offered once
+  the absorb ran and on a `fixup!` commit, runs `git rebase -i --autosquash --autostash` from the parent of the
+  oldest commit a fixup is for, with git's own todo list, as `fixup.commit` does. It is asked first, as every
+  rewrite is.
+- **Undone by Undo.** The absorb leaves an entry in the journal: Undo runs `git reset --soft` to where `HEAD` was,
+  the fixup commits go and everything they held is staged again. The squash is a rebase, taken back by the reflog.
+- **Plain git.** Every step is a git command of the plan, shown and logged. The read makes one tree object for what
+  is in the index (`git write-tree`), which changes nothing git shows.
+
+Rejected:
+
+- *The external tool `git-absorb`.* One more program to install on three systems, whose commands Gitardo could not
+  show before they run.
+- *Rewriting at once, with the rebase in the same plan.* The paragraph asked for the squash when the user says so:
+  the fixup commits can be read, and taken back, before anything is rewritten, and a rebase that stops on a conflict
+  is then a step the user chose.
+- *The newest commit that touched any line near the change*, as a check that patches commute would find it. It
+  absorbs more, into commits the user may not mean; the blame of the lines themselves can be said in one sentence
+  and checked by eye in the question.
+- *Asking where each change goes.* A change the user wants in a commit of their choice is what `fixup.commit` is
+  for.
+- *A stash to keep what is not absorbed.* It would write the working tree twice, and a stash is one more thing left
+  behind when a step fails.
+- *A setting.* The question says everything each time, and the operation is run by hand.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6404,3 +6463,38 @@ maintainer answers otherwise.
   the summary and the date of the commit that last changed them, so that it can weigh a recent fix against an old
   line? Not built: it sends the names of authors and the words of commits to the provider, and wants a decision of
   its own.
+
+### Of staged changes absorbed, from Q1856
+
+Questions of milestone M59 ([D101](#d101--staged-changes-are-absorbed-as-fixup-commits-by-blame-and-squashed-in-when-the-user-says-so-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1856** — `fixup.absorb-targets`: lines added between the last line of one commit not pushed and the first line
+  of another stay staged, since either could be meant. Should they go to the later of the two, which a rebase takes
+  without a conflict? Built so that they stay.
+- **Q1857** — `fixup.absorb-targets`: a change whose lines are of several commits not pushed stays whole. Should it
+  be cut, each line going to its commit? Not built: the lines of one change are often one thought.
+- **Q1858** — `fixup.read-unpushed-line`: a commit counts as pushed when any remote branch of any remote has it, as
+  `rebase.read-pushed` reads it, not only the upstream of the branch as the ring of `graph.unpushed` does. Should a
+  commit that is only on a remote branch of the user's own, such as a backup, be a target with a warning? Built
+  without: it is never a target.
+- **Q1859** — `fixup.read-unpushed-line`: the line ends at the first merge, so the lines of the commits a merge not
+  pushed brought in stay staged. Should the squash rebase with `--rebase-merges` and the line go past merges? Not
+  built.
+- **Q1860** — `fixup.read-staged-lines`: the read runs `git write-tree`, which adds one tree object to the
+  repository for what is in the index and changes nothing else; reads otherwise change nothing. Is that accepted, or
+  should the tree be made by a first plan of its own? Built as a read.
+- **Q1861** — `fixup.absorb`: its entry of the journal is in memory, as all are (Q4). Once Gitardo started again,
+  Undo goes by the reflog and takes back the last fixup commit alone. Should the absorb leave what Undo needs in the
+  git folder? Not built.
+- **Q1862** — `fixup.absorb`: the question has **Absorb** alone, and the squash is offered after. Should it also have
+  **Absorb and squash**, which would run the rebase in the same plan? Not built: D101 keeps the rewrite a step of its
+  own.
+- **Q1863** — `fixup.autosquash`: a `squash!` or an `amend!` commit among the commits it would make again wants a
+  message typed in an editor, which a plan cannot answer, so it is refused with *Use the interactive rebase*. Should
+  the messages be joined as `squash.join-messages` does? Not built.
+- **Q1864** — `fixup.read-staged-lines`: a file staged as renamed, with lines changed, stays staged whole, since the
+  blame is asked of the name it has in `HEAD`. Should its changes be followed across the rename? Not built.
+- **Q1865** — `fixup.absorb`: `git reset --quiet` forgets a file marked to be added later (`git add -N`), which is
+  untracked again after an absorb; its content is untouched. Should the absorb refuse while such a file is there, or
+  reset only the files that are staged? Built as it is.

@@ -86,6 +86,7 @@ titles of the commands in `package.json`, the words of the webviews, and the typ
 | squash merge | `git merge --squash`: the changes of a branch staged as one, nothing committed. | squash | | `MergeMode` `squash` |
 | split | Take the changes of a commit out of it, to commit them again in several commits. | | | action `split` |
 | fixup | Fold the staged changes into an earlier commit, with `git commit --fixup` and an autosquash rebase. | squash | | action `fixup` |
+| absorb | Put each staged change, as a fixup commit, on the commit not pushed that last changed its lines, found by `git blame`; **Squash the fixups into their commits…** then folds them in (D101). | fixup (into a commit the user names) | | `fixup.absorb`, `fixup.autosquash` |
 | patch | Changes as text, as `git format-patch` or `git diff` makes them. | | | `Patch` |
 | bisect | Finding the commit that broke something with `git bisect`. | | | `Bisect` |
 | identity | A name and email to commit with, from `gitardo.identities`. | | | `Identity` |

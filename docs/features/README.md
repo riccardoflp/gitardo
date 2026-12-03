@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 598 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -23,7 +23,7 @@ earns it.
 | [04-details-and-commit-page.md](04-details-and-commit-page.md) | Details, commits and the page of a commit | 26 |
 | [05-changes-and-commit.md](05-changes-and-commit.md) | Changes and commit | 36 |
 | [06-branches-tags-remotes.md](06-branches-tags-remotes.md) | Branches, tags, remotes and sync | 47 |
-| [07-history-rewriting.md](07-history-rewriting.md) | History rewriting | 37 |
+| [07-history-rewriting.md](07-history-rewriting.md) | History rewriting | 43 |
 | [08-stashes.md](08-stashes.md) | Stashes | 14 |
 | [09-conflicts.md](09-conflicts.md) | Conflicts | 49 |
 | [10-compare.md](10-compare.md) | Compare | 27 |
@@ -349,6 +349,12 @@ earns it.
 | [`split.commit`](07-history-rewriting.md#splitcommit--split-a-commit) | Split a commit | Operation | Built | Built |
 | [`split.continue`](07-history-rewriting.md#splitcontinue--continue-a-split) | Continue a split | Operation | Built | Built |
 | [`fixup.commit`](07-history-rewriting.md#fixupcommit--add-changes-to-an-earlier-commit) | Add changes to an earlier commit | Operation | Built | Built |
+| [`fixup.read-unpushed-line`](07-history-rewriting.md#fixupread-unpushed-line--the-commits-not-pushed-that-a-fixup-can-go-to) | The commits not pushed that a fixup can go to | Read | Specified | Planned |
+| [`fixup.read-staged-lines`](07-history-rewriting.md#fixupread-staged-lines--the-staged-changes-and-who-last-changed-their-lines) | The staged changes, and who last changed their lines | Read | Specified | Planned |
+| [`fixup.absorb-targets`](07-history-rewriting.md#fixupabsorb-targets--the-commit-each-staged-change-goes-to) | The commit each staged change goes to | Derivation | Specified | Planned |
+| [`fixup.absorb-patches`](07-history-rewriting.md#fixupabsorb-patches--the-patch-of-the-changes-of-each-commit) | The patch of the changes of each commit | Derivation | Specified | Planned |
+| [`fixup.absorb`](07-history-rewriting.md#fixupabsorb--absorb-the-staged-changes-into-the-commits-that-last-changed-their-lines) | Absorb the staged changes into the commits that last changed their lines | Operation | Specified | Planned |
+| [`fixup.autosquash`](07-history-rewriting.md#fixupautosquash--squash-the-fixups-into-their-commits) | Squash the fixups into their commits | Operation | Specified | Planned |
 | [`drag.list-drop-entries`](07-history-rewriting.md#draglist-drop-entries--what-a-drop-offers) | What a drop offers | Derivation | Built | Built |
 | [`drag.drop`](07-history-rewriting.md#dragdrop--drag-a-commit-or-a-branch-onto-the-timeline) | Drag a commit or a branch onto the timeline | View | Built | Built |
 | [`range-diff.read-last-rewrite`](07-history-rewriting.md#range-diffread-last-rewrite--read-what-a-branch-was-before-it-was-rewritten) | Read what a branch was before it was rewritten | Read | Built | Built |
