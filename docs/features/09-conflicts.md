@@ -1774,6 +1774,8 @@ Acceptance:
 - [ ] A merge of `feature` into `main` says *"Current" is the branch checked out, in the commit "Fix the parser".*
 - [ ] Without a base, there is no `<base>` part at all.
 - [ ] A `<before>` of 15,000 characters is sent as `…` and its last 12,000 characters.
+- [ ] Given the part of `ai.conflict-history`, the question ends with it, after `</after>`; given none, it is what it
+      was.
 - [ ] Extension: for `src/cart.ts`, with the current side's subject **Take the discount off** and none for the incoming
       side, the question has **"Current" is the branch checked out, in the commit "Take the discount off".** and
       **"Incoming" is the branch being merged.**
@@ -1810,12 +1812,12 @@ It says, in order:
 
 Acceptance:
 
-- [ ] Lines 1 and 2 of the current side last changed by one commit, and line 3 by another, give *current, lines 1 to
+- [x] Lines 1 and 2 of the current side last changed by one commit, and line 3 by another, give *current, lines 1 to
       2: 2026-11-30, Fix the parser* and *current, line 3: 2023-01-12, Add the files*, then the lines of the incoming
       side.
-- [ ] A side none of whose lines has a commit says nothing, and with no commit on either side there is no part.
-- [ ] The part names no author and has no e-mail address and no hash.
-- [ ] A summary of 250 characters is said as its first 200 and `…`.
+- [x] A side none of whose lines has a commit says nothing, and with no commit on either side there is no part.
+- [x] The part names no author and has no e-mail address and no hash.
+- [x] A summary of 250 characters is said as its first 200 and `…`.
 
 ### `ai.history-notice` — What is sent of the commits, said before the first time
 

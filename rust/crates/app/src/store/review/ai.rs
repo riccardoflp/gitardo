@@ -201,6 +201,7 @@ fn request(file: &ReviewFile, sides: &model::conflicts::SideNames, fingerprint: 
         sides,
         lines: &lines,
         conflict,
+        history: None,
     }))
 }
 

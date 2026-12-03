@@ -130,6 +130,7 @@ fn ask_conflict(asking: &Asking<'_>, params: AskConflictParams) -> Result<Value,
         sides: &sides,
         lines: &lines,
         conflict: &conflict,
+        history: None,
     });
     let mut model = asking.model(*asking.session.feature_settings().ai);
     let answered = engine::ai::ask_conflict(&mut model, &request, &mut |_| {});

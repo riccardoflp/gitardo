@@ -25,6 +25,9 @@ pub struct QuestionInput<'a> {
     pub lines: &'a [&'a str],
     /// The conflict.
     pub conflict: &'a ReviewConflict,
+    /// What is said of the commits of the lines of its sides (`ai.conflict-history`), with `conflicts.aiHistory` on
+    /// and when a line has one.
+    pub history: Option<&'a str>,
 }
 
 /// The lines of the file sent around a conflict: the 40 before its first marker and the 40 after its last.
@@ -52,7 +55,7 @@ pub fn lines_around<'a>(input: &QuestionInput<'a>) -> LinesAround<'a> {
 }
 
 /// The question about one conflict: what the file and the sides are, the task, the form of the reply, then the parts
-/// of the file, each between its tags.
+/// of the file, each between its tags, and last what is said of the commits of its lines, when it is given.
 ///
 /// Feature: ai.conflict-question
 #[must_use]
@@ -73,6 +76,7 @@ pub fn conflict_question(input: &QuestionInput<'_>) -> String {
     push_part(&mut text, "current", &cut_end(&joined(&input.conflict.current)));
     push_part(&mut text, "incoming", &cut_end(&joined(&input.conflict.incoming)));
     push_part(&mut text, "after", &cut_end(&joined(around.after)));
+    text.push_str(input.history.unwrap_or_default());
     text
 }
 

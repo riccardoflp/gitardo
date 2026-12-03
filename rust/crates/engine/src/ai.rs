@@ -315,6 +315,15 @@ impl ConflictRequest {
             has_side_lines: !input.conflict.current.is_empty() || !input.conflict.incoming.is_empty(),
         }
     }
+
+    /// The question with what is said of the commits of the lines of the conflict (`ai.conflict-history`) after its
+    /// other parts, as `ai.conflict-question` has it when it is given: for a question whose commits are read once
+    /// it is written, on its own thread.
+    #[must_use]
+    pub fn with_history(mut self, history: &str) -> ConflictRequest {
+        self.question.push_str(history);
+        self
+    }
 }
 
 /// What the model proposed for a conflict, and which model it was.

@@ -2109,6 +2109,11 @@ title: What is sent about a conflict
 place: the Conflicts page
 show: none
 The text of the question about one conflict.
+@card desktop ai.conflict-history
+title: What the AI is told of the commits of the lines of a conflict
+place: the Conflicts page
+show: none
+The part of the question about a conflict that says, for the lines of each side, when they were last changed and why: the date and the summary of their commits, and nothing of who wrote them.
 @card desktop ai.read-answer
 title: The answer, read
 place: the Conflicts page

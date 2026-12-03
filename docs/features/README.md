@@ -419,7 +419,7 @@ earns it.
 | [`ai.resolve-conflicts`](09-conflicts.md#airesolve-conflicts--resolve-conflicts-with-ai) | Resolve conflicts with AI | View | Built | Built |
 | [`ai.ask-conflict`](09-conflicts.md#aiask-conflict--one-question-about-one-conflict) | One question about one conflict | Read | Built | Built |
 | [`ai.conflict-question`](09-conflicts.md#aiconflict-question--what-is-sent-about-a-conflict) | What is sent about a conflict | Derivation | Built | Built |
-| [`ai.conflict-history`](09-conflicts.md#aiconflict-history--what-the-ai-is-told-of-the-commits-of-the-lines-of-a-conflict) | What the AI is told of the commits of the lines of a conflict | Derivation | Specified | Planned |
+| [`ai.conflict-history`](09-conflicts.md#aiconflict-history--what-the-ai-is-told-of-the-commits-of-the-lines-of-a-conflict) | What the AI is told of the commits of the lines of a conflict | Derivation | Built | Planned |
 | [`ai.history-notice`](09-conflicts.md#aihistory-notice--what-is-sent-of-the-commits-said-before-the-first-time) | What is sent of the commits, said before the first time | View | Specified | Planned |
 | [`ai.read-answer`](09-conflicts.md#airead-answer--the-answer-read) | The answer, read | Derivation | Built | Built |
 | [`ai.trim-answer`](09-conflicts.md#aitrim-answer--the-lines-around-the-conflict-written-again) | The lines around the conflict, written again | Derivation | Built | Built |
