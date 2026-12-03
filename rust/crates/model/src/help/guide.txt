@@ -2513,6 +2513,11 @@ show: show where
 Goes back to where the bisect started.
 Entry points: **End** in the banner (tooltip `git bisect reset`); **End bisect** in the message that names the first bad commit.
 Offered when: a bisect is under way.
+@card desktop bisect.test-of-task
+title: The test a task is
+place: the Files page
+show: none
+The command a task of the repository runs as the test of a bisect, and the tasks that cannot be one.
 @card desktop worktree.read-list
 title: Read the worktrees and how they stand
 place: Kept aside, in the branch rail
