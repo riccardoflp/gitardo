@@ -2506,6 +2506,14 @@ building:
   repository of the file first, as the link of the review does.
 - The hint cannot be opened from the keyboard, in either app (Q1809).
 - The view snapshot of the hint is in the dark theme only.
+- `cargo xtask check` on 2026-12-04, on Linux with other builds running, with M56 built on top: the rules of the
+  workspace, `rustfmt` and `clippy` pass, and every test of the cards of this milestone; of the other tests of the
+  workspace 65 fail on that machine, as they did before this milestone, none of them of the Merge page, of the
+  review or of the blame: those of Git LFS, which is not installed there, those that open a window, the drafts of a
+  message, and pictures of the timeline, of the branch rail and of pages that show them. `npm test`, `npm run
+  typecheck` and `npm run check:docs` pass. `npm run test:e2e` in Xvfb: 98 steps pass, the one of the Flow Merge
+  with the lines of this milestone among them, and 3 fail, of rerere, of the questions to the AI and of the
+  submodules, as they do there without this milestone.
 
 ## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
 
@@ -2514,7 +2522,7 @@ each with a key, the conflict in focus shown as such; and conflicts with the sam
 several, said to be the same and accepted together when the user asks. After M53, whose views it shares. Decision
 D97, questions from Q1816, version 1.18.
 
-## M56 — What the AI is told of who wrote the lines of a conflict
+## M56 — What the AI is told of who wrote the lines of a conflict (done)
 
 Asked by the maintainer on 2026-12-03. With a setting, off by default, the question to the AI about a conflict says,
 for the lines of each side, the date and the summary of the commit that last changed them, so that a recent fix is
@@ -2557,6 +2565,34 @@ first time the user is told what is sent and nothing is sent until they agree; a
 lines of each side that are in a commit, the date and the summary of the commit that last changed them, and no name,
 no e-mail address and no hash; a conflict whose sides are in no commit is asked about without the part; every card
 of the milestone passes its tests.
+
+Built on 2026-12-03 and 2026-12-04, the five phases one commit each. What fell short of the exit, and what was
+decided while building (Q1826–Q1834):
+
+- The protocol keeps version 1.17: `conflicts.aiHistory` is a setting among those the extension sends, and
+  `read/ai.ask-conflict` has the parameters and the answer it had. Version 1.19 is not taken.
+- The setting is `conflicts.aiHistory`, not marked **Experimental** (Q1831). Author names, e-mail addresses and
+  hashes are never sent (Q1826, Q1832); the dates are said as they are, with no date of today (Q1828).
+- In Gitardo Desktop what is sent is agreed to once for the user (`aiHistoryAgreed` in `state.json`); in the
+  extension once for each workspace (`gitardo.aiHistoryAgreed` in the workspace state), since the extension keeps
+  nothing in the global state (Q1829). The question of the desktop is a confirmation of the toolkit, which draws
+  the empty box of its commands under the words.
+- A side in no commit is said nothing of, and the rest of the part is sent: after a stash applied, the lines of the
+  current side alone. The question goes without the part only when no line of either side has a commit, or when git
+  cannot say; such a failure is not shown and not logged, the question being asked all the same.
+- Each question runs up to two `git blame` on its own thread before it is sent; under the extension the engine
+  also finds the conflict again in the file, with the rules, before them (Q1834). The blames the hint read for the
+  page are not used.
+- A merge and a stash applied are tried on repositories; a rebase, a cherry-pick and a revert are the table of
+  `review.blame-places` alone.
+- No real provider is asked by a test: the desktop's tests read the question as the thread that sends it writes it,
+  the engine's tests with the model of the host made for them.
+- In the extension, the step of the end-to-end suite that says what is sent before the first question is in the
+  step of the questions to the AI, which fails on the machine it was built on before it reaches those lines, with
+  and without this milestone: that step was not seen to pass. The words, **Send** and what is remembered are
+  tried by `test/aiHistory.test.ts`, and the question with the commits by `test/engineAi.test.ts`, against the
+  engine.
+- The checks are those said under M54, run with this milestone built: every test of its cards passes.
 
 ## M57 — The AI says what a commit, a range or a branch does
 
