@@ -10,6 +10,8 @@
 mod blame;
 #[path = "history/file_history.rs"]
 mod file_history;
+#[path = "history/fixup.rs"]
+mod fixup;
 #[path = "history/golden.rs"]
 mod golden;
 #[path = "history/rebase.rs"]
