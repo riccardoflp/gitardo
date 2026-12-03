@@ -2636,6 +2636,46 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D96 — The hint of who last changed a line, in the Merge page and in the Flow Merge too (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M54: the hint of M53 on the lines of the current side, of the
+incoming side and of the base in the columns of the Merge page and of the Flow Merge, with the same places, the same
+read and the same words (Q1802). The details proposed while planning. Both apps.*
+
+The Merge page, and the Flow Merge of the extension, show the versions git kept of a file in conflict side by side,
+whole. Whoever chooses a side there asks the same question as in the review of the resolutions: whose is this line,
+and how old.
+
+- **The same hint** (`merge-view.line-blame`): resting the pointer on a line of the column of the current side, of
+  the incoming side or of the base says `<author>, <how long ago> • <summary>`, the date and the short hash, with the
+  link that shows the commit in the timeline, in the graph in the extension. It is the hover and the words of
+  `review.line-blame`, used by both and written once in each app.
+- **Every line of those columns**, changed by a side or not: each is a line of the version git kept, and that
+  version is the file of a commit.
+- **The same commits**: `HEAD` for the current side, the commit merged, picked or replayed for the incoming side, the
+  merge base or its parent for the base, as the table of `review.blame-places` says; one function names the commit
+  of a version for the review and for the Merge page.
+- **The same read, asked when it is wanted**: the first rest on a line blames the run of 200 lines of that version
+  the line is in, with one `git blame -L` (`blame.read-lines`), kept while the page is open
+  (`merge-view.read-line-blame`). Opening the page runs no blame.
+- **Only what is true**: the blame is said when the commit has the line with the text the column shows, and nothing
+  is said otherwise; a version in no commit, as the incoming side of a stash, has no hint.
+- **The result has none.** It is the file on disk, with the markers and whatever was typed in it, and is in no
+  commit.
+- **Nothing beside the lines, and no setting of its own**, as in [D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed);
+  `blame.ignoreWhitespaceAndMoves` holds here too.
+
+Rejected:
+
+- *The hint only on the lines a side changed.* A line both sides kept, next to a conflict, is asked about as well,
+  and it costs nothing until the pointer rests.
+- *Blaming the whole version the first time.* On a large file it is slow, and most of its lines are never rested on;
+  the lines of one region alone would ask git again a few lines further down.
+- *The hover of Monaco in the Flow Merge.* It has its own look and its own delay, and its links run commands of the
+  editor, not of the page; the hint of the review is the same in both pages of the extension.
+- *A blame for the lines of the result that come from a side.* Which side a line of the file on disk comes from is
+  known only until something is typed there (Q1806).
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6414,3 +6454,27 @@ maintainer answers otherwise.
   cannot move a pointer over a page. Its step asks what the page asks when the pointer rests on a line of the current
   side, and reads the author in the words the hint is made of; the pointer itself, the 400 ms and the place of the
   hint are not tested in the extension. Should `npm run test:ui` rest on a line? Not built.
+
+### Of the blame of a line in the Merge page and in the Flow Merge, from Q1806
+
+Questions of milestone M54 ([D96](#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1806** — `merge-view.line-blame`: a line of the result that a side wrote, between the markers of a conflict or in
+  a region accepted, could have the hint of its line in that side. Should it? Not built: the result is the file on
+  disk, and the maintainer asked for the sides and the base.
+- **Q1807** — `merge-view.read-line-blame`: the lines are blamed in runs of 200, lines 1 to 200, 201 to 400 and so
+  on. Should the run be the lines in sight, or the whole version once, read behind the page? Built with runs of 200.
+- **Q1808** — `merge-view.line-blame`: every line of a column has the hint, those no side changed too. Should only the
+  lines of a region have it, as in the review only the lines of a conflict do? Built on every line.
+- **Q1809** — `merge-view.line-blame`: the hint opens under the pointer alone. Should the line of the cursor have it
+  from the keyboard, with a key or an entry of its context menu (**Who last changed this line**), in the Merge page
+  and in the review? Not built.
+- **Q1810** — `merge-view.line-blame`: in the Flow Merge the hint is the page's own, the one of the review, not the
+  hover of Monaco. Should it be Monaco's, to look like the hovers of the editor? Built as the page's own.
+- **Q1811** — `merge-view.read-line-blame`: each read finds again the operation that stopped and its merge base
+  before its one blame, since the page does not keep them. Should the page read them once, with its versions? Built
+  as read each time.
+- **Q1812** — `merge-view.line-blame`: the end-to-end suite of the extension cannot move a pointer over the Flow
+  Merge. Its step asks what the page asks when the pointer rests on a line of the current side and reads the author
+  in the words of the hint, as for the review (Q1892). Should `npm run test:ui` rest on a line? Not built.

@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 594 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -33,7 +33,7 @@ earns it.
 | [14-patches.md](14-patches.md) | Patches | 8 |
 | [15-github.md](15-github.md) | GitHub | 15 |
 | [16-undo-preview-log.md](16-undo-preview-log.md) | Undo, command preview and the log | 7 |
-| [17-diff-and-merge-views.md](17-diff-and-merge-views.md) | Diff, Merge and File pages | 53 |
+| [17-diff-and-merge-views.md](17-diff-and-merge-views.md) | Diff, Merge and File pages | 55 |
 | [18-settings.md](18-settings.md) | Settings | 7 |
 | [19-tasks.md](19-tasks.md) | Tasks | 9 |
 | [20-help.md](20-help.md) | Ask Gitardo | 7 |
@@ -663,6 +663,8 @@ earns it.
 | [`merge-view.open-at-line`](17-diff-and-merge-views.md#merge-viewopen-at-line--open-the-file-at-this-line) | Open the file at this line | View | Built | Built |
 | [`merge-view.mark-resolved`](17-diff-and-merge-views.md#merge-viewmark-resolved--mark-as-resolved) | Mark as resolved | Operation | Built | Built |
 | [`merge-view.close`](17-diff-and-merge-views.md#merge-viewclose--closing-with-unsaved-changes) | Closing with unsaved changes | View | Built | Built |
+| [`merge-view.read-line-blame`](17-diff-and-merge-views.md#merge-viewread-line-blame--who-last-changed-the-lines-of-a-version-of-a-file-in-conflict) | Who last changed the lines of a version of a file in conflict | Read | Specified | Planned |
+| [`merge-view.line-blame`](17-diff-and-merge-views.md#merge-viewline-blame--who-last-changed-a-line-of-a-side-in-the-merge-page) | Who last changed a line of a side, in the Merge page | View | Specified | Planned |
 | [`file-view.page`](17-diff-and-merge-views.md#file-viewpage--the-file-page) | The File page | View | Built | Host only |
 | [`file-view.beside-files`](17-diff-and-merge-views.md#file-viewbeside-files--a-file-opened-beside-the-tree-of-the-files-page) | A file opened beside the tree of the Files page | View | Built | Host only |
 | [`file-view.files-changes`](17-diff-and-merge-views.md#file-viewfiles-changes--what-differs-from-the-last-commit-in-the-tree-of-the-files-page) | What differs from the last commit, in the tree of the Files page | Derivation | Built | Host only |

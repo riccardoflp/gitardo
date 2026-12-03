@@ -2448,9 +2448,45 @@ engine under the extension, then the extension
 
 ## M54 — Who last changed a line, in the Merge page and in the Flow Merge
 
-The hint of M53 on the lines of the current side, of the incoming side and of the base in the columns of the Merge
-page, and of the Flow Merge of the extension: the same places, the same read, the same words (Q1802). After M53.
-Decision D96, questions from Q1806, version 1.17 of the protocol if it needs one.
+Asked by the maintainer on 2026-12-03. The hint of M53 on the lines of the current side, of the incoming side and of
+the base in the columns of the Merge page, and of the Flow Merge of the extension: the same commits, the same read,
+the same words, and nothing drawn beside the lines. The result, the file on disk, has no blame
+([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed), Q1806–Q1815).
+
+Built in four phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **The lines of a version, blamed.** `git::read::merge_view::read_line_blame`, beside `read_sides`: a file in
+   conflict, a version and a line give the lines of the run of 200 the line is in, as git kept them for that version,
+   each with who last changed it in the commit of the version. The commit of each version is the one
+   `review.blame-places` names, given to both by `model::review::revision_of`, and the blame is `blame.read-lines`,
+   said of a line only when the commit has it with the same text. Integration tests on throwaway repositories: a
+   merge with its three versions, a version of 300 lines asked at line 250, a stash applied, a file not in conflict;
+   a unit test of a line the commit has otherwise. Cards: `merge-view.read-line-blame`; `review.blame-places`, who
+   names the commit of a version.
+2. **The hint, in Gitardo Desktop.** `views::merge_view::line_blame_view`, on the lines of the columns of the current
+   side, of the incoming side and of the base, with the hover and the words of `review.line-blame` made to serve
+   both; the blames kept with the page, by version and run. View snapshots of the hint on a line of the current side,
+   and an application test that rests on two lines of one side and counts one read, follows the link, and rests on
+   the result. Cards: `merge-view.line-blame`; `merge-view.page`, its **Uses**. `rust/README.md` and
+   `rust/CHANGELOG.md`.
+3. **The engine answers, under the extension.** In the crate `server`, the read `read/merge-view.line-blame`: a
+   file, a version and a line give what `merge-view.read-line-blame` reads; version 1.17 of
+   [the protocol](../transition/02-protocol.md). Tests of the server on a merge and on a stash applied. Cards:
+   `merge-view.read-line-blame`, its **Extension** line.
+4. **The hint, in the Flow Merge.** The hint of the review, made of the same words (`hintWords`), on the lines of the
+   panes of the current side, of the incoming side and of the base of `src/flow/webview/merge.ts`; the page asks the
+   first time the pointer rests on a line of a run, `MergePanel` asks the engine, and the link shows the commit in
+   the graph. Unit tests of which line answered a line of a pane is and of what the hint says, a test against the
+   engine, and a step of `test/e2e/suite.ts` that asks what the page asks on a line of the current side of a Flow
+   Merge and reads the author. Cards: `merge-view.line-blame` Built in the extension. `extension/README.md` and
+   `extension/CHANGELOG.md`.
+
+Exit: in both apps, with a file in conflict open in the Merge page or in the Flow Merge, resting on a line of the
+current side, of the incoming side or of the base that is in a commit shows who last changed it, how long ago, the
+summary, the date and the short hash, in the words of the hint of the review, and the link shows that commit in the
+timeline, or in the graph; a line of the result has no hint; one `git blame` runs for a run of lines of a version,
+and none when the page opens; nothing is drawn beside the lines; every card of the milestone passes its tests.
 
 ## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
 
