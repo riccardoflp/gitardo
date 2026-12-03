@@ -70,7 +70,7 @@ fn history_icon(feature: &str) -> Option<Icon> {
         | "compare.path-with"
         | "details.compare-file-with"
         | "range-diff.compare" => super::COMPARE,
-        "bisect.start" | "bisect.mark" => super::BISECT,
+        "bisect.start" | "bisect.mark" | "bisect.run" => super::BISECT,
         "changes.stage" | "changes.stage-all" | "conflicts.mark-resolved" => super::ADD,
         "changes.unstage" | "changes.unstage-all" | "changes.stop-tracking" => super::UNSTAGE,
         "changes.ignore" | "changes.skip" => super::HIDE,

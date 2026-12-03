@@ -307,6 +307,7 @@ export function commitMenu(row: Row, state: RepoState, tools: CommitMenuTools): 
     'separator',
     !state.operation && mark('good'),
     !state.operation && mark('bad'),
+    !state.operation && !state.bisect && { label: 'Bisect with a test…', feature: 'bisect.run', run: () => act({ kind: 'bisectRun', hash }) },
     'separator',
     { label: 'Copy hash', feature: 'commits.copy-hash', run: () => copy(hash) },
     { label: 'Copy message', feature: 'commits.copy-message', run: () => act({ kind: 'copyMessage', hash }) },

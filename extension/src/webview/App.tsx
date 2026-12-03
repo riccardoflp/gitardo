@@ -103,6 +103,8 @@ export function App({ compact = false }: { compact?: boolean }) {
   const [marked, setMarked] = useState<ReadonlySet<string>>(NONE);
   const [detail, setDetail] = useState<CommitDetail | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  /** Whether the operation running is a test of `bisect.run` whose plan was confirmed. */
+  const [testing, setTesting] = useState(false);
   const [loading, setLoading] = useState<Loading | null>(null);
   const [query, setQuery] = useState('');
   const [find, setFind] = useState<Find | null>(null);
@@ -211,6 +213,7 @@ export function App({ compact = false }: { compact?: boolean }) {
         if (message.hash === selectedRef.current) setDetail(message.detail);
       } else if (message.type === 'busy') {
         setBusy(message.title);
+        setTesting(message.testing === true);
       } else if (message.type === 'loading') {
         setLoading(message.what);
       } else if (message.type === 'comparison') {
@@ -445,7 +448,7 @@ export function App({ compact = false }: { compact?: boolean }) {
       {/* In the side bar the Changes view, right above, already says what is under way. */}
       {!compact && <WorktreeBanner state={state} busy={busy !== null} />}
       {!compact && <OperationBanner state={state} busy={busy !== null} />}
-      {!compact && <BisectBanner state={state} busy={busy !== null} onShow={jump} />}
+      {!compact && <BisectBanner state={state} busy={busy !== null} testing={testing} onShow={jump} />}
       <FilterBar state={state} />
       {markedRows.length > 1 && (
         <div className="filterbar" role="status">

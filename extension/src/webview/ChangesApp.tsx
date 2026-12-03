@@ -259,6 +259,7 @@ export function ChangesApp() {
   const [state, setState] = useState<RepoState | null>(null);
   const [loaded, setLoaded] = useState<Loaded>(false);
   const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [layout, setLayout] = useState(() => loadUiState({ changesFiles: 'list' as FilesLayout }).changesFiles);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   /** The files with edits not saved in an editor, by their paths. */
@@ -272,6 +273,7 @@ export function ChangesApp() {
         setLoaded(loadedOf(incoming));
       } else if (incoming.type === 'busy') {
         setBusy(incoming.title !== null);
+        setTesting(incoming.testing === true);
       } else if (incoming.type === 'unsaved') {
         setUnsaved(incoming.paths);
       }
@@ -326,7 +328,7 @@ export function ChangesApp() {
       <RepoSelect state={state} disabled={busy} />
       <WorktreeBanner state={state} busy={busy} />
       <OperationBanner state={state} busy={busy} />
-      <BisectBanner state={state} busy={busy} />
+      <BisectBanner state={state} busy={busy} testing={testing} />
       <CommitBox state={state} busy={busy} />
 
       <div className="groups">

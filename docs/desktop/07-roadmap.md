@@ -2461,7 +2461,7 @@ found by blame; what goes where is shown first with the exact commands, a change
 staged, and the fixups are squashed in by a rebase with `--autosquash` when the user says so. Undone by Undo.
 Decision D101, questions from Q1856, version 1.22.
 
-## M60 — A bisect that tests each commit by itself
+## M60 — A bisect that tests each commit by itself (done)
 
 Asked by the maintainer on 2026-12-03. A bisect asks the same question at every commit it checks out, and the answer
 is often a command: the tests pass or they do not. `git bisect run` asks it of every commit by itself; Gitardo runs
@@ -2512,6 +2512,13 @@ before anything runs; what git and the test print is in the log while they run; 
 started within a second and leaves the bisect where it was, to answer by hand or to run again; the first bad commit
 is said and selected at the end; nothing runs with changes not committed, and no task in a folder not trusted;
 every card of the milestone passes its tests.
+
+What fell short of the exit. It was built and run on Linux alone: the `sh` of Git for Windows as the shell of the
+test, and the job object that holds what the test starts there, which is made right after git started and so may miss
+a process git starts in that instant, are for the pipeline and a hand on Windows to show (Q1866). While the test runs
+the banner says so and does not count the commits down, which the log says as git prints them (Q1871). In the
+extension the test is stopped from the banner of the Graph view and of the Changes view only, and a task is a test
+when VS Code runs it as a command of a shell (Q1874). The test is typed each time (Q1868).
 
 ## M61 — The numbers of a repository
 

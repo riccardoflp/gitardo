@@ -585,6 +585,10 @@ export type Action =
   /** Marks a commit for `git bisect`, starting one if needed. Without `hash` it marks the commit being tested. */
   | { kind: 'bisect'; mark: 'good' | 'bad' | 'skip'; hash?: string }
   | { kind: 'bisectReset' }
+  /** Runs a test at each commit of a bisect (`bisect.run`): from where the bisect is, or, with `hash`, started with that commit as the bad one. */
+  | { kind: 'bisectRun'; hash?: string }
+  /** Stops the test of `bisect.run` that runs; the bisect stays where it is. */
+  | { kind: 'bisectStop' }
   | { kind: 'continue' | 'skip' | 'abort' };
 
 /** What every view and every command says when there is no engine to read or to run anything (D49). */
@@ -651,7 +655,7 @@ export type HostMessage =
    * the user chose none, or when it cannot be read: the files are then shown with no icons, as in VS Code.
    */
   | { type: 'fileIcons'; theme: FileIconTheme | null }
-  | { type: 'busy'; title: string | null }
+  | { type: 'busy'; title: string | null; testing?: boolean }
   /**
    * The graph is being read again: for a filter, a scope or a repository just chosen (`filter`), or for the commits
    * after the last (`more`). Null once the state it was read for has been sent.

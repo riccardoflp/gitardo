@@ -817,7 +817,8 @@ Says what the bisect needs next, and takes the answer for the commit checked out
 - **Uses**: `bisect.read`, `bisect.answer`, `bisect.end`, `bisect.run`.
 - **Extension**: `BisectBanner` (`src/webview/BisectBanner.tsx`), in the Graph view, in the panel or an editor tab, and
   in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only. While a test
-  runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**.
+  runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**. What it says and its
+  buttons are `bisectBanner` (`src/shared/bisectTests.ts`).
 
 What it says, after a search icon:
 
@@ -935,13 +936,16 @@ Has git test each commit by itself with a command, until it names the first bad 
 - **Uses**: `bisect.read`, `bisect.banner`, `bisect.test-of-task`, `bisect.end`, `log.record`, `trust.is-trusted`,
   `search.read-revision`.
 - **Extension**: **Run a test…** in the banner posts `bisectRun`, and **Bisect with a test…** in the context menu of
-  a commit of the graph posts it with the commit. Before the engine is asked, when VS Code has tasks that are a
-  command of a shell, a pick **The test to run at each commit** lists **Type a command…** and those tasks, each with
-  its command (`testsOfTasks` in `src/extension/bisectTests.ts`): a task chosen is given as the answer `command`.
-  **Stop** in the banner posts `bisectStop`, which cancels the `feature/run` (`$/cancel`, protocol 1.23); the
-  extension then says *Bisect: the test was stopped. Answer for the commit checked out, or run a test again.* The
-  lines come in `log/line` as they are written. At the end `RunFollowUps.reportBisect` says the first bad commit and
-  selects it in the graph.
+  a commit of the graph posts it with the commit; `Commands.bisectTest` (`src/extension/commands.ts`) runs both.
+  Before the engine is asked, when VS Code has tasks that are a command of a shell, a pick **The test to run at each
+  commit** lists **Type a command…** and those tasks, each with its command (`testsOfTasks` in
+  `src/shared/bisectTests.ts`): a task chosen is given as the answer `command`. From the plan confirmed on, the
+  banner says the test is running. **Stop** in the banner posts `bisectStop`, which cancels the `feature/run`
+  (`$/cancel`, protocol 1.23); the extension then says *Bisect: the test was stopped. Answer for the commit checked
+  out, or run a test again.* The lines come in `log/line` as they are written. At the end `reportBisect`
+  (`src/extension/runFollowUps.ts`) says the first bad commit and selects it in the graph. VS Code runs Gitardo only
+  in a workspace it trusts, so a task picked needs no other trust. Tested by `test/bisectTests.test.ts`, by
+  `test/engineHistory.test.ts`, and by `test/e2e/suite.ts`, *bisects with a test at each commit*.
 
 Stopping it. **Stop** in the banner ends git, the shell and every process the test started, at once: its process
 group, or its job object on Windows. The step ends as one cancelled; the bisect stays under way with the commit being
@@ -989,7 +993,7 @@ The command a task of the repository runs as the test of a bisect, and the tasks
 - **Kind**: Derivation
 - **Function**: `model::bisect::test_of_task(task: &Task, worktree: &Path) -> Result<String, NotATest>`
 - **Uses**: `tasks.read`; by `bisect.run`.
-- **Extension**: the tasks are VS Code's (`tasks.read` is *Host only*): `testsOfTasks` (`src/extension/bisectTests.ts`)
+- **Extension**: the tasks are VS Code's (`tasks.read` is *Host only*): `testsOfTasks` (`src/shared/bisectTests.ts`)
   gives the command line of those VS Code runs in a shell, and `bisect.run` is given it as a command.
 
 Rules:

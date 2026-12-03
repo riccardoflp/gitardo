@@ -6,23 +6,25 @@
  */
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { syncRuns } from '../engine/actions';
+import { engineRuns, syncRuns } from '../engine/actions';
 import { EngineError, ErrorCode } from '../engine/connection';
 import { readCommits } from '../engine/graph';
 import type { Plan } from '../engine/messages';
 import { type Repository, reads } from '../engine/reads';
-import { sayEngineMissing } from '../engine/vscode';
+import { type HostHooks, sayEngineMissing } from '../engine/vscode';
 import { pullWords, readsPullRequests } from '../shared/hosting';
 import { samePath } from '../shared/paths';
-import type { PullAction, RepoState, SyncAction, UiCommand } from '../shared/protocol';
+import type { Action, PullAction, RepoState, SyncAction, UiCommand } from '../shared/protocol';
 import { COMPARE_REWRITE, SEE_WHAT_CHANGED, forcePushed } from '../shared/rangeDiff';
 import { isHash, worktreeLabel, worktreeStatus } from '../shared/refs';
 import { checkedOutBranch, worktreeBranch } from '../shared/state';
 import { checkedMarks } from '../shared/tagMarks';
 import { closeInVSCodeGit } from './actions';
+import { BISECT_TEST_STOPPED, pickBisectTest } from './bisectTests';
 import { pickCoAuthors } from './coAuthors';
 import type { ControllerHost } from './controllerHost';
 import { type ViewGroup, errorText } from './repositorySession';
+import { reportBisect } from './runFollowUps';
 
 const REFLOG_ENTRIES = 200;
 /** How many subjects of the last commits a draft of a commit message is written with. */
@@ -39,6 +41,9 @@ export function defaultPull(): PullAction {
 
 /** Runs the commands, on the repository of a group of views: the panel's unless another is given. */
 export class Commands {
+  /** What stops the test of a bisect that runs (`bisect.run`). */
+  private testStop: AbortController | undefined;
+
   constructor(
     private readonly host: Pick<
       ControllerHost,
@@ -298,6 +303,33 @@ export class Commands {
   async chooseConflictModel(on = this.host.followers): Promise<void> {
     const repo = (await this.host.requireState(on)) && on.repo;
     if (repo) await this.host.run([{ feature: 'ai.choose-model', target: { kind: 'head' } }], repo, {}, undefined, on);
+  }
+
+  /**
+   * **Run a test…** of the banner of a bisect and **Bisect with a test…** of a commit (`bisect.run`): the test is picked
+   * among the tasks of VS Code that are a command of a shell, or left to the question of the engine; from its plan
+   * confirmed on the banner says the test is running; at the end the first bad commit is said and selected in the graph.
+   * **Stop** cancels the request, and the engine ends the test: the bisect stays where it was.
+   */
+  async bisectTest(action: Extract<Action, { kind: 'bisectRun' | 'bisectStop' }>, on = this.host.followers): Promise<void> {
+    if (action.kind === 'bisectStop') return this.testStop?.abort();
+    const state = await this.host.requireState(on);
+    const repo = on.repo;
+    if (!state || !repo) return;
+    if (!reads.available) return sayEngineMissing();
+    const runs = engineRuns(action, state) ?? [];
+    const first = runs[0];
+    const test = first && (await pickBisectTest(repo.root));
+    if (!first || test === undefined) return;
+    if (test) first.answers = { command: { kind: 'text', text: test } };
+    const stop = new AbortController();
+    this.testStop = stop;
+    const testing = async () => this.host.post({ type: 'busy', title: 'bisect.run', testing: true });
+    const hooks: HostHooks = { signal: stop.signal, confirmed: testing };
+    const ran = await this.host.run(runs, repo, hooks, undefined, on);
+    this.testStop = undefined;
+    if (stop.signal.aborted) void vscode.window.showInformationMessage(BISECT_TEST_STOPPED);
+    else if (ran) await reportBisect(this.host, on, true);
   }
 
   /**

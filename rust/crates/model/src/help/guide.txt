@@ -5991,7 +5991,7 @@ title: The banner of a bisect
 place: the Files page
 show: none
 Says what the bisect needs next, and takes the answer for the commit checked out.
-In VS Code: `BisectBanner`, in the Graph view, in the panel or an editor tab, and in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only. While a test runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**.
+In VS Code: `BisectBanner`, in the Graph view, in the panel or an editor tab, and in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only. While a test runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**. What it says and its buttons are `bisectBanner`.
 @card extension bisect.marks
 title: The marks of a bisect in the timeline
 place: the Files page
@@ -6004,6 +6004,12 @@ place: the Files page
 show: show where
 Goes back to where the bisect started.
 In VS Code: **End** in the banner, **End bisect** in the message that names the first bad commit, and **Gitardo: End Bisect** in the Command Palette (`gitardo.bisectReset`) post `bisectReset`, which runs it. When the engine's binary is missing, it says so.
+@card extension bisect.run
+title: Run a test at each commit of a bisect
+place: the Files page
+show: show where
+Has git test each commit by itself with a command, until it names the first bad one: `git bisect run`.
+In VS Code: **Run a test…** in the banner posts `bisectRun`, and **Bisect with a test…** in the context menu of a commit of the graph posts it with the commit; `Commands.bisectTest` runs both. Before the engine is asked, when VS Code has tasks that are a command of a shell, a pick **The test to run at each commit** lists **Type a command…** and those tasks, each with its command (`testsOfTasks` in): a task chosen is given as the answer `command`. From the plan confirmed on, the banner says the test is running. **Stop** in the banner posts `bisectStop`, which cancels the `feature/run` (`$/cancel`, protocol 1.23); the extension then says *Bisect: the test was stopped. Answer for the commit checked out, or run a test again.* The lines come in `log/line` as they are written. At the end `reportBisect` says the first bad commit and selects it in the graph. VS Code runs Gitardo only in a workspace it trusts, so a task picked needs no other trust. Tested by, by, and by, *bisects with a test at each commit*.
 @card extension bisect.test-of-task
 title: The test a task is
 place: the Files page

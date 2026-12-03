@@ -497,7 +497,7 @@ earns it.
 | [`bisect.banner`](11-history-and-blame.md#bisectbanner--the-banner-of-a-bisect) | The banner of a bisect | View | Built | Built |
 | [`bisect.marks`](11-history-and-blame.md#bisectmarks--the-marks-of-a-bisect-in-the-timeline) | The marks of a bisect in the timeline | View | Built | Built |
 | [`bisect.end`](11-history-and-blame.md#bisectend--end-the-bisect) | End the bisect | Operation | Built | Built |
-| [`bisect.run`](11-history-and-blame.md#bisectrun--run-a-test-at-each-commit-of-a-bisect) | Run a test at each commit of a bisect | Operation | Built | Planned |
+| [`bisect.run`](11-history-and-blame.md#bisectrun--run-a-test-at-each-commit-of-a-bisect) | Run a test at each commit of a bisect | Operation | Built | Built |
 | [`bisect.test-of-task`](11-history-and-blame.md#bisecttest-of-task--the-test-a-task-is) | The test a task is | Derivation | Built | Host only |
 
 ## Worktrees

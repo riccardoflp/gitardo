@@ -40,7 +40,7 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
  * which it looks at again every two seconds (milestone M52).
  */
-export const PROTOCOL = '1.15';
+export const PROTOCOL = '1.23';
 
 /** The names of the methods. */
 export const Method = {

@@ -4,6 +4,10 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ## Unreleased
 
+### Added
+
+- A bisect tests each commit by itself: **Run a test…** in the banner of a bisect that has a good and a bad commit, and **Bisect with a test…** in the context menu of a commit, which takes that commit as the bad one and asks for a good one, run `git bisect run sh -c <command>` with a command you type or a task of VS Code that runs a command of a shell. The exact commands are shown before anything runs; exit code 0 marks a commit good, 125 skips it, any other from 1 to 127 marks it bad. What Git and the test print is in the **Gitardo** output channel as they print it, **Stop** in the banner ends the test and what it started and leaves the bisect where it was, and the first bad commit is named and selected in the graph at the end. It is refused with changes not committed.
+
 ### Changed
 
 - The details and the tab of a commit no longer say **Checking the signature…** while Git reads it: the line **Signature** comes once Git says the commit is signed, so the parents and the files under it no longer move down and up again at every commit that is not signed.

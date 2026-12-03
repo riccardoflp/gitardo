@@ -187,6 +187,7 @@ export const OPERATION_ICONS: Record<string, Meaning> = {
   'range-diff.compare': 'COMPARE',
   'bisect.start': 'BISECT',
   'bisect.mark': 'BISECT',
+  'bisect.run': 'BISECT',
   'changes.stage': 'ADD',
   'changes.stage-all': 'ADD',
   'conflicts.mark-resolved': 'ADD',

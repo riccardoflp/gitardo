@@ -13,7 +13,7 @@ import { type EngineRun, engineRuns, todoRows } from '../src/engine/actions';
 import type { Answer, FollowUp, Question } from '../src/engine/messages';
 import type { Action, RebaseStep, RepoState } from '../src/shared/protocol';
 import { git } from './git';
-import { answering, built, choice, cleanUpAfterEach, client, commitFile, engineState, folder, repository, snapshot, stepLine, text } from './engine/harness';
+import { answering, built, choice, cleanUpAfterEach, client, commitFile, engineState, folder, memoryLog, repository, snapshot, stepLine, text } from './engine/harness';
 
 cleanUpAfterEach();
 
@@ -408,6 +408,62 @@ describe.skipIf(!built)('Bisect, through the engine', { timeout: 60_000 }, () =>
     expect(await snapshot(other)).toEqual(before);
     const again = await runEngine(other, await runsOf(other, { kind: 'bisectReset' }));
     expect(again).toMatchObject({ kind: 'refused', message: 'No bisect is in progress.' });
+  });
+
+  it('bisect.run: a run of the commits of a line with a command ends at the first bad commit, its lines in the log as they are written', async () => {
+    const root = await made(line);
+    const bad = await head(root);
+    const log = memoryLog();
+    const engine = client(log);
+    // Started on the commit known to be bad, with the name of a good one: `two.txt` is there from the second commit on.
+    const [run] = await runsOf(root, { kind: 'bisectRun', hash: bad });
+    expect(run).toEqual({ feature: 'bisect.run', target: { kind: 'commit', commit: bad } });
+    const good = await head(root, 'HEAD~3');
+    const asker = answering({ good: text('HEAD~3'), command: text('echo testing; test ! -f two.txt') });
+    // The lines of the test are in the log before the request is answered.
+    let printedBefore = false;
+    const confirm = asker.confirm.bind(asker);
+    asker.confirm = async (plan) => {
+      void (async () => {
+        for (let wait = 0; wait < 200 && !log.lines.some((each) => each.endsWith('testing')); wait++) await new Promise((done) => setTimeout(done, 25));
+        printedBefore = !ended;
+      })();
+      return confirm(plan);
+    };
+    let ended = false;
+    const { finished } = await engine.runFeature({ repository: root, feature: run.feature, target: run.target }, asker);
+    ended = true;
+    expect(finished.kind).toBe('ran');
+    const steps = finished.kind === 'ran' ? finished.plan.steps.map((step) => step.line) : [];
+    expect(steps).toEqual(['git bisect start', `git bisect bad ${bad}`, `git bisect good ${good}`, 'git bisect run sh -c "echo testing; test ! -f two.txt"']);
+    expect(asker.confirmed.map((plan) => plan.title)).toEqual(['Bisect with `echo testing; test ! -f two.txt`']);
+    const read = await state(root);
+    expect(read.bisect?.remaining).toBe(1);
+    expect(read.rows.find((row) => row.hash === read.bisect?.bad)?.subject).toBe('Add two');
+    expect(log.lines.filter((each) => each.endsWith('testing')).length).toBeGreaterThan(0);
+    expect(log.lines.some((each) => each.includes('> git bisect run sh -c'))).toBe(true);
+    await new Promise((done) => setTimeout(done, 50));
+    expect(printedBefore, log.lines.join('\n')).toBe(true);
+  });
+
+  it('bisect.run: bisectStop cancels the request while the test runs, and the bisect is still under way', async () => {
+    const root = await made(line);
+    await git(root, ['bisect', 'start', 'HEAD', 'HEAD~3']);
+    const tested = await head(root);
+    const log = memoryLog();
+    const engine = client(log);
+    const [run] = await runsOf(root, { kind: 'bisectRun' });
+    const stop = new AbortController();
+    const asker = answering({ command: text('echo started; sleep 30') });
+    const running = engine.runFeature({ repository: root, feature: run.feature, target: run.target }, asker, stop.signal);
+    for (let wait = 0; wait < 400 && !log.lines.some((each) => each.endsWith('started')); wait++) await new Promise((done) => setTimeout(done, 25));
+    const asked = Date.now();
+    stop.abort();
+    await expect(running).rejects.toMatchObject({ code: 7 });
+    expect(Date.now() - asked).toBeLessThan(5000);
+    const read = await state(root);
+    expect(read.bisect?.remaining).toBe(3);
+    expect(await head(root)).toBe(tested);
   });
 });
 

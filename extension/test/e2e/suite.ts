@@ -3813,6 +3813,47 @@ export async function run(): Promise<void> {
     assert.equal(checkedOutBranch(state()), 'main');
   });
 
+  await step('bisects with a test at each commit, its lines in the log, and selects the first bad commit', async () => {
+    const rows = state().rows;
+    asked.length = 0;
+    logged.length = 0;
+    posted.length = 0;
+    errors.length = 0;
+    answer = run;
+    // Where VS Code has tasks that are a command of a shell, the command is typed all the same.
+    choose = (items) => items.find((item) => item.label === 'Type a command…');
+    // The commit it is asked on is the bad one; the name of a good one, then the test: bad from the commit that added b.txt.
+    inputs = [rows.at(-1)!.hash, 'echo testing; test ! -f b.txt'];
+    try {
+      await controller.action({ kind: 'bisectRun', hash: rows[0].hash });
+      assert.deepEqual(errors, []);
+      assert.match(asked[0].detail, /git bisect run sh -c "echo testing; test ! -f b\.txt"/, JSON.stringify(asked));
+      assert.equal(state().bisect?.remaining, 1, JSON.stringify(logged));
+      const bad = state().bisect!.bad;
+      assert.equal(state().rows.find((row) => row.hash === bad)?.subject, 'Add b');
+      assert.ok(asked.some((question) => /first bad commit is \w{7} "Add b"/.test(question.message)));
+      assert.ok(posted.some((outgoing) => outgoing.type === 'reveal' && outgoing.hash === bad), 'the first bad commit is selected in the graph');
+      assert.ok(logged.includes('> git bisect run sh -c "echo testing; test ! -f b.txt"'), JSON.stringify(logged));
+      assert.ok(logged.includes('testing'), 'what the test prints is in the log');
+      // Stopped while it runs, the test ends and the bisect stays, to answer by hand.
+      await vscode.commands.executeCommand('gitardo.bisectReset');
+      asked.length = 0;
+      inputs = [rows.at(-1)!.hash, 'echo started; sleep 60'];
+      const running = controller.action({ kind: 'bisectRun', hash: rows[0].hash });
+      await until('the test to run', () => logged.includes('started') || undefined);
+      await controller.action({ kind: 'bisectStop' });
+      await running;
+      assert.ok(asked.some((question) => /the test was stopped/.test(question.message)), JSON.stringify(asked));
+      assert.ok(state().bisect && state().bisect!.remaining! > 1, 'the bisect is still under way');
+    } finally {
+      choose = () => undefined;
+      inputs = [];
+      await vscode.commands.executeCommand('gitardo.bisectReset');
+    }
+    assert.equal(state().bisect, null);
+    assert.equal(checkedOutBranch(state()), 'main');
+  });
+
   await step('stops on a conflicting merge, says so first, opens the merge editor and aborts cleanly', async () => {
     write('b.txt', 'bee\nmain\n');
     await controller.action({ kind: 'stageAll' });

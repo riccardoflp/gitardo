@@ -58,6 +58,8 @@ export interface HostHooks {
   choices?: Record<string, HostChoice[]>;
   /** Run once the plan is confirmed, before its steps: what only VS Code can do first, such as closing a worktree in its Git. */
   confirmed?(plan: Plan): Promise<void>;
+  /** Aborted to stop the feature while it runs: the request is cancelled, and the engine ends the step running (`bisect.run`). */
+  signal?: AbortSignal;
 }
 
 /**
