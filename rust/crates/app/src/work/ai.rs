@@ -103,7 +103,7 @@ pub fn conflict_request(work: &AiWork) -> Option<ConflictRequest> {
                 None => request.clone(),
             })
         }
-        AiWork::Draft(_) | AiWork::Help(_) => None,
+        AiWork::Draft(_) | AiWork::Help(_) | AiWork::Explain(_) => None,
     }
 }
 
