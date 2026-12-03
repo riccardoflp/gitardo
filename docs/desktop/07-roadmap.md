@@ -2516,10 +2516,47 @@ D97, questions from Q1816, version 1.18.
 
 ## M56 — What the AI is told of who wrote the lines of a conflict
 
-With a setting, off by default, the question to the AI about a conflict says, for the lines of each side, the summary
-and the date of the commit that last changed them, so that a recent fix is weighed against an old line (Q1805); what
-is sent is shown before the first time, since it carries words of commits to the provider. After M53, whose places
-and read it uses. Decision D98, questions from Q1826, version 1.19.
+Asked by the maintainer on 2026-12-03. With a setting, off by default, the question to the AI about a conflict says,
+for the lines of each side, the date and the summary of the commit that last changed them, so that a recent fix is
+weighed against an old line (Q1805). No name and no e-mail address of an author is sent; the description of the
+setting says exactly what is, and the user is told, and agrees, before the first question that carries it
+([D98](../08-decisions.md#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed), Q1826–Q1835).
+
+Built in five phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension. It uses the places and the read of M53.
+
+1. **The commits of the lines of the two sides, read.** `git::read::review::read_sides_blame`: a conflict and where
+   its lines are in the commits (`review.blame-places`) give, for each line between the markers of each side, the
+   commit that last changed it, with one `blame.read-lines` for a side, said only when the commit has the line as
+   the conflict shows it. Integration tests on throwaway repositories: a merge, a stash applied, a conflict with no
+   place. Cards: `review.read-sides-blame`.
+2. **What is said of them.** `model::ai::conflict_history`: the part of the question that says, for the lines of
+   each side, the date and the summary of their commits, the lines of one commit that follow one another said
+   together; `ai.conflict-question` has it last, when it is given. Unit tests, with no git: two commits on a side, a
+   side with no commit, neither side, a summary with a tag in it, dates before 1970 left aside. Cards:
+   `ai.conflict-history`; `ai.conflict-question`, its sixth part.
+3. **The setting, the question and what is said first, in Gitardo Desktop.** `conflicts.aiHistory` in the settings;
+   the question of `ai.ask-conflict` reads the commits on its own thread before it is sent, and goes without the
+   part when they cannot be read; `views::review::history_notice_view`, the dialog that says what is sent before the
+   first question that carries it, remembered once agreed. Application tests with the provider of the tests: the
+   question with the setting on and off, the dialog once, its **Cancel**. Cards: `ai.history-notice`;
+   `ai.ask-conflict`, `ai.resolve-conflicts`, `settings.page`'s table. `rust/README.md` and `rust/CHANGELOG.md`.
+4. **The engine, under the extension.** In the crate `server`, `read/ai.ask-conflict` with `conflicts.aiHistory`
+   among the settings sent: the engine finds the conflict again in the file, its places and its commits, and writes
+   the part. No message and no field is added, so the protocol keeps its version: 1.19 is not taken. Tests of the
+   server with the model of the host. Cards: `review.read-sides-blame` and `ai.conflict-history`, their
+   **Extension** lines.
+5. **The setting and what is said first, in the extension.** `gitardo.conflicts.aiHistory`, with a description that
+   says what is sent; a question of VS Code before the first question that carries it, remembered once agreed. Unit
+   tests of the setting sent and of the words, and a step of `test/e2e/suite.ts` that turns it on, answers the
+   question and reads the part in what the model is sent. Cards: `ai.history-notice` Built in the extension.
+   `extension/README.md`, `extension/CHANGELOG.md`, [the stored data](../extension/11-data.md).
+
+Exit: in both apps, with `conflicts.aiHistory` off, the question about a conflict is what it was; with it on, the
+first time the user is told what is sent and nothing is sent until they agree; after that the question says, for the
+lines of each side that are in a commit, the date and the summary of the commit that last changed them, and no name,
+no e-mail address and no hash; a conflict whose sides are in no commit is asked about without the part; every card
+of the milestone passes its tests.
 
 ## M57 — The AI says what a commit, a range or a branch does
 

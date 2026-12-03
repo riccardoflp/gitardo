@@ -2097,7 +2097,7 @@ title: One question about one conflict
 place: the Conflicts page
 show: none
 Sends the AI provider the question about one conflict and returns its answer as it comes.
-Refuses: an answer that stops at the most tokens the model may write (`stop_reason` `max_tokens`, or `finish_reason` `length` for `openai-compatible`), with *The answer of the model was cut at its length. Ask again with a lower effort.*, rather than read a resolution cut in half.
+Refuses: an answer that stops at the most tokens the model may write (`stop_reason` `max_tokens`, or `finish_reason` `length` for `openai-compatible`), with *The answer of the model was cut at its length. Ask again with a lower effort.*, rather than read a resolution cut in half. the question, whose commits `ai.conflict-history` says in the question. When they cannot be read, or no line has one, the question is sent without them.
 @card desktop ai.conflict-question
 title: What is sent about a conflict
 place: the Conflicts page
