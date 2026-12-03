@@ -1385,17 +1385,19 @@ lines it touches; what has no one commit to go to stays staged. Nothing is rewri
   (`graph.uncommitted-row`).
 - **Offered when**: something is staged, there is a commit, no file is in conflict, and no operation is under way.
 - **Reads**: `fixup.read-staged-lines`, before the question, and again once it is answered.
-- **Asks**: *Absorb `<n>` of `<m>` staged changes into `<k>` commits?* (*Absorb the staged change into
-  `<short>`?* for one change of one), with **Absorb**. Under it: a line for each target, oldest first, *`<short>`
-  `<subject>`: `<file>` line 12, lines 30–31; `<file>` line 4*, the lines as the staged file numbers them, and *a
-  removal at line 12* for lines only removed; then **Stay staged:** with a line for each change or file that stays
-  and why (`fixup.absorb-targets`); then *Each is committed as a fixup of its commit. No commit is rewritten until
-  the fixups are squashed in.*; then **Runs:** and the commands, as the log writes them.
+- **Asks**: *Absorb `<n>` of `<m>` staged changes into `<k>` commits?* (*into 1 commit* for one, and *Absorb the
+  staged change into `<short>`?* for one change of one), with **Absorb**; `<m>` counts each change of lines and each
+  file that stays whole. Under it: a line for each target, oldest first, *`<short>` `<subject>`: `<file>` line 12,
+  lines 30–31; `<file>` line 4*, the lines as the staged file numbers them, and *a removal at line 12* for lines only
+  removed; then **Stay staged:** with a line for each change or file that stays and why (`fixup.absorb-targets`), the
+  first ten of them and *and `<n>` more*; then *Each is committed as a fixup of its commit. No commit is rewritten
+  until the fixups are squashed in.*; then **Runs:** and the commands, as the log writes them.
 - **Plan**: `git reset --quiet`; then, for each target, oldest first,
   `git apply --cached --unidiff-zero --whitespace=nowarn -` with its patch on standard input
-  (`fixup.absorb-patches`) and `git commit --fixup=<hash>`; and last `git read-tree -m <tree>`, the tree of the index
-  as it was read, which the engine runs once the steps before it ended, also when one failed or the plan was
-  cancelled. The title is *Absorb `<n>` staged changes into `<k>` commits*.
+  (`fixup.absorb-patches`) and `git commit --fixup=<hash>`; and last `git reset --quiet <tree> -- :/`, which gives
+  every path of the index what the tree of the index had for it when it was read, and which the engine runs once the
+  steps before it ended, also when one failed or the plan was cancelled. The title is that of the question, without
+  its question mark.
 - **Danger**: None beyond its own question, which is the confirmation whatever `commandPreview` says
   (`Danger::Agreed`): no commit is rewritten, no file of the working tree is written, and what is staged is in the
   fixup commits or staged still.
@@ -1425,7 +1427,7 @@ Acceptance:
 - [ ] With a line of `a.txt` last changed by the commit *Add a* and a line of `b.txt` last changed by *Add b*, both
       changed and staged, the question names both commits with their files, and the plan is `git reset --quiet`, an
       apply and `git commit --fixup=<Add a>`, an apply and `git commit --fixup=<Add b>`, and
-      `git read-tree -m <tree>`.
+      `git reset --quiet <tree> -- :/`.
 - [ ] Run on a repository, that plan leaves two commits `fixup! Add a` and `fixup! Add b`, each with its change
       alone, nothing staged, and the files of the working tree as they were.
 - [ ] A staged change of a pushed line stays staged after the absorb, with the others absorbed, and the question

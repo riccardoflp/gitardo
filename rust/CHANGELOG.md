@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Absorb staged changes…** in the context menu of the draft puts each staged change, as a fixup commit, on the
+  commit not pushed that last changed the lines it touches, found by `git blame`. It first shows which change goes to
+  which commit, what stays staged and why, and the commands; a change whose lines are of several commits, of a commit
+  that is pushed or before a merge, or beside a line a later commit changed, and a file that is new, deleted or
+  binary, stay staged. No commit is rewritten, and **Undo** takes the fixup commits back with everything staged
+  again. When a step fails, what was not absorbed is staged as it was.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

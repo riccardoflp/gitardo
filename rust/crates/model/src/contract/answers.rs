@@ -108,6 +108,8 @@ pub enum Answer {
     PullList(crate::hosting::PullList),
     /// The tags a remote has and those of the repository (`tag.read-remote-tags`).
     RemoteTags(crate::tag::RemoteTags),
+    /// What is staged, with who last changed its lines (`fixup.read-staged-lines`).
+    StagedLines(Box<crate::fixup::StagedLines>),
 }
 
 /// Who commits are made as in a repository, and which of the `user.*` keys it sets for itself (`identity.read`).

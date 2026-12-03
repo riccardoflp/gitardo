@@ -7,8 +7,8 @@ use ui::{Icon, MenuItem};
 
 /// The icon of an item of a menu that runs an operation of the catalog, by the identifier of its card, the one a button
 /// of the same operation draws; none for the operations no icon of Lucide says, which rewrite the history (rebase,
-/// reset, squash, split, fixup) or have no picture of their own (apply a patch, switch identity, synchronize the URLs of
-/// a submodule).
+/// reset, squash, split, fixup, absorb) or have no picture of their own (apply a patch, switch identity, synchronize
+/// the URLs of a submodule).
 ///
 /// Feature: ui.menu-icons
 #[must_use]

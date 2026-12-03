@@ -2667,9 +2667,9 @@ commit of each change is what `git blame` does, and Gitardo can do the looking.
 - **Fixup commits, not a rewrite.** For each target, oldest first, the patch of its changes is given to
   `git apply --cached` on an index emptied of what was staged (`git reset --quiet`), then
   `git commit --fixup=<hash>`. The last step puts the index back as it was, by the tree `git write-tree` gave it
-  before (`git read-tree -m <tree>`): the fixup commits hold what was absorbed, so what is left staged is exactly
-  what was not. That step runs also when a step before it fails or the plan is cancelled, so that no staged change
-  is ever lost from the index. The working tree is never written.
+  before (`git reset --quiet <tree> -- :/`): the fixup commits hold what was absorbed, so what is left staged is
+  exactly what was not. That step runs also when a step before it fails or the plan is cancelled, so that no staged
+  change is ever lost from the index. The working tree is never written.
 - **Squashed in when the user says so** (`fixup.autosquash`): **Squash the fixups into their commits…**, offered once
   the absorb ran and on a `fixup!` commit, runs `git rebase -i --autosquash --autostash` from the parent of the
   oldest commit a fixup is for, with git's own todo list, as `fixup.commit` does. It is asked first, as every

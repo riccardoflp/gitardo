@@ -47,6 +47,8 @@ pub const STASH_STAGED: &str = "Stash staged changes\u{2026}";
 pub const STAGE_ALL: &str = "Stage all changes";
 /// **Unstage all changes** in the menu of the draft.
 pub const UNSTAGE_ALL: &str = "Unstage all changes";
+/// **Absorb staged changes…** in the menu of the draft (`fixup.absorb`).
+pub const ABSORB_STAGED: &str = "Absorb staged changes\u{2026}";
 /// **Discard all changes…** in the menu of the draft.
 pub const DISCARD_ALL: &str = "Discard all changes\u{2026}";
 /// **Apply** in the menu of a stash.

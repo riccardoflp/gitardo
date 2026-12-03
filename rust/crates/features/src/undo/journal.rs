@@ -32,6 +32,10 @@ pub(super) fn plan(context: &Context, entry: &JournalEntry) -> Plan {
         UndoRecord::BranchDeleted { .. } => Danger::Confirm(Text::from(format!(
             "{title}. The branch does not get its upstream back."
         ))),
+        // Nothing is lost: the fixup commits hold only what was staged.
+        UndoRecord::Absorbed { .. } => Danger::Confirm(Text::from(format!(
+            "{title}. The fixup commits go, and what they hold is staged again."
+        ))),
         _ => Danger::Destructive(title.clone()), // Nothing more to say than what it takes back.
     };
     Plan {
@@ -94,6 +98,10 @@ fn what_and_arguments(entry: &JournalEntry) -> (String, Vec<OsString>) {
         UndoRecord::Series { head_before } => (
             format!("\"{}\"", entry.title),
             words(&["reset", "--keep", head_before.as_str()]),
+        ),
+        UndoRecord::Absorbed { head_before } => (
+            format!("\"{}\"", entry.title),
+            words(&["reset", "--soft", head_before.as_str()]),
         ),
         UndoRecord::SplitLast { commit } => (
             format!("the split of {}", commit.short()),

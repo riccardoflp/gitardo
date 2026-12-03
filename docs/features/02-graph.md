@@ -1745,7 +1745,7 @@ before the first commit of a new repository.
   the branches shown, and the commit checked out is among the commits listed (or there is none yet). Narrowed to
   branches that do not have it, the draft is not there, and the Changes page is where one commits.
 - **Uses**: `details.show`, `changes.pane`, `commit.create`, `stash.push`, `stash.push-staged`, `changes.stage-all`,
-  `changes.unstage-all`, `changes.discard-all`.
+  `changes.unstage-all`, `fixup.absorb`, `changes.discard-all`.
 
 - The draft shows the message of the commit box of the Changes page (`changes.pane`) and **Commit**
   (`commit.create`), and nothing else of that box: **Amend last commit**, the button that drafts the message with the
@@ -1761,6 +1761,8 @@ before the first commit of a new repository.
   - **Stage all changes** (`changes.stage-all`), when something is not staged and no file is in conflict: staging it
     would mark the conflicts resolved, markers and all;
   - **Unstage all changes** (`changes.unstage-all`), when something is staged;
+  - **Absorb staged changes…** (`fixup.absorb`), when something is staged, there is a commit, no file is in
+    conflict and no operation is stopped half way;
   - **Discard all changes…** (`changes.discard-all`), in the color of danger, but not during a merge, a rebase, a
     cherry-pick, a revert or a patch, which **Abort** takes back.
 - When the changes are all committed or discarded, the draft goes and the inspector no longer shows it.

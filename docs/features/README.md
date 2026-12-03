@@ -353,7 +353,7 @@ earns it.
 | [`fixup.read-staged-lines`](07-history-rewriting.md#fixupread-staged-lines--the-staged-changes-and-who-last-changed-their-lines) | The staged changes, and who last changed their lines | Read | Built | Planned |
 | [`fixup.absorb-targets`](07-history-rewriting.md#fixupabsorb-targets--the-commit-each-staged-change-goes-to) | The commit each staged change goes to | Derivation | Built | Planned |
 | [`fixup.absorb-patches`](07-history-rewriting.md#fixupabsorb-patches--the-patch-of-the-changes-of-each-commit) | The patch of the changes of each commit | Derivation | Built | Planned |
-| [`fixup.absorb`](07-history-rewriting.md#fixupabsorb--absorb-the-staged-changes-into-the-commits-that-last-changed-their-lines) | Absorb the staged changes into the commits that last changed their lines | Operation | Specified | Planned |
+| [`fixup.absorb`](07-history-rewriting.md#fixupabsorb--absorb-the-staged-changes-into-the-commits-that-last-changed-their-lines) | Absorb the staged changes into the commits that last changed their lines | Operation | Built | Planned |
 | [`fixup.autosquash`](07-history-rewriting.md#fixupautosquash--squash-the-fixups-into-their-commits) | Squash the fixups into their commits | Operation | Specified | Planned |
 | [`drag.list-drop-entries`](07-history-rewriting.md#draglist-drop-entries--what-a-drop-offers) | What a drop offers | Derivation | Built | Built |
 | [`drag.drop`](07-history-rewriting.md#dragdrop--drag-a-commit-or-a-branch-onto-the-timeline) | Drag a commit or a branch onto the timeline | View | Built | Built |
