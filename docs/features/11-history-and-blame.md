@@ -202,6 +202,32 @@ Acceptance:
 - [ ] A hash of `0000000000000000000000000000000000000000` gives a line not committed yet.
 - [ ] A failure of git gives nothing, not an error shown to the user.
 
+### `blame.read-lines` — Who last changed some lines of a file as a commit has it
+
+- **Kind**: Read
+- **Function**: `git::read::blame::read_lines(git, request) -> Result<Vec<Option<BlameLine>>, GitError>`
+- **Entry points**: none: used by `review.line-blame`.
+- **Reads**: `git blame --porcelain -L <first>,<last> [-w -M] <revision> -- <file>`: the file as the commit has it,
+  by the name it has there; `-w -M` when `blame.ignoreWhitespaceAndMoves` is on.
+
+Rules:
+
+- The answer has one entry for each line asked, in order: its hash, `author`, `author-time` and `summary`, read as
+  `blame.read-line` reads them, with the text of the line as the commit has it, which the porcelain output gives after
+  a tab.
+- A commit named again in the output is described only the first time: its details are kept for the lines after.
+- The last line asked is brought back to the last line the file has in the commit; a first line past it gives no
+  entry at all.
+- When git fails (the commit does not have the file, the revision names no commit), no line has a blame.
+
+Acceptance:
+
+- [ ] Lines 4 to 6 of a file as `HEAD` has it, last changed by two commits, give three entries with the hash, author,
+      date and summary of each, and the text of each line.
+- [ ] Lines 4 to 60 of a file of 10 lines give the entries of lines 4 to 10.
+- [ ] A file the commit does not have gives no blame, not an error shown to the user.
+- [ ] With `blame.ignoreWhitespaceAndMoves` on, the command has `-w -M`.
+
 ### `blame.current-line` — The blame of the line under the cursor
 
 The line under the cursor in the File page shows who last changed it, when, and the subject of that commit, dimmed at

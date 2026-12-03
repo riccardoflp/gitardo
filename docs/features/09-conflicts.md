@@ -993,6 +993,111 @@ Acceptance:
 - [ ] The line numbers of the 3 lines before and after are those of the file on disk.
 - [ ] A conflict whose stretch could not be found shows each side's lines as they are, without minus or plus.
 
+### `review.blame-places` — Where a line of a conflict is in the commits
+
+Tells, for a line a conflict shows, which commit has it and at which line of the file there, so that it can be blamed
+([D95](../08-decisions.md#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed)).
+
+- **Kind**: Derivation
+- **Function**: `model::review::blame_places(input) -> BlamePlaces`
+- **Uses**: the stretch of `conflicts.resolve-by-rules`, `review.proposal-lines`, `conflicts.side-names` (which
+  operation stopped).
+- **Extension**: the engine's, asked with the blame itself through the read of `review.line-blame`.
+
+The commit of each version of a file in conflict:
+
+| Operation | Current | Incoming | Base |
+| --- | --- | --- | --- |
+| merge | `HEAD` | `MERGE_HEAD` | the merge base of the two, when there is one alone |
+| rebase | `HEAD` | `REBASE_HEAD` | `REBASE_HEAD^` |
+| cherry-pick | `HEAD` | `CHERRY_PICK_HEAD` | `CHERRY_PICK_HEAD^` |
+| revert | `HEAD` | `REVERT_HEAD^` | `REVERT_HEAD` |
+| `git am` | `HEAD` | none | none |
+| none (a stash) | `HEAD` | none | none |
+
+- A commit picked or reverted that has more than one parent has no `^` to name here: the versions that would need it
+  have no commit.
+- A line of a side, as **Compare with the sides** and the columns show it, is in the commit of that side; a line the
+  side took out of the base, shown with a minus, is in the commit of the base, as is a line of **Show the base**.
+- A line proposed is where `review.proposal-lines` paired it: in the commit of the current side for a line of the
+  current side or of both, of the incoming side for a line of that side, of the base for a line of the base. A line
+  that is new or blank is in no commit.
+- The line number in the commit is that of the line in the version git kept of the file for that side (the base, the
+  current and the incoming version of `merge-view.read-sides`): where the rules found the stretch, from where the
+  stretch starts in that version; otherwise the lines of the side between the markers are looked for in the version as
+  one run, and taken when they are there exactly once.
+- A line with no commit, or not found, has no place, and so no blame. The 3 lines of the file shown around a conflict
+  have none either (Q1800).
+
+Acceptance:
+
+- [ ] In a merge, the second line of the current side of a conflict whose stretch starts at line 40 of the current
+      version is at line 41 of `HEAD`.
+- [ ] A line proposed that comes from the incoming side is at its line of `MERGE_HEAD`; one on both sides, at its line
+      of `HEAD`; a new line has no place.
+- [ ] A line the current side took out of the base is at its line of the merge base; with two merge bases it has no
+      place.
+- [ ] In a revert the incoming side is in `REVERT_HEAD^` and the base in `REVERT_HEAD`.
+- [ ] After `git stash pop` with conflicts, the lines of the incoming side have no place and those of the current side
+      are in `HEAD`.
+- [ ] Where the rules found no stretch, lines that are in the version twice have no place.
+
+### `review.line-blame` — Who last changed a line of a conflict
+
+Resting the pointer on a line of a conflict says, in a hint, who last changed it, when and with which commit. Nothing
+is drawn beside the lines
+([D95](../08-decisions.md#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed)).
+
+- **Kind**: View
+- **Function**: `views::review::line_blame_view(state, ui) -> Vec<Intent>`
+- **Entry points**: the pointer resting 400 ms on a line of a conflict in `review.card` or `review.columns`: a line
+  proposed, a line of a side or of the base.
+- **Offered when**: the line has a place (`review.blame-places`).
+- **Reads**: `git merge-base --all HEAD MERGE_HEAD` in a merge, once for the page; `blame.read-lines`, for all the
+  lines of that conflict in that commit at once, the first time the pointer rests on one of them. The answers are kept
+  with the page, and forgotten when the repository is read again with another `HEAD`, when the file is read again with
+  other conflicts, or when `blame.ignoreWhitespaceAndMoves` changes.
+- **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked: it is about the
+  text at the end of a line of the File page.
+- **Uses**: `review.blame-places`, `blame.read-lines`, `blame.format-line` (for how long ago), the hover of
+  `blame.current-line`.
+- **Extension**: a hint of the page in `src/webview/`, in place of the `title` of a line in `conflictCode.tsx` and
+  `ConflictColumns.tsx`; `ConflictReviewTab` asks the engine with `reads.reviewLineBlame(repo, file, conflict, version)`,
+  the read `read/review.line-blame` of the protocol, which answers the lines of that version of the conflict with the
+  blame of each; the link shows the commit in the graph.
+
+What the hint says:
+
+- First, for a line proposed, where it comes from, as today: **From main**, **On both sides**, **As it was before
+  either side changed it**, **New: neither side has this line**. A new line says nothing more.
+- Then, for a line with a blame: `<author>, <how long ago> • <summary>`, such as *Ann Lee, 3 days ago • Fix the
+  parser*, and under it the date and time and the short hash.
+- A line the side took out says **Taken out by main** first, and the blame under it is of who had written the line.
+- A link **Show `<short hash>` in the timeline**, which shows that commit in the timeline and leaves the page of the
+  review open. The hint stays while the pointer is on the line or on the hint.
+- While the blame is read the hint has what it can say at once, and the rest comes when git answers; an answer for a
+  line the pointer has left opens nothing.
+- The blame is said only when the text of the line as the commit has it is the text of the line shown, spaces at the
+  ends aside: a version git kept that is not the file of that commit says nothing that is not true. With no blame, a
+  line proposed keeps the hint it has today and any other line has none.
+
+Acceptance:
+
+- [ ] In a merge of `feature/map-view` into `main`, resting on a line of **Current · main** last changed by `abc1234`
+      of Ann Lee shows *Ann Lee, 3 days ago • Fix the parser*, the date and time and `abc1234`.
+- [ ] Resting on a line proposed that comes from the incoming side shows **From feature/map-view** and, under it, the
+      blame of that line in `MERGE_HEAD`.
+- [ ] Resting on a line the AI wrote shows **New: neither side has this line** and no blame.
+- [ ] Resting on a line of the base, and on a line a side took out, shows the blame of the line in the merge base.
+- [ ] The first rest on a line of a side runs one `git blame` for the lines of that conflict; resting on another line
+      of the same side of the same conflict runs none.
+- [ ] The link selects the commit in the timeline, loading it if it is further back than the timeline is loaded.
+- [ ] After `git stash pop` with conflicts, a line of the incoming side has no hint, and a line proposed from it says
+      only where it comes from.
+- [ ] Moving the pointer away before git answers opens no hint.
+- [ ] Nothing is drawn beside the lines, in Cards and in Columns, before or after a hint was shown.
+- [ ] Extension: the hint of a line of a side shows the same words, and its link shows the commit in the graph.
+
 ### `review.fingerprint` — The same conflict, wherever it is
 
 A key that is the same for the same conflict as long as nobody edits it, wherever it is in the file, whatever is

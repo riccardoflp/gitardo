@@ -2369,6 +2369,49 @@ engine says them. Short of the exit, or not measured:
   to QA17, measured again on the quiet machine with `--limits`: a repository chosen again 28 ms, a worktree chosen
   for the first time 16 ms, and 153 ms until it shows what it has checked out, a repository never shown 46 ms. Gitardo Desktop's look is checked by its tests, not timed in a window.
 
+## M53 — Who last changed a line of a conflict, in a hint
+
+Asked by the maintainer on 2026-12-03. In the review of the resolutions, resting the pointer on a line of a conflict
+says who last changed it, when and with which commit: a line of a side, of the base, or of what the rules or the AI
+propose. It is a hint, and nothing is drawn beside the lines
+([D95](../08-decisions.md#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed), Q1800–Q1805).
+
+Built in five phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **Lines blamed as a commit has them.** `git::read::blame::read_lines`, beside `read_line`: a range of lines, a
+   revision, the text of each line with its blame. A golden test of git's porcelain output for a range with a commit
+   named twice, and integration tests on a throwaway repository: two commits on three lines, a range past the end, a
+   file the commit does not have. Cards: `blame.read-lines`.
+2. **Where a line is.** `model::review::blame_places`: the commit of each version for each operation, and the line
+   of the version a line shown is at; the stretch of `conflicts.resolve-by-rules` says where it starts in the version
+   of each side as it does in the base. Unit tests, no process of git: each operation of the table, a line proposed
+   of each origin, a line taken out, a run that is in the version twice. Cards: `review.blame-places`;
+   `conflicts.resolve-by-rules`, what the stretch knows.
+3. **The hint, in Gitardo Desktop.** `views::review::line_blame_view`, on the lines of `views::review::lines` in
+   Cards and in Columns, with the hover of `views::blame::card` made to serve both; the blames kept in the state of
+   the page, by file, fingerprint and version. View snapshots of the hint on a line of a side, on a line proposed and
+   on a new line; an application test that rests on two lines of one conflict and counts one `git blame`. Cards:
+   `review.line-blame`; `review.card` and `review.columns`, what the pointer on a line says; `review.page`, its
+   **Uses**. `rust/README.md` and `rust/CHANGELOG.md`.
+4. **The engine answers, under the extension.** In the crate `server`, the read `read/review.line-blame`: a file, a
+   conflict by its fingerprint and a version give the lines of that version of the conflict with the blame of each,
+   the place and the guard of the text being the engine's; version 1.16 of
+   [the protocol](../transition/02-protocol.md). Tests of the server on a merge and on a stash applied. Cards:
+   `review.blame-places` and `blame.read-lines`, their **Extension** lines.
+5. **The hint, in the extension.** A hint of the page in place of the `title` of a line in `conflictCode.tsx` and
+   `ConflictColumns.tsx`, which stays while the pointer is on it and has the link; `ConflictReviewTab` asks the
+   engine at the first rest and keeps the answers with the tab; the link shows the commit in the graph. Unit tests of
+   what the hint says for each kind of line, and a step of `test/e2e/suite.ts` that rests on a line of a side in a
+   merge and reads the author in the hint. Cards: `review.line-blame` Built in the extension.
+   `extension/README.md` and `extension/CHANGELOG.md`.
+
+Exit: in both apps, during a merge, a rebase, a cherry-pick and a revert, resting on any line of a conflict that is
+in a commit shows who last changed it, how long ago, the summary and the short hash, and the link shows that commit
+in the timeline; a line the AI or the user wrote says it is new and nothing else; one `git blame` runs for a conflict
+and a version, and none when the review opens; nothing is drawn beside the lines; every card of the milestone passes
+its tests.
+
 ## Before a release
 
 By hand, on each system, with a real account and a real model:

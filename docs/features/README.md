@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 589 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -25,9 +25,9 @@ earns it.
 | [06-branches-tags-remotes.md](06-branches-tags-remotes.md) | Branches, tags, remotes and sync | 47 |
 | [07-history-rewriting.md](07-history-rewriting.md) | History rewriting | 37 |
 | [08-stashes.md](08-stashes.md) | Stashes | 14 |
-| [09-conflicts.md](09-conflicts.md) | Conflicts | 47 |
+| [09-conflicts.md](09-conflicts.md) | Conflicts | 49 |
 | [10-compare.md](10-compare.md) | Compare | 27 |
-| [11-history-and-blame.md](11-history-and-blame.md) | History and blame | 30 |
+| [11-history-and-blame.md](11-history-and-blame.md) | History and blame | 31 |
 | [12-worktrees.md](12-worktrees.md) | Worktrees | 48 |
 | [13-submodules.md](13-submodules.md) | Submodules | 20 |
 | [14-patches.md](14-patches.md) | Patches | 8 |
@@ -398,6 +398,8 @@ earns it.
 | [`review.file-list`](09-conflicts.md#reviewfile-list--the-files-and-the-filters) | The files and the filters | View | Built | Built |
 | [`review.card`](09-conflicts.md#reviewcard--a-conflict-as-a-card) | A conflict, as a card | View | Built | Built |
 | [`review.side-diff`](09-conflicts.md#reviewside-diff--what-a-side-changed-of-the-base) | What a side changed of the base | Derivation | Built | Built |
+| [`review.blame-places`](09-conflicts.md#reviewblame-places--where-a-line-of-a-conflict-is-in-the-commits) | Where a line of a conflict is in the commits | Derivation | Specified | Planned |
+| [`review.line-blame`](09-conflicts.md#reviewline-blame--who-last-changed-a-line-of-a-conflict) | Who last changed a line of a conflict | View | Specified | Planned |
 | [`review.fingerprint`](09-conflicts.md#reviewfingerprint--the-same-conflict-wherever-it-is) | The same conflict, wherever it is | Derivation | Built | Built |
 | [`review.proposals`](09-conflicts.md#reviewproposals--what-is-proposed-for-each-conflict) | What is proposed for each conflict | Derivation | Built | Built |
 | [`review.proposal-lines`](09-conflicts.md#reviewproposal-lines--where-the-lines-of-a-proposal-come-from) | Where the lines of a proposal come from | Derivation | Built | Built |
@@ -471,6 +473,7 @@ earns it.
 | [`file-history.lines`](11-history-and-blame.md#file-historylines--show-the-history-of-some-lines) | Show the history of some lines | Operation | Built | Built |
 | [`file-history.folder`](11-history-and-blame.md#file-historyfolder--show-the-history-of-a-folder) | Show the history of a folder | Operation | Built | Built |
 | [`blame.read-line`](11-history-and-blame.md#blameread-line--who-last-changed-one-line) | Who last changed one line | Read | Built | Built |
+| [`blame.read-lines`](11-history-and-blame.md#blameread-lines--who-last-changed-some-lines-of-a-file-as-a-commit-has-it) | Who last changed some lines of a file as a commit has it | Read | Specified | Planned |
 | [`blame.current-line`](11-history-and-blame.md#blamecurrent-line--the-blame-of-the-line-under-the-cursor) | The blame of the line under the cursor | View | Built | Built |
 | [`blame.toggle-current-line`](11-history-and-blame.md#blametoggle-current-line--toggle-the-blame-of-the-line-under-the-cursor) | Toggle the blame of the line under the cursor | Operation | Built | Built |
 | [`blame.open-line-commit`](11-history-and-blame.md#blameopen-line-commit--open-the-commit-of-the-current-line) | Open the commit of the current line | Operation | Built | Built |

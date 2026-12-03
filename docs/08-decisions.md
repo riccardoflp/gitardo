@@ -2598,6 +2598,44 @@ what it showed when another repository is chosen beside it.
   folds; one read and one watch for each repository shown; one operation at a time in a window; the tab whose folder
   is gone.
 
+## D95 — The blame of a line of a conflict is a hint, asked when the pointer rests (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M53: "I want the blame when we resolve conflicts with the AI:
+resting on a line, it shows whose the line was and who edited it last, the blame of that line, as a hint. I do not
+want an inline blame". The details proposed while planning. Both apps.*
+
+A conflict is decided better knowing who wrote each of its lines and with which commit: a line of last week's fix is
+not weighed as one of three years ago. The review of the resolutions shows the lines of both sides, of the base and of
+what is proposed, and says of none of them where it comes from in the history.
+
+- **A hint, on the line the pointer rests on** (`review.line-blame`): the author, how long ago, the summary, the date
+  and the short hash of the commit that last changed it, with a link that shows the commit in the timeline. It is the
+  hover the blame of the File page has, under what the line already says of where it comes from.
+- **Nothing beside the lines.** The cards and the columns are drawn as they are, with or without the blame: no column
+  of names, no text at the end of a line, no color of age.
+- **Every line that is in a commit**: a line of the current side in `HEAD`, a line of the incoming side in the commit
+  merged, picked or replayed, a line of the base, or one a side took out, in the base. A line proposed is blamed where
+  it comes from; a line the AI or the user wrote is in no commit, and says so as it does today
+  (`review.blame-places`).
+- **Asked when it is wanted, once for a conflict**: the first rest on a line of a side blames the lines of that
+  conflict in that commit with one `git blame -L` (`blame.read-lines`), kept while the page is open. Opening the
+  review runs no blame.
+- **Only what is true**: the version git kept for a side is not always the file of a commit, as after a stash or
+  where a file was renamed. The blame is said when the line of the commit is the line shown, and nothing is said
+  otherwise.
+- **No setting of its own.** It costs nothing until the pointer rests, and takes no room. `blame.enabled` stays what
+  it is, the text at the end of a line of the File page; `blame.ignoreWhitespaceAndMoves` holds here too.
+
+Rejected:
+
+- *The blame beside every line, as `blame.file` shows it.* The maintainer asked for a hint. Three columns already
+  share the width of the page, and the bars at the left of the lines proposed say where each comes from.
+- *Blaming every conflict when the review opens.* One `git blame` for each conflict and each version, on a history
+  that may be long, for hints most of which nobody asks.
+- *Blaming the whole file once for each side* (`blame.read-file` with a revision). Slower than the lines of one
+  conflict on a large file, and most of its lines are in no conflict.
+- *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6344,3 +6382,25 @@ maintainer answers otherwise.
   repository too, as the tabs kept on one do, and tell itself from them by an icon? Built as `Gitardo`.
 - **Q1799** — D94: `repo.follow-tab`, the panel and the side bar following the tab in focus, goes. Should it stay as
   a setting, off by default, for whoever worked that way? Not built.
+
+### Of the blame of a line of a conflict, from Q1800
+
+Questions of milestone M53 ([D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1800** — `review.blame-places`: the 3 lines of the file shown around a conflict, faded, have no blame, since the
+  file on disk is in no commit and each of them may come from either side. Should they be blamed in the side that has
+  them, the current one first? Not built.
+- **Q1801** — `review.blame-places`: a line both sides have is blamed in the current side. When the two sides wrote
+  the same line with different commits, should the hint say both? Built with the current side alone.
+- **Q1802** — `review.line-blame`: the Merge page, and the Flow Merge of the extension, show the same sides in their
+  columns. Should a line there have the same hint? Not built: the maintainer asked for the review of the resolutions.
+- **Q1803** — `review.blame-places`: the incoming side of a stash and of a patch of `git am`, and the base of a merge
+  with more than one merge base, have no commit and so no blame. Should the stash be looked for among the stashes by
+  what it has, and the hint of a patch say the author the patch names? Not built.
+- **Q1804** — D95: the hint has no setting of its own and does not ask `blame.enabled`. Should a setting turn it off?
+  Not built.
+- **Q1805** — `ai.conflict-question`: should what the AI is asked about a conflict say, for the lines of each side,
+  the summary and the date of the commit that last changed them, so that it can weigh a recent fix against an old
+  line? Not built: it sends the names of authors and the words of commits to the provider, and wants a decision of
+  its own.
