@@ -825,10 +825,11 @@ A line a reviewer commented on, in the pull request of the branch checked out, h
   the tab of a commit (`FileChanges.tsx`), with the same hint and the same click. The diff editor of VS Code, which
   is the Diff page of the extension, has none (Q1850).
 
-- Beside the number of a line a thread is on (`github.place-review-comments`), the icon of a comment, in the accent
+- Beside the number of a line a thread is on (`github.place-review-comments`), a small speech bubble, in the accent
   color; muted when every thread of the line is resolved.
 - Its hint says each thread of the line: **Resolved** or **Outdated** when it is, then each comment as
-  `<author> · <date>` and its text under it, in plain text, the first 12 lines of each comment.
+  `<author> · <date>` and its text under it, in plain text, the first 12 lines of each comment; then **Click to
+  open it on GitHub**.
 - A click opens the first thread of the line on GitHub, at its first comment, in the browser. Nothing else can be
   done to a thread here.
 - The mark is drawn over the row and moves nothing: the rows keep their height.

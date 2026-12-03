@@ -158,3 +158,51 @@ pub fn check_line(run: &model::github::CheckRun) -> String {
 pub fn and_more_checks(count: usize) -> String {
     format!("and {count} more")
 }
+
+/// What the Activity tab says while the review comments of a pull request are read
+/// (`github.read-review-comments`).
+pub const READING_REVIEW_COMMENTS: &str = "Reading the review comments from GitHub";
+/// What the hint of a thread says first when it is resolved.
+pub const RESOLVED: &str = "Resolved";
+/// What the hint of a thread says first when GitHub says its line changed since.
+pub const OUTDATED: &str = "Outdated";
+/// The last line of the hint of the mark of a line.
+pub const CLICK_TO_OPEN_THREAD: &str = "Click to open it on GitHub";
+/// How many lines of a comment its hint says.
+pub const COMMENT_LINES: usize = 12;
+
+/// What is logged when the review comments could not be read: `Could not read the review comments. GitHub answered
+/// 403 Forbidden`.
+#[must_use]
+pub fn could_not_read_review_comments(said: &str) -> String {
+    format!("Could not read the review comments. {said}")
+}
+
+/// The hint of the mark of a line: each thread, **Resolved** or **Outdated** first when it is, then each comment as
+/// `<author> · <date>` with the first lines of its text under it; then **Click to open it on GitHub**.
+#[must_use]
+pub fn review_hint(threads: &[&model::github::ReviewThread]) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    for thread in threads {
+        let state: Vec<&str> = [(thread.is_resolved, RESOLVED), (thread.is_outdated, OUTDATED)]
+            .iter()
+            .filter(|(is_so, _)| *is_so)
+            .map(|(_, said)| *said)
+            .collect();
+        if !state.is_empty() {
+            lines.push(state.join(" \u{b7} "));
+        }
+        for comment in &thread.comments {
+            let date = crate::text::dates::full_date(comment.created_at.0);
+            lines.push(format!("{} \u{b7} {date}", comment.author));
+            let text: Vec<&str> = comment.body.lines().collect();
+            lines.extend(text.iter().take(COMMENT_LINES).map(|line| (*line).to_owned()));
+            if text.len() > COMMENT_LINES {
+                lines.push(String::from("\u{2026}"));
+            }
+            lines.push(String::new());
+        }
+    }
+    lines.push(String::from(CLICK_TO_OPEN_THREAD));
+    lines.join("\n")
+}

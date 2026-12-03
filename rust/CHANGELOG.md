@@ -9,6 +9,12 @@
   the commits in sight are asked for, up to 50 in one request and one request at a time, never a commit not pushed,
   and nothing is asked before **Load pull requests from GitHub** kept a token; a request that fails is a warning line
   in the Command log.
+- With the branch of an open pull request of GitHub checked out, a line a reviewer commented on has a small speech
+  bubble beside its number, in the Diff page and in the diffs of the page of a commit: its hint says each comment of
+  the thread with its author and its date, and whether the thread is resolved or outdated, and a click opens the
+  thread on GitHub. The bubble is on the line only while the line is the one the comment was written on, by its number
+  and its text, in the working tree, the index, what is checked out and the commits of the pull request. The comments
+  are read once such a page is shown, again after two minutes, and nothing is written to GitHub.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

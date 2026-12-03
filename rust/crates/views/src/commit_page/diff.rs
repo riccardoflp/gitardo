@@ -71,6 +71,7 @@ pub(crate) fn simple_row(ui: &mut Ui<'_>, page: &Page<'_>, (row, kind): (&ui::Ro
                 .and_then(|hunk| hunk.lines.get(line))
             {
                 diff_line(ui, row.rect, line);
+                return super::review::marks(ui, page, (row, file, line));
             }
             Vec::new()
         }

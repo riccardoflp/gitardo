@@ -41,6 +41,7 @@ mod reads;
 mod rebase;
 mod repository_read;
 pub mod review;
+pub mod review_comments;
 pub mod search;
 mod settings_page;
 mod signature;
@@ -126,6 +127,7 @@ pub fn reduce(state: &mut State, message: Message) -> Vec<Effect> {
     effects.extend(large_files::follow(state));
     effects.extend(changes::follow_unsaved(state));
     effects.extend(blame::follow(state));
+    effects.extend(review_comments::follow(state));
     effects.extend(reads::watch(state));
     commit_graph::follow(state);
     effects.extend(terminals::follow(state));

@@ -54,6 +54,8 @@ pub struct GitHub {
     pub checks: model::github::ChecksKept,
     /// The job that reads the checks of some commits.
     pub checks_job: Option<JobId>,
+    /// The review comments of the pull request of the branch checked out (`github.read-review-comments`).
+    pub review: super::review_comments::ReviewKept,
 }
 
 /// Whether a token is kept for `github.com`.
@@ -121,6 +123,14 @@ pub enum GitHubWork {
         /// The commits.
         commits: Vec<model::CommitId>,
     },
+    /// Reads the review comments of a pull request, with the token kept; with none, nothing is sent
+    /// (`github.read-review-comments`).
+    ReadReviewComments {
+        /// The repository on GitHub.
+        repository: GitHubRepo,
+        /// The number of the pull request.
+        number: u64,
+    },
 }
 
 /// What a job of the pull requests answers.
@@ -150,6 +160,13 @@ pub enum GitHubMessage {
         result: Fetched<model::github::CommitChecks>,
         /// When it was answered, in seconds since 1970.
         at: i64,
+    },
+    /// The review comments of a pull request were read, or not.
+    ReviewRead {
+        /// The job.
+        job: JobId,
+        /// What came of it.
+        result: Fetched<model::github::ReviewComments>,
     },
 }
 
@@ -215,6 +232,7 @@ pub fn reduce(state: &mut State, message: GitHubMessage) -> Vec<Effect> {
         } => detected(state, job, (repository, hosting)),
         GitHubMessage::Read { job, result } => pulls_read(state, job, result),
         GitHubMessage::ChecksRead { job, result, at } => super::checks::checks_read(state, job, result, at),
+        GitHubMessage::ReviewRead { job, result } => super::review_comments::review_read(state, job, result),
     }
 }
 

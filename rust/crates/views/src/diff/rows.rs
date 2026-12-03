@@ -93,10 +93,12 @@ pub(crate) fn row(ui: &mut Ui<'_>, state: &DiffPageState<'_>, (row, columns): (&
                         .get(*change)
                         .is_some_and(|rows| rows.rows.start == *index)
                 });
+                let mut intents = super::review::marks(ui, state, (*file, text, aligned), (row, columns));
                 if let Some(change) = first_of {
                     let gutter = Rect::new(columns.gutter.x, row.rect.y, columns.gutter.width, row.rect.height);
-                    return super::gutter::change_buttons(ui, state, (*file, text, change), gutter);
+                    intents.extend(super::gutter::change_buttons(ui, state, (*file, text, change), gutter));
                 }
+                return intents;
             }
             Vec::new()
         }

@@ -1,14 +1,18 @@
 //! What the views are told of GitHub: the repository on GitHub of the main remote and the open pull requests, from
 //! which the badges of the labels (`graph.pull-request-badge`) and the links of the menus of the branches
 //! (`github.open-pull-request`) are made; the mark of the checks of a commit on its row (`github.check-mark`) and the
-//! checks by name in the inspector (`github.checks-in-details`).
+//! checks by name in the inspector (`github.checks-in-details`); the marks of the review comments on the lines of the
+//! Diff page and of the page of a commit (`github.review-comments`).
 
 mod check_mark;
 mod checks_in_details;
+mod review_comments;
 
 pub use check_mark::{CheckMark, check_mark_view, check_mark_width};
 pub(crate) use check_mark::{ask_checks, of_commit};
 pub use checks_in_details::{ChecksInDetails, LISTED_CHECKS, checks_in_details_lines, checks_in_details_view};
+pub use review_comments::{ReviewMarks, review_comments_view};
+pub(crate) use review_comments::{shown_version, threads_on};
 
 use model::github::{BranchOf, GitHubRepo, PullLink, PullLinkInput, PullRequest, PullRequests, pull_request_link};
 use model::hosting::{self, HostingPullLinkInput, HostingRepo, HostingService};

@@ -405,5 +405,6 @@ pub fn page_state(state: &State, id: CommitPageId) -> Option<CommitPageState<'_>
         } else {
             super::signature::shown(page.signature.as_ref())
         },
+        review: super::review_comments::shown_for(state, &page.folder),
     })
 }

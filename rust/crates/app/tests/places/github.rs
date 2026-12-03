@@ -24,6 +24,7 @@ use super::window;
 
 mod checks;
 mod remotes;
+mod review;
 
 /// What the helper of the test prints for `get`, after writing a line in a file of the test, which tells it ran.
 const HELPER: &str =

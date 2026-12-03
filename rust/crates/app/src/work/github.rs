@@ -107,6 +107,7 @@ impl GitHubReader {
                     GitHubWork::Read { .. } => Some(words::READING_PULL_REQUESTS),
                     GitHubWork::ReadMergeRequests { .. } => Some(words::READING_MERGE_REQUESTS),
                     GitHubWork::ReadChecks { .. } => Some(words::READING_CHECKS),
+                    GitHubWork::ReadReviewComments { .. } => Some(words::READING_REVIEW_COMMENTS),
                     GitHubWork::Detect { .. } => None,
                 };
                 let _activity = reading
@@ -142,6 +143,10 @@ pub fn run(access: &GitHubAccess, job: &GitHubJob) -> Message {
             job: job.id,
             result: read_checks(access, job, (repository, commits)),
             at: super::now().0,
+        },
+        GitHubWork::ReadReviewComments { repository, number } => GitHubMessage::ReviewRead {
+            job: job.id,
+            result: read_review_comments(access, job, (repository, *number)),
         },
     };
     Message::GitHub(message)
@@ -213,6 +218,24 @@ fn read_checks(
             cancel: Cancel::new(),
         };
         engine::github::read_commit_checks(http, &request).map_err(|error| (error.to_string(), error.is_unauthorized()))
+    })
+}
+
+/// Reads the review comments of a pull request of GitHub, with the token kept; a 401 takes it out of the store.
+fn read_review_comments(
+    access: &GitHubAccess,
+    job: &GitHubJob,
+    (repository, number): (&GitHubRepo, u64),
+) -> Fetched<model::github::ReviewComments> {
+    read_with(access, job, (GITHUB_TOKEN, None), |http, token| {
+        let request = engine::github::ReviewRequest {
+            repository: repository.clone(),
+            number,
+            token,
+            cancel: Cancel::new(),
+        };
+        engine::github::read_review_comments(http, &request)
+            .map_err(|error| (error.to_string(), error.is_unauthorized()))
     })
 }
 
