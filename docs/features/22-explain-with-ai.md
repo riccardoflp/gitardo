@@ -25,9 +25,9 @@ opens the page where its answer comes.
 - **Offered when**: for a comparison, both sides are commits and are not the same one: the working tree is not
   explained (Q1842).
 - **Asks**: for a branch, **Where `<branch>` started** (*Its commits since it left the branch chosen are sent to the
-  AI provider, with their diff.*): a pick of the other local branches, then of the remote branches. Its default is the
-  first there is of the local `main`, the local `master`, a remote branch `main`, a remote branch `master`, and the
-  branch checked out (Q1836).
+  AI provider, with their diff.*): a pick, found by typing, of the other local branches, then of the remote branches.
+  Its default is the first there is of the local `main`, the local `master`, a remote branch `main`, a remote branch
+  `master`, and the branch checked out (Q1836).
 - **Plan**: no step; it changes nothing.
 - **Danger**: None
 - **Undo**: Nothing to undo: it changes nothing.
@@ -60,7 +60,8 @@ Acceptance:
 - [ ] On `feature`, it asks **Where feature started** with `main` as the default among `main`, `fix` and
       `origin/main`; choosing `main` opens the page titled **feature since main**, from the commit of `main` to the
       commit of `feature`, since they diverged.
-- [ ] With no `main` and no `master`, the default is the branch checked out; the branch explained is never offered.
+- [ ] With no local `main` or `master`, the default is a remote branch `main`, then the branch checked out; the
+      branch explained is never offered.
 - [ ] On the only branch of a repository it refuses with the message and opens nothing.
 - [ ] On a comparison of `main` and `feature` in **Everything that differs**, narrowed to `src`, the page is titled
       **feature against main, in src** and is not since they diverged.

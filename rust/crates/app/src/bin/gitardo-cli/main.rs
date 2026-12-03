@@ -187,6 +187,10 @@ fn follow_up_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> {
             writeln!(out, "Compare {} with {}", target.first.name, target.second.name)?;
         }
         FollowUp::OpenRangeDiff(target) => writeln!(out, "{}: {}", target.title, target.ranges.arguments.join(" "))?,
+        FollowUp::Explain(target) => match target.kind {
+            model::explain::ExplainKind::Changes => writeln!(out, "Explain {}", target.title)?,
+            model::explain::ExplainKind::ReleaseNotes => writeln!(out, "Draft the release notes of {}", target.title)?,
+        },
         FollowUp::OfferBeforeRun(offered) => writeln!(out, "Before: {} ({})", offered.label, offered.feature.0)?,
         FollowUp::CloseMergePage(path) => writeln!(out, "Close the Merge page of {path}")?,
         FollowUp::CompareInPlace(sides) => {

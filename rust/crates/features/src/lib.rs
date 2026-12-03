@@ -19,6 +19,7 @@ pub mod compare;
 pub mod conflicts;
 pub mod details;
 pub mod diff;
+pub mod explain;
 pub mod file_history;
 pub mod file_view;
 pub mod fixup;
@@ -63,7 +64,7 @@ mod testing;
 use model::contract::{FeatureId, Operation};
 
 /// The operations of the catalog that are built, by identifier.
-pub const OPERATIONS: [(FeatureId, Operation); 205] = [
+pub const OPERATIONS: [(FeatureId, Operation); 207] = [
     (FeatureId("branch.checkout"), branch::checkout),
     (FeatureId("branch.checkout-detached"), branch::checkout_detached),
     (FeatureId("branch.checkout-remote"), branch::checkout_remote),
@@ -197,6 +198,9 @@ pub const OPERATIONS: [(FeatureId, Operation); 205] = [
     (FeatureId("compare.with"), compare::with),
     (FeatureId("compare.with-current"), compare::with_current),
     (FeatureId("details.compare-file-with"), details::compare_file_with),
+    // Explain with AI.
+    (FeatureId("explain.changes"), explain::changes),
+    (FeatureId("explain.release-notes"), explain::release_notes),
     // The reflog.
     (FeatureId("reflog.browse"), reflog::browse),
     // Conflicts.
