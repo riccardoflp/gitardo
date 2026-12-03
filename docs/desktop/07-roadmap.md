@@ -2412,6 +2412,68 @@ in the timeline; a line the AI or the user wrote says it is new and nothing else
 and a version, and none when the review opens; nothing is drawn beside the lines; every card of the milestone passes
 its tests.
 
+## M54 to M61 — asked on 2026-12-03
+
+Eight milestones the maintainer asked for on 2026-12-03, from ideas proposed that day. Each is here with what it is
+for and the numbers kept for it; whoever builds one writes its decision, its cards, its questions and its phases in
+its first commit, in place of its paragraph here, as M53 has them. Each is built Gitardo Desktop first, then the
+engine under the extension, then the extension
+([D39](../08-decisions.md#d39--desktop-first-and-a-status-for-each-app)).
+
+## M54 — Who last changed a line, in the Merge page and in the Flow Merge
+
+The hint of M53 on the lines of the current side, of the incoming side and of the base in the columns of the Merge
+page, and of the Flow Merge of the extension: the same places, the same read, the same words (Q1802). After M53.
+Decision D96, questions from Q1806, version 1.17 of the protocol if it needs one.
+
+## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
+
+In the review of the resolutions: the next and the previous conflict, accept, take a side, ask the AI and write,
+each with a key, the conflict in focus shown as such; and conflicts with the same fingerprint, in one file or in
+several, said to be the same and accepted together when the user asks. After M53, whose views it shares. Decision
+D97, questions from Q1816, version 1.18.
+
+## M56 — What the AI is told of who wrote the lines of a conflict
+
+With a setting, off by default, the question to the AI about a conflict says, for the lines of each side, the summary
+and the date of the commit that last changed them, so that a recent fix is weighed against an old line (Q1805); what
+is sent is shown before the first time, since it carries words of commits to the provider. After M53, whose places
+and read it uses. Decision D98, questions from Q1826, version 1.19.
+
+## M57 — The AI says what a commit, a range or a branch does
+
+**Explain with AI** on a commit, on a selection of commits, on a branch against where it started and on a
+comparison: what changed and why, in a few lines, from the messages and the diff, cut to what the model takes; and a
+draft of release notes for a range, to copy. With `ai.provider` set, as the other questions to the AI. Decision D99,
+questions from Q1836, version 1.20.
+
+## M58 — The checks and the review comments of a pull request
+
+For a repository on GitHub with a token: the state of the checks of a commit that has them, as a mark on its row and
+by name in its details; and the review comments of the pull request of the branch checked out, on the lines of the
+Diff page and of the page of a commit they are about, read only. GitLab where its API gives the same. Decision D100,
+questions from Q1846, version 1.21.
+
+## M59 — Staged changes put into the commits that last changed their lines
+
+**Absorb**: each staged change goes, as a fixup, to the commit not pushed that last changed the lines it touches,
+found by blame; what goes where is shown first with the exact commands, a change with no one commit to go to stays
+staged, and the fixups are squashed in by a rebase with `--autosquash` when the user says so. Undone by Undo.
+Decision D101, questions from Q1856, version 1.22.
+
+## M60 — A bisect that tests each commit by itself
+
+`git bisect run` with a command, or with a task of the repository (`19-tasks.md`), as the test: started from the
+banner of a bisect or with the bisect itself, its output in the log as it runs, stopped when asked, and the first
+bad commit shown in the timeline at the end. Decision D102, questions from Q1866, version 1.23.
+
+## M61 — The numbers of a repository
+
+A page **Insights** of a repository, a branch or a folder, over a span of time: the files changed most often, who
+changed a folder or a file and how much, the commits by week, read by `git log --numstat` as it prints and stopped
+when the page closes. Names are those of `.mailmap` when there is one. Decision D103, questions from Q1876, version
+1.24.
+
 ## Before a release
 
 By hand, on each system, with a real account and a real model:
