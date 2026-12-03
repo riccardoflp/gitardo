@@ -2452,7 +2452,7 @@ The hint of M53 on the lines of the current side, of the incoming side and of th
 page, and of the Flow Merge of the extension: the same places, the same read, the same words (Q1802). After M53.
 Decision D96, questions from Q1806, version 1.17 of the protocol if it needs one.
 
-## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
+## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once (done)
 
 Asked by the maintainer on 2026-12-03. A review of many conflicts is gone through with the hands on the keyboard:
 the next and the previous conflict, accept or take back, the current or the incoming side, ask the AI, resolve by
@@ -2504,6 +2504,38 @@ the tooltips of the buttons and, in the extension, listed in **Keyboard Shortcut
 does none of it. A conflict that comes more than once says how many others are the same, **Accept** takes it
 alone, and **Accept all N** gives its resolution to the others and accepts them, with no further question to the
 AI; every card of the milestone passes its tests.
+
+Built on 2026-12-03 and 2026-12-04, the five phases one commit each. What fell short of the exit, and what was
+decided while building:
+
+- In the extension the keys are not pressed by a test: the end-to-end suite runs three of the ten commands and reads
+  that the tab was told `reviewKey`; that each command has its key while the tab of the review is the active one is
+  read from `package.json`, and what a key does on the conflict in focus is tested as the functions `reviewKey` and
+  `stepFocus` (Q1823). What the tab then does, the outline of the conflict in focus, the scroll, the file unfolded,
+  **Same as N others** and **Accept all N**, was tried by hand in the preview of the page, with the message of each
+  key sent to it; a key pressed in a window of VS Code was not.
+- The tooltips of the buttons say their keys in Gitardo Desktop, with the keys of Windows and Linux on macOS too; in
+  the extension they do not, since the keys can be changed there, and its head has no arrows.
+- A click anywhere on a card puts the focus on it in the extension; in Gitardo Desktop only a button of the card
+  does (Q1817). `sameConflicts` of the extension is in `src/shared/sameConflicts.ts`, not in `review.ts`, which the
+  pages cannot import.
+- One answer of the AI serves the conflicts that are the same in one file, which were two questions in Gitardo
+  Desktop before; across files each is asked about for itself, and the answer goes to the others only with
+  **Accept all N** (Q1821). The preview server of the extension gives a choice to the others, not an answer.
+- What is accepted in Gitardo Desktop is of one conflict (Q1822); a fold made by hand, the sides and the base shown
+  are still shared by the conflicts of a file that are the same.
+- The outline of a conflict in focus is in the picture of one view snapshot, in the dark theme only; the snapshot
+  `review-line-blame-new-dark` of M53 was recorded again, since the arrow of a card it uses now puts the focus on
+  the card, which is outlined.
+- `Ui::reveal_once` has no test of its own in the crate `ui`: the application test that scrolls to the conflict in
+  focus tries it.
+- No protocol version: the engine gained nothing the extension asks, and 1.18 was not used.
+- `cargo xtask check` on 2026-12-04, on Linux with other builds running: the rules of the workspace, `rustfmt` and
+  `clippy` pass, and every test of the cards of this milestone; of the other tests of the workspace 31 fail on that
+  machine, none of them of the review: those of Git LFS, which is not installed there, two that open a window, one
+  of the terminal and one of a submodule shown. `npm test`, `npm run typecheck` and `npm run check:docs` pass. `npm run test:e2e` in Xvfb: 99 steps pass, the one of this milestone
+  among them, and 3 fail, of rerere, of the questions to the AI and of the submodules, as they do there with the
+  extension as it was before this milestone.
 
 ## M56 — What the AI is told of who wrote the lines of a conflict
 
