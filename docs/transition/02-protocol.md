@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.15** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.23** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -178,6 +178,16 @@ JSON-RPC has it, and never asks the request, so that nothing is looked at again;
 with the error of a method it does not have and sends no notification, which the extension takes as an engine that
 watches nothing.
 
+Version 1.23 adds what milestone M60
+([D102](../08-decisions.md#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed))
+needed for a bisect that runs a test: the feature `bisect.run`, with no new message and no new field. Its step
+`git bisect run` is told as it prints (`log.record`): the lines of the log written so far in that `feature/run`, the
+line of the step among them, then each line git and the test write, come in [`log/line`](#logline) as they are
+written, before the answer of the request, and not after it as the lines of the other steps do. `$/cancel` of that
+`feature/run` ends the step, git and every process the test started, and the request answers `cancelled`; the state
+of the repository is read and sent after it, as after a step that failed. An older engine answers `feature/run` of
+`bisect.run` with the error of a feature it does not have.
+
 ## Transport
 
 - **JSON-RPC 2.0** (D41) over the standard input and output of the engine, each message framed as the Language Server
@@ -265,8 +275,9 @@ stops there ([01-engine.md](01-engine.md#starting)).
 Notification, either way: `{ id }`, the id of a request. A read is stopped, its git process killed, and it answers
 `cancelled`. A question asked of the extension and cancelled by the engine is closed by the extension: from 1.6 the
 engine sends `$/cancel` with the id of its question when the request it was asked for is cancelled, and the extension
-stops what it does for it, a language model's answer first. An operation
-whose steps have started is not stopped; the request is ignored.
+stops what it does for it, a language model's answer first. A `feature/run`
+cancelled while a step of its plan runs has the process of that step killed, starts no step after it and answers
+`cancelled`; the extension cancels only that of `bisect.run` (1.23), whose step ends with every process it started.
 
 ## Repositories
 
@@ -890,7 +901,9 @@ LogEntry = { time: Timestamp, kind: "step" | "failure" | "warning" | "input" | "
 
 The extension writes it in the **Gitardo** output channel (`EngineClient.logLine`, `src/engine/client.ts`): a step as
 `> <command>`, what it was given (`"input"`, 1.13) and what git printed under it (`"output"`, 1.13) at info, a failure
-as an error, a warning as a warning. Reads are sent only at `logLevel` `"debug"`.
+as an error, a warning as a warning. Reads are sent only at `logLevel` `"debug"`. The lines of a `feature/run` come
+once it ended, right before its answer; those of a step told as it prints, `git bisect run`, as they are written
+(1.23).
 
 ### `activity/changed`
 

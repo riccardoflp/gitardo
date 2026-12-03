@@ -5,6 +5,7 @@
 #![cfg(test)]
 
 mod ai;
+mod bisect_run;
 mod feature;
 mod first;
 mod git_folders;

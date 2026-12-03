@@ -42,9 +42,10 @@ fn summaries() -> Vec<WorktreeSummary> {
 #[test]
 fn version_1_10_is_spoken_by_an_engine_of_version_1_and_is_not_read_as_1_1() {
     assert_eq!(
-        VERSION, "1.15",
-        "1.15 added the git folders the engine watches: `repository/gitFolderChanged` and `repository/shown` (milestone M52)"
+        VERSION, "1.23",
+        "1.23 added `bisect.run`, whose lines come in `log/line` as they are written (milestone M60)"
     );
+    assert!(is_compatible("1.15"));
     assert!(is_compatible("1.14"));
     assert!(is_compatible("1.13"));
     assert!(is_compatible("1.12"));
