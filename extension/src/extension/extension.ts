@@ -3,6 +3,7 @@ import { FlowDiff } from '../flow/flowDiff';
 import { reads } from '../engine/reads';
 import { WindowEngine } from '../engine/vscode';
 import { HeadsSeen } from '../shared/blameCache';
+import { REVIEW_KEYS } from '../shared/reviewKeys';
 import type { RepoState, SyncAction, ViewKind } from '../shared/protocol';
 import { checkedOutBranch } from '../shared/state';
 import { answerLanguageModel, languageModels } from './ai';
@@ -242,6 +243,8 @@ export function activate(context: vscode.ExtensionContext): GitardoApi {
     command('gitardo.reviewConflicts', () => controller.conflictReviews.reviewConflicts()),
     command('gitardo.resolveConflictsWithAI', () => controller.conflictReviews.reviewConflicts(undefined, true)),
     command('gitardo.chooseConflictModel', () => controller.commands.chooseConflictModel()),
+    // The keys of the review, bound while its tab is the active one (`review.keyboard`).
+    ...REVIEW_KEYS.map(({ key, command: id }) => command(id, () => controller.conflictReviews.key(key))),
     // The views that list commits put the cursor in their search box at Ctrl+F by themselves. While one of them has the
     // keyboard the key is bound to this, for VS Code to run something other than the search of the editor behind them.
     command('gitardo.find', () => {}),

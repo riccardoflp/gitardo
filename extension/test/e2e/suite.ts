@@ -5530,10 +5530,12 @@ export async function run(): Promise<void> {
     }
   });
 
-  await step('says which conflicts of the review are the same, and accepts them together only when asked', async () => {
+  await step('says which conflicts of the review are the same, accepts them together only when asked, and tells the tab its keys', async () => {
     const read = (file: string) => fs.readFileSync(path.join(app, file), 'utf8');
     const head = (await git(app, ['rev-parse', 'HEAD'])).stdout.trim();
     const branch = (await git(app, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
+    // The merge that stops on the conflicts says so as an error, in the words of git, which is what is tried here.
+    const before = errors.length;
     const set = (key: string, value: boolean | undefined) => vscode.workspace.getConfiguration('gitardo').update(key, value, vscode.ConfigurationTarget.Global);
     // The same line changed in two ways in two files: the same conflict twice, which the rules leave.
     for (const file of ['same-1.txt', 'same-2.txt']) write(file, 'a\nb\nc\n');
@@ -5547,6 +5549,9 @@ export async function run(): Promise<void> {
     await git(app, ['commit', '-am', 'Same, ours']);
     await controller.refresh();
     await set('conflicts.autoResolve', true);
+    // Git says what it records of a conflict while it remembers resolutions, which is not what is tried here.
+    const remembered = spawnSync('git', ['config', '--local', '--get', 'rerere.enabled'], { cwd: app, encoding: 'utf8' }).stdout.trim();
+    await git(app, ['config', '--local', 'rerere.enabled', 'false']);
     try {
       answer = run;
       await controller.action({ kind: 'merge', ref: 'same-theirs' });
@@ -5583,6 +5588,17 @@ export async function run(): Promise<void> {
       const given = lastReview()?.files[1].conflicts[0].proposal;
       assert.deepEqual([given?.source, given?.text], ['choice', 'B2\n']);
 
+      // The keys of the review are commands, bound while its tab is the active one: each tells the tab what was asked,
+      // and the tab does it on the conflict in focus (`review.keyboard`).
+      posted.length = 0;
+      const commands = ['gitardo.review.nextConflict', 'gitardo.review.fold', 'gitardo.review.previousConflict'];
+      for (const command of commands) await vscode.commands.executeCommand(command);
+      type Pressed = Extract<HostMessage, { type: 'reviewKey' }>;
+      assert.deepEqual(
+        posted.filter((message): message is Pressed => message.type === 'reviewKey').map((message) => message.key),
+        ['next', 'fold', 'previous'],
+      );
+
       // Written, both files have the lines chosen, and are staged.
       await internals.onMessage(tab, { type: 'writeResolutions', accepted: accepting.conflicts });
       const after = await until('the report', () => lastReview()?.report && lastReview());
@@ -5595,7 +5611,10 @@ export async function run(): Promise<void> {
       if (state().operation) await controller.action({ kind: 'abort' });
       await git(app, ['reset', '--quiet', '--hard', head]);
       await git(app, ['branch', '--quiet', '-D', 'same-theirs']);
+      if (remembered) await git(app, ['config', '--local', 'rerere.enabled', remembered]);
+      else await git(app, ['config', '--local', '--unset', 'rerere.enabled']);
       await controller.refresh();
+      errors.length = before;
     }
   });
 

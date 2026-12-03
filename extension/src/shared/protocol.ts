@@ -7,6 +7,7 @@ import type { RangeDiffPairs, RangeDiffTarget } from './rangeDiff';
 import type { RepositoryRow, ShownParts } from './repositories';
 import type { TagMarks } from './tagMarks';
 import type { BlameVersion, VersionLines } from './lineBlame';
+import type { ReviewKey } from './reviewKeys';
 import type { Choice, ConflictRef, ConflictReview } from './resolution';
 import type { CommitOptions } from './commitOptions';
 import type { CommitDetail, CommitSignature, FileChange, RepositoryState } from './state';
@@ -684,6 +685,8 @@ export type HostMessage =
   | { type: 'review'; review: ConflictReview | null; error?: string }
   /** The conflicts the tab of the review accepts, once `acceptSame` gave them the resolution of one of them. */
   | { type: 'acceptConflicts'; conflicts: ConflictRef[] }
+  /** A key of the review was pressed: the tab does what it asks on the conflict in focus (`review.keyboard`). */
+  | { type: 'reviewKey'; key: ReviewKey }
   /**
    * The lines of a conflict in one version of its file, each with who last changed it, for the hints of the review
    * (`review.line-blame`). Null when the engine could not say.

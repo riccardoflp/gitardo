@@ -6484,7 +6484,8 @@ maintainer answers otherwise.
   which has no setting for keys, and commands with keys that can be changed in VS Code. Should Gitardo Desktop have
   a page that lists its keys, and lets them be changed? Not built.
 - **Q1817** — `review.keyboard`: a button of a card used with the pointer puts the focus on its card; a click on an
-  empty part of a card does not. Should any click on a card do it? Built with the buttons alone.
+  empty part of a card does not. Should any click on a card do it? Built with the buttons alone in Gitardo Desktop;
+  in the extension any click on a card does it.
 - **Q1818** — `review.keyboard`: after `Alt+A` the focus stays on the conflict accepted, folded, and `F7` goes on.
   Should accepting go to the next conflict not accepted by itself? Built staying.
 - **Q1819** — `review.keyboard`: `F7` past the last conflict goes round to the first, as in the Merge page. Should

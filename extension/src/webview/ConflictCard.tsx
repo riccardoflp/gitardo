@@ -285,8 +285,11 @@ export function Conflict(props: {
   sameLeft: boolean;
   /** **Accept all N**: gives the resolution of this conflict to those that are the same, and accepts them all. */
   onAcceptSame(): void;
+  /** Whether it is the conflict in focus, which the keys of the review act on; a click on its card makes it so. */
+  focused: boolean;
+  onFocus(): void;
 }) {
-  const { file, conflict, sides, ai, accepted, busy, columns, folded, onAccept, onChoose, onFold, onWidths, same, sameLeft, onAcceptSame } = props;
+  const { file, conflict, sides, ai, accepted, busy, columns, folded, onAccept, onChoose, onFold, onWidths, same, sameLeft, onAcceptSame, focused, onFocus } = props;
   const { proposal, asking, changes, warnings } = conflict;
   const ref: ConflictRef = { path: file.path, key: conflict.key };
   const parts = [
@@ -365,14 +368,16 @@ export function Conflict(props: {
     <button
       className="button accept-same"
       disabled={busy}
-      title={`Put this resolution in place of this conflict and of ${same.length === 1 ? 'the 1 that is the same, and accept both' : `the ${same.length} that are the same, and accept them`}`}
+      title={`Put this resolution in place of this conflict and of ${
+        same.length === 1 ? 'the 1 that is the same, and accept both' : `the ${same.length} that are the same, and accept them`
+      }`}
       onClick={onAcceptSame}
     >
       <Icon name="check-all" />
       Accept all {same.length + 1}
     </button>
   );
-  const className = `conflict${accepted ? ' accepted' : ''}${proposal ? ` proposed ${proposal.source}` : ''}${folded ? ' folded' : ''}`;
+  const className = `conflict${accepted ? ' accepted' : ''}${proposal ? ` proposed ${proposal.source}` : ''}${folded ? ' folded' : ''}${focused ? ' focused' : ''}`;
   const head = (
     <>
       <button className="button icon" title={folded ? 'Show this conflict' : 'Show only the first line of this conflict'} aria-expanded={!folded} onClick={() => onFold(!folded)}>
@@ -388,7 +393,7 @@ export function Conflict(props: {
   if (folded) {
     const first = linesOf(proposal?.text ?? conflict.ours).find((line) => line.trim()) ?? '';
     return (
-      <article className={className} aria-label={`Conflict at line ${conflict.line}`}>
+      <article className={className} aria-label={`Conflict at line ${conflict.line}`} aria-current={focused} onClickCapture={onFocus}>
         <header>
           {head}
           <code className="grow first-line" title={proposal?.text}>
@@ -422,7 +427,7 @@ export function Conflict(props: {
   );
 
   return (
-    <article className={className} aria-label={`Conflict at line ${conflict.line}`} style={{ '--number-width': numbers.width } as CSSProperties}>
+    <article className={className} aria-label={`Conflict at line ${conflict.line}`} aria-current={focused} onClickCapture={onFocus} style={{ '--number-width': numbers.width } as CSSProperties}>
       <header>
         {head}
         <span className="grow summary">{summary ? shapeSentence(summary, sides) : <span className="muted">Nothing proposed yet</span>}</span>

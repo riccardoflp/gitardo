@@ -7,6 +7,8 @@ import { FileIcon } from './FileIcon';
 import { Icon } from './Icon';
 import { keepHintsOf, LineHint } from './lineHint';
 import { conflictId, sameConflicts } from '../shared/sameConflicts';
+import { reviewKey, stepFocus, type ReviewKey } from '../shared/reviewKeys';
+import { proposalLines, summarize } from '../shared/proposalLines';
 import { loadUiState, onMessage, post, saveUiState } from './vscode';
 import { operationName } from '../shared/state';
 
@@ -257,11 +259,15 @@ export function ConflictsApp() {
   const [lingering, setLingering] = useState(() => new Set<string>());
   const list = useRef<HTMLDivElement>(null);
   /** What the tab does with the conflicts the extension names, as the last render made it. */
-  const told = useRef<{ accept(ids: string[]): void }>({ accept: () => undefined });
+  const told = useRef<{ accept(ids: string[]): void; key(key: ReviewKey): void }>({ accept: () => undefined, key: () => undefined });
+  /** The conflict in focus, which the keys of the review act on, and how many times the keys moved the focus. */
+  const [focus, setFocus] = useState<string | null>(null);
+  const [moved, setMoved] = useState(0);
 
   useEffect(() => {
     const stop = onMessage((message) => {
       if (message.type === 'acceptConflicts') told.current.accept(message.conflicts.map((each) => idOf(each.path, each.key)));
+      if (message.type === 'reviewKey') told.current.key(message.key);
       if (message.type === 'review') {
         // What was answered of the lines of a conflict that is gone is forgotten.
         const files = message.review?.files ?? [];
@@ -279,6 +285,10 @@ export function ConflictsApp() {
   const present = useMemo(() => new Set(review?.files.flatMap((file) => file.conflicts.filter((each) => each.proposal).map((each) => idOf(file.path, each.key)))), [review]);
   const chosen = useMemo(() => [...accepted].filter((id) => present.has(id)), [accepted, present]);
   useEffect(() => saveUiState({ accepted: chosen, columns, widths: kept, file: selected, filter }), [chosen, columns, kept, selected, filter]);
+  // The conflict the keys went to is brought into sight, scrolling the least that shows it.
+  useEffect(() => {
+    if (moved) document.querySelector('.conflict.focused')?.scrollIntoView({ block: 'nearest' });
+  }, [moved]);
   // Another file, or other conflicts, are read from their top.
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
@@ -315,7 +325,6 @@ export function ConflictsApp() {
     });
     if (filter !== 'all') setLingering((before) => new Set([...before, ...ids]));
   };
-  told.current = { accept: (ids) => accept(ids, true) };
   const same = sameConflicts(review.files);
   const fold = (id: string, folded: boolean) => setFolds(new Map(folds).set(id, folded));
   const choose = (next: Filter) => {
@@ -348,6 +357,63 @@ export function ConflictsApp() {
     // it comes back as it was, not accepted.
     accept([idOf(file.path, conflict.key)], choice !== null, true);
   };
+  /** Where a file of the review stands, and whether its conflicts are folded under its name. */
+  const standing = (file: ReviewFile) => {
+    const ids = file.conflicts.filter((conflict) => conflict.proposal).map((conflict) => idOf(file.path, conflict.key));
+    const settled = ids.length > 0 && ids.every((id) => accepted.has(id)) && ids.length === file.conflicts.length;
+    // A file chosen alone is not folded unless asked: it is there to be looked at.
+    return { ids, settled, folded: folds.get(file.path) ?? (settled && !current) };
+  };
+  const isFolded = (id: string, conflict: ReviewConflict) => folds.get(id) ?? (accepted.has(id) && !!conflict.proposal);
+  const sameLeft = (id: string) => [id, ...(same.get(id) ?? []).map((each) => idOf(each.path, each.key))].some((each) => !accepted.has(each));
+  // The conflicts the keys go through: those shown, in the order of the page (`review.keyboard`).
+  const order = files.flatMap((file) =>
+    file.conflicts.filter((conflict) => shown(file, conflict)).map((conflict) => ({ file, conflict, id: idOf(file.path, conflict.key) })),
+  );
+  const focused = order.find((each) => each.id === focus) ?? null;
+  /** What a key of the review does: nothing while a box of text has the keyboard. */
+  const onKey = (key: ReviewKey) => {
+    const active = document.activeElement;
+    if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) return;
+    if (key === 'next' || key === 'previous') {
+      const next = order.find((each) => each.id === stepFocus(order.map((each) => each.id), focused?.id ?? null, key));
+      if (!next) return;
+      setFocus(next.id);
+      setMoved((count) => count + 1);
+      if (standing(next.file).folded) fold(next.file.path, false);
+      return;
+    }
+    const { file, conflict, id } = focused ?? {};
+    const proposal = conflict?.proposal;
+    const { ours, theirs } = conflict?.region ?? { ours: '', theirs: '' };
+    const shape = conflict && proposal ? summarize(ours, theirs, proposal.text, proposalLines(ours, theirs, proposal.text, conflict.base).origins).shape : null;
+    const asked = reviewKey(
+      key,
+      conflict && id
+        ? {
+            source: proposal?.source ?? null,
+            shape,
+            accepted: accepted.has(id),
+            folded: isFolded(id, conflict),
+            warned: conflict.warnings.length > 0,
+            thinking: conflict.asking?.state === 'waiting' || conflict.asking?.state === 'thinking',
+            same: same.get(id)?.length ?? 0,
+            sameLeft: sameLeft(id),
+          }
+        : null,
+      { busy, ai: review.ai, accepted: chosen.length },
+    );
+    if (asked?.does === 'write') return post({ type: 'writeResolutions', accepted: refs(chosen) });
+    if (!asked || !file || !conflict || !id) return;
+    const ref = { path: file.path, key: conflict.key };
+    if (asked.does === 'accept') accept([id], asked.on);
+    if (asked.does === 'acceptSame') post({ type: 'acceptSame', conflict: ref });
+    if (asked.does === 'choose') pick(file, conflict, { kind: asked.choice });
+    if (asked.does === 'ask') post({ type: 'askAI', conflicts: [ref] });
+    if (asked.does === 'byHand') post({ type: 'openConflict', path: file.path, line: conflict.line, editor: 'flowMerge' });
+    if (asked.does === 'fold') fold(id, asked.folded);
+  };
+  told.current = { accept: (ids) => accept(ids, true), key: onKey };
   const sides: [Side, Side] = [
     { role: 'Current', label: review.oursLabel, name: review.oursName, subject: review.oursSubject },
     { role: 'Incoming', label: review.theirsLabel, name: review.theirsName, subject: review.theirsSubject },
@@ -481,12 +547,8 @@ export function ConflictsApp() {
         )}
         <div className="conflicts-list" ref={list}>
           {files.map((file) => {
-            const ids = file.conflicts.filter((conflict) => conflict.proposal).map((conflict) => idOf(file.path, conflict.key));
-            const all = ids.length > 0 && ids.every((id) => accepted.has(id));
+            const { ids, settled, folded } = standing(file);
             const acceptable = unwarned(file);
-            const settled = all && ids.length === file.conflicts.length;
-            // A file chosen alone is not folded unless asked: it is there to be looked at.
-            const folded = folds.get(file.path) ?? (settled && !current);
             return (
               <section key={file.path} className={`conflict-file${folded ? ' folded' : ''}`} aria-label={file.path}>
                 <h2>
@@ -531,13 +593,15 @@ export function ConflictsApp() {
                         busy={busy}
                         columns={columns}
                         accepted={on}
-                        folded={folds.get(id) ?? (on && !!conflict.proposal)}
+                        folded={isFolded(id, conflict)}
                         onAccept={(yes) => accept([id], yes)}
                         onChoose={(choice) => pick(file, conflict, choice)}
                         onFold={(yes) => fold(id, yes)}
                         onWidths={setKept}
                         same={same.get(id) ?? []}
-                        sameLeft={[{ path: file.path, key: conflict.key }, ...(same.get(id) ?? [])].some((each) => !accepted.has(idOf(each.path, each.key)))}
+                        sameLeft={sameLeft(id)}
+                        focused={focused?.id === id}
+                        onFocus={() => setFocus(id)}
                         onAcceptSame={() => post({ type: 'acceptSame', conflict: { path: file.path, key: conflict.key } })}
                       />
                     );

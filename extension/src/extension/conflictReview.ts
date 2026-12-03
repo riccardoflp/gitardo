@@ -4,6 +4,7 @@ import { CONFLICT_SIDES, applyReplacements, conflictCount, type ConflictPlan } f
 import { samePath } from '../shared/paths';
 import { fingerprint, reviewFiles } from '../shared/review';
 import { conflictId, fingerprintOf, sameConflicts } from '../shared/sameConflicts';
+import type { ReviewKey } from '../shared/reviewKeys';
 import type { BlameVersion, VersionLines } from '../shared/lineBlame';
 import { partialResolution, type ConflictAnswer } from '../shared/conflictPrompt';
 import type { EngineClient } from '../engine/client';
@@ -237,7 +238,8 @@ export class ConflictReviewTab implements vscode.Disposable {
    * same have the same choice and answer already. Nothing is written, and the model is not asked.
    */
   acceptSame(ref: ConflictRef): void {
-    const find = (files: ConflictReview['files'], each: ConflictRef) => files.find((file) => file.path === each.path)?.conflicts.find((conflict) => conflict.key === each.key);
+    const find = (files: ConflictReview['files'], each: ConflictRef) =>
+      files.find((file) => file.path === each.path)?.conflicts.find((conflict) => conflict.key === each.key);
     const files = this.review().files;
     const asked = find(files, ref);
     const others = sameConflicts(files).get(conflictId(ref.path, ref.key)) ?? [];
@@ -454,6 +456,11 @@ export class ConflictReviews {
       await tab.reload();
     }
     if (ai) await this.tab?.ask();
+  }
+
+  /** A key of the review (`review.keyboard`): the tab open is told, and does what it asks on the conflict in focus. */
+  key(key: ReviewKey): void {
+    if (this.tab) this.host.post({ type: 'reviewKey', key }, this.tab.webview);
   }
 
   /** Writes resolutions of conflicts, and says what is left: the engine's journal keeps how Undo puts the conflicts back. */

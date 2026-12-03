@@ -871,10 +871,14 @@ it what the buttons of its card do
   Conflict in Focus** (`takeCurrent`), **Take the Incoming Side for the Conflict in Focus** (`takeIncoming`), **Ask
   the AI About the Conflict in Focus** (`askAI`), **Resolve the Conflict in Focus by Hand** (`resolveByHand`), **Fold
   or Unfold the Conflict in Focus** (`fold`) and **Write the Accepted Resolutions** (`write`).
-  `ConflictReviews.key(key)` in `src/extension/conflictReview.ts` sends the tab shown the message `reviewKey`;
-  `reviewKey(key, focus)` and `stepFocus(order, focus, way)` in `src/shared/reviewKeys.ts` say what it does, and
-  `ConflictsApp()` does it; the conflict in focus has the class `focused` in `src/webview/ConflictCard.tsx`. The head
-  has no arrows; **Resolve by hand** opens the Flow Merge.
+  `ConflictReviews.key(key)` in `src/extension/conflictReview.ts` sends the tab open the message `reviewKey`;
+  `reviewKey(key, focus, page)` and `stepFocus(order, focus, way)` in `src/shared/reviewKeys.ts` say what it does, and
+  `ConflictsApp()` does it; the conflict in focus has the class `focused` in `src/webview/ConflictCard.tsx`, outlined
+  in the color of VS Code's focus. The head has no arrows, and the tooltips do not say the keys, which VS Code lets
+  change; **Resolve by hand** opens the Flow Merge; a click anywhere on a card puts the focus on it. Tested by
+  `test/reviewKeys.test.ts`: "review.keyboard: stepFocus goes round", "review.keyboard: reviewKey accepts and takes
+  back", "review.keyboard: each command has its key", and by `test/e2e/suite.ts`: "says which conflicts of the
+  review are the same".
 
 | Key | On macOS | Does |
 | --- | --- | --- |

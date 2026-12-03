@@ -640,6 +640,56 @@
         "title": "Next Change",
         "category": "Gitardo",
         "icon": "$(arrow-down)"
+      },
+      {
+        "command": "gitardo.review.nextConflict",
+        "title": "Go to the Next Conflict of the Review",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.previousConflict",
+        "title": "Go to the Previous Conflict of the Review",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.accept",
+        "title": "Accept the Conflict in Focus, or Take It Back",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.acceptSame",
+        "title": "Accept the Conflict in Focus and Those That Are the Same",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.takeCurrent",
+        "title": "Take the Current Side for the Conflict in Focus",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.takeIncoming",
+        "title": "Take the Incoming Side for the Conflict in Focus",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.askAI",
+        "title": "Ask the AI About the Conflict in Focus",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.resolveByHand",
+        "title": "Resolve the Conflict in Focus by Hand",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.fold",
+        "title": "Fold or Unfold the Conflict in Focus",
+        "category": "Gitardo"
+      },
+      {
+        "command": "gitardo.review.write",
+        "title": "Write the Accepted Resolutions",
+        "category": "Gitardo"
       }
     ],
     "menus": {
@@ -799,6 +849,46 @@
         {
           "command": "gitardo.flowMerge.nextChange",
           "when": "activeWebviewPanelId == gitardo.flowMerge"
+        },
+        {
+          "command": "gitardo.review.nextConflict",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.previousConflict",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.accept",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.acceptSame",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.takeCurrent",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.takeIncoming",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.askAI",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.resolveByHand",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.fold",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
+        },
+        {
+          "command": "gitardo.review.write",
+          "when": "activeWebviewPanelId == gitardo.conflicts"
         }
       ],
       "explorer/context": [
@@ -1209,6 +1299,64 @@
         "command": "gitardo.flowMerge.previousChange",
         "key": "shift+f7",
         "when": "activeWebviewPanelId == gitardo.flowMerge"
+      },
+      {
+        "command": "gitardo.review.nextConflict",
+        "key": "f7",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.previousConflict",
+        "key": "shift+f7",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.accept",
+        "key": "alt+a",
+        "mac": "ctrl+alt+a",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.acceptSame",
+        "key": "shift+alt+a",
+        "mac": "ctrl+shift+alt+a",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.takeCurrent",
+        "key": "alt+c",
+        "mac": "ctrl+alt+c",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.takeIncoming",
+        "key": "alt+i",
+        "mac": "ctrl+alt+i",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.askAI",
+        "key": "alt+q",
+        "mac": "ctrl+alt+q",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.resolveByHand",
+        "key": "alt+m",
+        "mac": "ctrl+alt+m",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.fold",
+        "key": "alt+l",
+        "mac": "ctrl+alt+l",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
+      },
+      {
+        "command": "gitardo.review.write",
+        "key": "alt+w",
+        "mac": "ctrl+alt+w",
+        "when": "activeWebviewPanelId == gitardo.conflicts"
       }
     ],
     "configuration": [

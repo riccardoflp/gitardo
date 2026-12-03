@@ -395,7 +395,7 @@ earns it.
 | [`conflicts.resolve-automatically`](09-conflicts.md#conflictsresolve-automatically--resolve-conflicts-automatically) | Resolve conflicts automatically | Operation | Built | Built |
 | [`conflicts.restore`](09-conflicts.md#conflictsrestore--undo-a-resolution) | Undo a resolution | Operation | Built | Built |
 | [`review.page`](09-conflicts.md#reviewpage--the-review-of-the-resolutions) | The review of the resolutions | View | Built | Built |
-| [`review.keyboard`](09-conflicts.md#reviewkeyboard--the-review-from-the-keyboard) | The review from the keyboard | View | Built | Planned |
+| [`review.keyboard`](09-conflicts.md#reviewkeyboard--the-review-from-the-keyboard) | The review from the keyboard | View | Built | Built |
 | [`review.file-list`](09-conflicts.md#reviewfile-list--the-files-and-the-filters) | The files and the filters | View | Built | Built |
 | [`review.card`](09-conflicts.md#reviewcard--a-conflict-as-a-card) | A conflict, as a card | View | Built | Built |
 | [`review.side-diff`](09-conflicts.md#reviewside-diff--what-a-side-changed-of-the-base) | What a side changed of the base | Derivation | Built | Built |
