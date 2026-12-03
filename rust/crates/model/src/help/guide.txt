@@ -3640,6 +3640,21 @@ show: show where
 Takes a lock away: one's own, or, after a warning, someone else's.
 Entry points: **Unlock** in the menu of a locked file of the **Large files** page.
 Offered when: the file is locked.
+@card desktop insights.read-numbers
+title: What the commits of a span changed, counted as git prints them
+place: the window
+show: none
+The commits of a history over a span of time, each with who made it, when, and the lines it added and removed in each file, read by one `git log --numstat` as it prints and counted as it goes: the numbers so far are given every few hundred commits, so that the page shows them while git still reads.
+@card desktop insights.count
+title: The numbers, from what the commits changed
+place: the window
+show: none
+Adds what some commits changed to what was counted before, and says the numbers a page shows: the totals, the files changed most often, the people, and the commits of each week.
+@card desktop insights.week-bars
+title: The commits of each week, as bars that fit
+place: the window
+show: none
+Turns the commits counted in each week into the bars the page draws, oldest first, with no week left out and never more bars than fit.
 @card extension repo.read-repositories
 title: Find the repositories of a workspace
 place: Repositories, in the side column

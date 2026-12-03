@@ -16,10 +16,10 @@ hundred commits, so that the page shows them while git still reads.
 - **Kind**: Read
 - **Function**: `git::read::insights::read_numbers(git: &Git, request: &NumbersRequest, numbers: &mut dyn FnMut(Numbers)) -> Result<Numbers, GitError>`
 - **Reads**:
-  - `git log -z --numstat -M --no-ext-diff --no-textconv --no-color --format=%x01%H%x00%ct%x00%aN%x00%aE
+  - `git log -z --numstat -M --no-ext-diff --no-textconv --no-color --format=%x01%ct%x00%aN%x00%aE
     --max-count=100001 [--since=@<seconds>] <revision> -- [:(literal)<path>]`: one record for each commit, started
-    by the byte 1, with its hash, the time it was committed, and the name and the email of its author as `.mailmap`
-    gives them (`%aN`, `%aE`), which are those of the commit when the repository has no `.mailmap`; then one entry
+    by the byte 1, with the time it was committed, and the name and the email of its author as `.mailmap` gives
+    them (`%aN`, `%aE`), which are those of the commit when the repository has no `.mailmap`; then one entry
     for each file it changed, `<added>\t<removed>\t<path>`, or `<added>\t<removed>\t` followed by the path before and
     the path after for a file git found renamed, each ended by a NUL; `-\t-\t` for a file git takes as binary, which
     has no lines.
@@ -45,23 +45,29 @@ hundred commits, so that the page shows them while git still reads.
   read: with a folder or a file asked for, the history is the one of that path, and what the file was called before
   is not looked for (Q1879).
 - Past 100,000 commits the read stops, and the numbers say they are those of the newest 100,000 (`is_capped`).
+- As built, the request (`NumbersRequest`) carries the moment the span starts at and the moment of now, which the
+  caller reads from its clock, and the most commits to count, 100,000 for a page. The numbers given while git prints
+  go to the function handed in, and the last ones are what the read returns. A commit on a branch that still changed
+  a file under its old name, printed before the commit that renamed it, is counted under the old name, which is then
+  listed beside the new one. Paths that are not UTF-8 are read with the bytes that are not replaced.
 
 Acceptance:
 
-- [ ] Three commits of two authors over two files give 3 commits, 2 people and 2 files, each file with the commits
+- [x] Three commits of two authors over two files give 3 commits, 2 people and 2 files, each file with the commits
       that changed it and the lines added and removed, and git's output recorded for them parses to the same.
-- [ ] A commit that renamed `a.txt` to `b.txt` and changed a line of it, and the commit before that changed `a.txt`,
+- [x] A commit that renamed `a.txt` to `b.txt` and changed a line of it, and the commit before that changed `a.txt`,
       count as two commits of `b.txt`, and `a.txt` is not listed.
-- [ ] A binary file changed is counted as a file changed in one commit, with no lines.
-- [ ] A merge of a branch with two commits counts three commits, and the lines of the two commits once.
-- [ ] With `.mailmap` giving `Ada <ada@example.com>` for the commits of `ada <ada@old.example>`, both count under
+- [x] A binary file changed is counted as a file changed in one commit, with no lines.
+- [x] A merge of a branch with two commits is one commit more than they are, with no file, and the lines of the two
+      commits are counted once.
+- [x] With `.mailmap` giving `Ada <ada@example.com>` for the commits of `ada <ada@old.example>`, both count under
       Ada.
-- [ ] With a span of 30 days, a commit of 40 days ago is not counted; with a folder, only the commits that changed a
+- [x] With a span of 30 days, a commit of 40 days ago is not counted; with a folder, only the commits that changed a
       file under it, and only those files.
-- [ ] A path with spaces and non-ASCII letters comes back as git has it.
-- [ ] Asked for at most 2 commits in a history of 3, it counts the 2 newest and says the numbers are capped.
-- [ ] Cancelled after the first numbers, it gives no more and ends as cancelled.
-- [ ] In a repository with no commit, it gives numbers of zero commits and runs no `git log`.
+- [x] A path with spaces and non-ASCII letters comes back as git has it.
+- [x] Asked for at most 2 commits in a history of 3, it counts the 2 newest and says the numbers are capped.
+- [x] Cancelled after the first numbers, it gives no more and ends as cancelled.
+- [x] In a repository with no commit, it gives numbers of zero commits and runs no `git log`.
 
 ### `insights.count` — The numbers, from what the commits changed
 
@@ -94,15 +100,15 @@ Rules:
 
 Acceptance:
 
-- [ ] Two commits of Ada changing `a.rs` (+3 −1, +2 −0) and one of Bob changing `a.rs` (+1 −1) and `b.rs` (+4 −0)
+- [x] Two commits of Ada changing `a.rs` (+3 −1, +2 −0) and one of Bob changing `a.rs` (+1 −1) and `b.rs` (+4 −0)
       give `a.rs` with 3 commits, +6 −2, before `b.rs` with 1 commit, +4 −0; Ada with 2 commits, +5 −1, before Bob
       with 1, +5 −1.
-- [ ] Files with the same commits are listed by lines changed, then by path.
-- [ ] A rename read after a newer change of the new name puts the older changes of the old name under the new one.
-- [ ] A file binary in every commit has no lines; one that was text in one of them has the lines of that one.
-- [ ] Two emails under one name are one person, with the email of the newest commit.
-- [ ] With 150 files, the numbers list 100 and say 150.
-- [ ] Counting in two halves gives the same numbers as counting at once.
+- [x] Files with the same commits are listed by lines changed, then by path.
+- [x] A rename read after a newer change of the new name puts the older changes of the old name under the new one.
+- [x] A file binary in every commit has no lines; one that was text in one of them has the lines of that one.
+- [x] Two emails under one name are one person, with the email of the newest commit.
+- [x] With 150 files, the numbers list 100 and say 150.
+- [x] Counting in two halves gives the same numbers as counting at once.
 
 ### `insights.week-bars` — The commits of each week, as bars that fit
 
@@ -125,11 +131,11 @@ Rules:
 
 Acceptance:
 
-- [ ] Commits on a Sunday and on the Monday after are in two bars, the second starting that Monday.
-- [ ] A span of 30 days ending on a Wednesday gives 5 bars, the weeks with no commit at zero.
-- [ ] 300 weeks give 100 bars of 3 weeks, whose commits are the sum of their weeks.
-- [ ] 105 weeks give 53 bars, the newest of 1 week.
-- [ ] With no commit and the whole history asked for, there is one bar, of the week of now, at zero.
+- [x] Commits on a Sunday and on the Monday after are in two bars, the second starting that Monday.
+- [x] A span of 30 days ending on a Wednesday gives 5 bars, the weeks with no commit at zero.
+- [x] 300 weeks give 100 bars of 3 weeks, whose commits are the sum of their weeks.
+- [x] 105 weeks give 53 bars, the newest of 1 week.
+- [x] With no commit and the whole history asked for, there is one bar, of the week of now, at zero.
 
 ### `insights.page` — The Insights page
 

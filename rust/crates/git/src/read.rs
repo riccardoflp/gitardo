@@ -22,6 +22,7 @@ pub mod graph;
 pub mod hosting;
 pub mod identity;
 pub mod ignored;
+pub mod insights;
 pub mod lfs;
 pub mod log_records;
 pub mod merge;

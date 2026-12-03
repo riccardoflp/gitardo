@@ -26,6 +26,7 @@ pub mod graph;
 pub mod help;
 pub mod hosting;
 mod identifier;
+pub mod insights;
 pub mod lfs;
 pub mod markdown;
 pub mod merge_view;
