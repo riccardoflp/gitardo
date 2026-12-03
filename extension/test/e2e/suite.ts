@@ -19,6 +19,7 @@ import type { ConflictReview } from '../../src/shared/resolution';
 import { blameOf, hintWords, runBlameOf, type RunLines, type ShownConflict } from '../../src/shared/lineBlame';
 import { HISTORY_DETAIL, HISTORY_NOTICE, SEND } from '../../src/shared/aiHistory';
 import { proposalLines } from '../../src/shared/proposalLines';
+import { conflictId, sameConflicts } from '../../src/shared/sameConflicts';
 import { subjectAndBody } from '../../src/shared/message';
 import { buildLabels } from '../../src/webview/labels';
 import { recentBranches } from '../../src/shared/refs';
@@ -5696,6 +5697,94 @@ export async function run(): Promise<void> {
       await git(app, ['reset', '--quiet', '--hard', head]);
       for (const file of ['.gitattributes', 'data.bin']) fs.rmSync(path.join(app, file), { force: true });
       await vscode.commands.executeCommand('gitardo.refresh');
+    }
+  });
+
+  await step('says which conflicts of the review are the same, accepts them together only when asked, and tells the tab its keys', async () => {
+    const read = (file: string) => fs.readFileSync(path.join(app, file), 'utf8');
+    const head = (await git(app, ['rev-parse', 'HEAD'])).stdout.trim();
+    const branch = (await git(app, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
+    // The merge that stops on the conflicts says so as an error, in the words of git, which is what is tried here.
+    const before = errors.length;
+    const set = (key: string, value: boolean | undefined) => vscode.workspace.getConfiguration('gitardo').update(key, value, vscode.ConfigurationTarget.Global);
+    // The same line changed in two ways in two files: the same conflict twice, which the rules leave.
+    for (const file of ['same-1.txt', 'same-2.txt']) write(file, 'a\nb\nc\n');
+    await git(app, ['add', 'same-1.txt', 'same-2.txt']);
+    await git(app, ['commit', '-m', 'Add the same lines twice']);
+    await git(app, ['checkout', '--quiet', '-b', 'same-theirs']);
+    for (const file of ['same-1.txt', 'same-2.txt']) write(file, 'a\nB2\nc\n');
+    await git(app, ['commit', '-am', 'Same, theirs']);
+    await git(app, ['checkout', '--quiet', branch]);
+    for (const file of ['same-1.txt', 'same-2.txt']) write(file, 'a\nB1\nc\n');
+    await git(app, ['commit', '-am', 'Same, ours']);
+    await controller.refresh();
+    await set('conflicts.autoResolve', true);
+    // Git says what it records of a conflict while it remembers resolutions, which is not what is tried here.
+    const remembered = spawnSync('git', ['config', '--local', '--get', 'rerere.enabled'], { cwd: app, encoding: 'utf8' }).stdout.trim();
+    await git(app, ['config', '--local', 'rerere.enabled', 'false']);
+    try {
+      answer = run;
+      await controller.action({ kind: 'merge', ref: 'same-theirs' });
+      assert.equal(state().operation, 'merge');
+      posted.length = 0;
+      await fromWebview({ type: 'reviewConflicts' });
+      const tab = view('conflicts');
+      const shown = await until('the review of the two files', () => {
+        const review = lastReview();
+        return review?.files.length === 2 && review;
+      });
+      const [first, second] = shown.files.map((file) => ({ path: file.path, key: file.conflicts[0].key }));
+      assert.deepEqual([first.path, second.path], ['same-1.txt', 'same-2.txt']);
+      assert.deepEqual(
+        sameConflicts(shown.files).get(conflictId(first.path, first.key)),
+        [{ ...second, line: 2 }],
+        'each is the same as the other',
+      );
+      assert.deepEqual(shown.files.map((file) => file.conflicts[0].proposal), [null, null]);
+
+      // A choice on one is of that one alone, until Accept all 2 is asked: then it is made on the other too, and the
+      // tab is told to accept both.
+      await internals.onMessage(tab, { type: 'chooseResolution', conflict: first, choice: { kind: 'incoming' } });
+      const chosen = await until('the choice', () => {
+        const review = lastReview();
+        return review?.files[0].conflicts[0].proposal?.source === 'choice' && review;
+      });
+      assert.equal(chosen.files[1].conflicts[0].proposal, null);
+      posted.length = 0;
+      await internals.onMessage(tab, { type: 'acceptSame', conflict: first });
+      type Accepting = Extract<HostMessage, { type: 'acceptConflicts' }>;
+      const accepting = await until('the conflicts to accept', () => posted.find((message): message is Accepting => message.type === 'acceptConflicts'));
+      assert.deepEqual(accepting.conflicts, [first, second]);
+      const given = lastReview()?.files[1].conflicts[0].proposal;
+      assert.deepEqual([given?.source, given?.text], ['choice', 'B2\n']);
+
+      // The keys of the review are commands, bound while its tab is the active one: each tells the tab what was asked,
+      // and the tab does it on the conflict in focus (`review.keyboard`).
+      posted.length = 0;
+      const commands = ['gitardo.review.nextConflict', 'gitardo.review.fold', 'gitardo.review.previousConflict'];
+      for (const command of commands) await vscode.commands.executeCommand(command);
+      type Pressed = Extract<HostMessage, { type: 'reviewKey' }>;
+      assert.deepEqual(
+        posted.filter((message): message is Pressed => message.type === 'reviewKey').map((message) => message.key),
+        ['next', 'fold', 'previous'],
+      );
+
+      // Written, both files have the lines chosen, and are staged.
+      await internals.onMessage(tab, { type: 'writeResolutions', accepted: accepting.conflicts });
+      const after = await until('the report', () => lastReview()?.report && lastReview());
+      assert.deepEqual(after.report, { resolved: 2, files: 2, staged: 2, fromAI: 0 });
+      assert.deepEqual([read('same-1.txt'), read('same-2.txt')], ['a\nB2\nc\n', 'a\nB2\nc\n']);
+    } finally {
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+      await set('conflicts.autoResolve', undefined);
+      answer = run;
+      if (state().operation) await controller.action({ kind: 'abort' });
+      await git(app, ['reset', '--quiet', '--hard', head]);
+      await git(app, ['branch', '--quiet', '-D', 'same-theirs']);
+      if (remembered) await git(app, ['config', '--local', 'rerere.enabled', remembered]);
+      else await git(app, ['config', '--local', '--unset', 'rerere.enabled']);
+      await controller.refresh();
+      errors.length = before;
     }
   });
 

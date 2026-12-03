@@ -271,7 +271,7 @@ fn card(
     });
     let after_first = replaced.start + card_proposal.as_ref().map_or(0, |proposal| proposal.lines.len()) + 1;
     let fingerprinted = (key.path.clone(), key.fingerprint.clone());
-    let is_accepted = proposal.is_some() && page.accepted.contains(&fingerprinted);
+    let is_accepted = proposal.is_some() && super::same::is_accepted(page, shown.file, &key);
     ConflictCard {
         line: conflict.line,
         choices: choices_offered(card_proposal.as_ref()),
@@ -286,6 +286,7 @@ fn card(
         proposal: card_proposal,
         ai: CardAi::default(),
         spots: views::review::CardSpots::default(),
+        same: Vec::new(),
         key,
     }
 }
@@ -334,7 +335,6 @@ fn card_proposal(
             model::review::ProposalWarning::NotJson => Vec::new(),
         })
         .collect();
-    let _ = shown.file;
     CardProposal {
         source: proposal.source.clone(),
         shape: derived.shape,

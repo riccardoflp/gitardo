@@ -4,6 +4,8 @@ import * as vscode from 'vscode';
 import { CONFLICT_SIDES, applyReplacements, conflictCount, type ConflictPlan } from '../shared/conflicts';
 import { samePath } from '../shared/paths';
 import { fingerprint, reviewFiles } from '../shared/review';
+import { conflictId, fingerprintOf, sameConflicts } from '../shared/sameConflicts';
+import type { ReviewKey } from '../shared/reviewKeys';
 import type { BlameVersion, VersionLines } from '../shared/lineBlame';
 import { partialResolution, type ConflictAnswer } from '../shared/conflictPrompt';
 import type { EngineClient } from '../engine/client';
@@ -233,6 +235,36 @@ export class ConflictReviewTab implements vscode.Disposable {
   }
 
   /**
+   * **Accept all N** (`review.accept-same`): gives the resolution of a conflict to those of the other files that are
+   * the same, the choice of the user or the answer of the language model, in place of a choice they had; then tells
+   * the tab which of them to accept, those whose proposal has no warning. In its own file the conflicts that are the
+   * same have the same choice and answer already. Nothing is written, and the model is not asked.
+   */
+  acceptSame(ref: ConflictRef): void {
+    const find = (files: ConflictReview['files'], each: ConflictRef) =>
+      files.find((file) => file.path === each.path)?.conflicts.find((conflict) => conflict.key === each.key);
+    const files = this.review().files;
+    const asked = find(files, ref);
+    const others = sameConflicts(files).get(conflictId(ref.path, ref.key)) ?? [];
+    if (!asked?.proposal || asked.warnings.length || !others.length) return;
+    const [root, print] = [this.repo.root, fingerprintOf(ref.key)];
+    const choice = choices.get(root, ref.path, print);
+    const answer = answers.get(root, ref.path, print);
+    for (const other of others.filter((each) => each.path !== ref.path)) {
+      if (asked.proposal.source === 'choice' && choice) choices.set(root, other.path, print, choice);
+      else choices.delete(root, other.path, print);
+      if (asked.proposal.source === 'ai' && answer) answers.set(root, other.path, print, answer);
+    }
+    const now = this.review().files;
+    const plain = [ref, ...others].filter((each) => {
+      const conflict = find(now, each);
+      return conflict?.proposal && !conflict.warnings.length;
+    });
+    this.send();
+    this.host.post({ type: 'acceptConflicts', conflicts: plain.map(({ path, key }) => ({ path, key })) }, this.webview);
+  }
+
+  /**
    * Sends the tab who last changed the lines of a conflict in one version of its file: asked of the engine the first
    * time, with one `git blame`, and kept until the file is read with another text.
    */
@@ -432,6 +464,11 @@ export class ConflictReviews {
       await tab.reload();
     }
     if (ai) await this.tab?.ask();
+  }
+
+  /** A key of the review (`review.keyboard`): the tab open is told, and does what it asks on the conflict in focus. */
+  key(key: ReviewKey): void {
+    if (this.tab) this.host.post({ type: 'reviewKey', key }, this.tab.webview);
   }
 
   /** Writes resolutions of conflicts, and says what is left: the engine's journal keeps how Undo puts the conflicts back. */

@@ -799,7 +799,8 @@ accepted or not, and written. Nothing is written until the user writes what was 
 - **Uses**: `review.file-list`, `review.card`, `review.columns`, `review.proposals`, `review.proposal-lines`,
   `review.proposal-warnings`, `review.blame-places`, `review.line-blame`, `review.choose`, `review.accept`,
   `review.accept-file`, `review.accept-all`, `review.clear`, `review.write`, `review.report`, `review.show-result`,
-  `review.deleted-card`, `ai.resolve-conflicts`, `ai.choose-model`.
+  `review.deleted-card`, `ai.resolve-conflicts`, `ai.choose-model`, `review.keyboard`, `review.same`,
+  `review.accept-same`.
 - **Extension**: an editor tab, `ConflictsApp()` in `src/webview/ConflictsApp.tsx`, with the host side
   `ConflictReviewTab` in `src/extension/conflictReview.ts`, opened by `ConflictReviews.reviewConflicts(paths?, ai?)`;
   its data is made by `reviewFiles(plans, rules, asked)` in `src/shared/review.ts`. It is opened by **Gitardo: Review
@@ -817,8 +818,9 @@ other files when asked for other files). Its head says **Conflicts of the merge*
 changed on the other. Nothing is written until you write what you accepted.* When neither setting is on: *Neither the
 rules nor the AI are switched on in the settings: nothing is proposed.* Its buttons: **Accept all proposed**, **Clear**,
 **Ask the AI about the rest (N)** (with `conflicts.ai`), the button with the model's name, **Cards** and **Columns**,
-**Show the result**, and **Write N resolutions**. Under the head, the file list and the cards side by side; in a narrow
-window, the list over the cards.
+**Show the result**, the arrows of `review.keyboard` while more than one conflict is shown, and **Write N
+resolutions**. Under the head, the file list and the cards side by side; in a narrow window, the list over the cards.
+The keys of `review.keyboard` go from conflict to conflict and do what the buttons do.
 
 The page follows the files: it reads them again whenever the repository changes. A conflict resolved elsewhere leaves
 it, and a file edited by hand is read again, its conflicts keyed by `review.fingerprint` so that what was accepted on a
@@ -846,6 +848,96 @@ Acceptance:
 - [ ] Extension: under the conflicts it says **The rules resolve a conflict only where no choice is needed, and every
       line they write is a line of one of the two sides.** with the rules on, and **The AI proposes the rest from the
       lines around each conflict: look at what it writes before you accept it.** with the AI on.
+
+### `review.keyboard` — The review from the keyboard
+
+Goes through the conflicts of the review and decides each with the keys: one conflict is in focus, and the keys do on
+it what the buttons of its card do
+([D97](../08-decisions.md#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)).
+
+- **Kind**: View
+- **Function**: `views::review::keyboard_view(state, ui) -> Vec<Intent>`
+- **Entry points**: the keys of the table, with `review.page` shown; while the page shows more than one conflict, the
+  arrows ▲ (**Previous conflict (Shift+F7)**) and ▼ (**Next conflict (F7)**) in its head, with where the conflict in
+  focus is among those shown beside them: **2 / 5**, or **– / 5** with none in focus.
+- **Offered when**: the page is read and the box of **Edit** is not open (`review.choose`).
+- **Uses**: `review.card`, `review.accept`, `review.accept-same`, `review.choose`, `review.write`,
+  `ai.resolve-conflicts`, `merge-view.page`.
+- **Extension**: ten commands of `package.json`, each with its key while the tab of the review is the active one
+  (`activeWebviewPanelId == gitardo.conflicts`), so that VS Code lists them in **Keyboard Shortcuts**, where they can
+  be changed: **Gitardo: Go to the Next Conflict of the Review** (`gitardo.review.nextConflict`), **Go to the Previous
+  Conflict of the Review** (`previousConflict`), **Accept the Conflict in Focus, or Take It Back** (`accept`),
+  **Accept the Conflict in Focus and Those That Are the Same** (`acceptSame`), **Take the Current Side for the
+  Conflict in Focus** (`takeCurrent`), **Take the Incoming Side for the Conflict in Focus** (`takeIncoming`), **Ask
+  the AI About the Conflict in Focus** (`askAI`), **Resolve the Conflict in Focus by Hand** (`resolveByHand`), **Fold
+  or Unfold the Conflict in Focus** (`fold`) and **Write the Accepted Resolutions** (`write`).
+  `ConflictReviews.key(key)` in `src/extension/conflictReview.ts` sends the tab open the message `reviewKey`;
+  `reviewKey(key, focus, page)` and `stepFocus(order, focus, way)` in `src/shared/reviewKeys.ts` say what it does, and
+  `ConflictsApp()` does it; the conflict in focus has the class `focused` in `src/webview/ConflictCard.tsx`, outlined
+  in the color of VS Code's focus. The head has no arrows, and the tooltips do not say the keys, which VS Code lets
+  change; **Resolve by hand** opens the Flow Merge; a click anywhere on a card puts the focus on it. Tested by
+  `test/reviewKeys.test.ts`: "review.keyboard: stepFocus goes round", "review.keyboard: reviewKey accepts and takes
+  back", "review.keyboard: each command has its key", and by `test/e2e/suite.ts`: "says which conflicts of the
+  review are the same".
+
+| Key | On macOS | Does |
+| --- | --- | --- |
+| `F7` | `F7` | Goes to the next conflict shown |
+| `Shift+F7` | `Shift+F7` | Goes to the previous conflict shown |
+| `Alt+A` | `Ctrl+Option+A` | **Accept** on the conflict in focus, or **Accepted** to take it back (`review.accept`) |
+| `Shift+Alt+A` | `Ctrl+Option+Shift+A` | **Accept all N**: it and those that are the same (`review.accept-same`) |
+| `Alt+C` | `Ctrl+Option+C` | **Current only** (`review.choose`) |
+| `Alt+I` | `Ctrl+Option+I` | **Incoming only** (`review.choose`) |
+| `Alt+Q` | `Ctrl+Option+Q` | **Ask the AI**, or **Ask again** (`ai.resolve-conflicts`) |
+| `Alt+M` | `Ctrl+Option+M` | **Resolve by hand** (`review.card`) |
+| `Alt+L` | `Ctrl+Option+L` | Folds the conflict in focus to one line, or unfolds it |
+| `Alt+W` | `Ctrl+Option+W` | **Write N resolutions** (`review.write`), whatever is in focus |
+
+- One conflict of those the page shows is **in focus**: the one the keys act on, outlined in the accent color. None is
+  when the page opens. The focus is kept with the page while it is open, and stays on its conflict when the files are
+  read again, by its file and `review.fingerprint`; once its conflict is written, resolved elsewhere or no longer shown
+  by the filter or the file chosen, no conflict is in focus.
+- `F7` goes to the next conflict the filter and the file chosen show, in the order of the page, and `Shift+F7` to the
+  previous one; with none in focus, to the first and to the last; past the last, round to the first (Q1819). A
+  conflict of a file folded to its name unfolds the file. The conflict gone to is brought into sight, scrolling the
+  least that shows it whole, or to its top when it is taller than the page.
+- A button of a card used with the pointer puts the focus on its card, without scrolling (Q1817).
+- Several keys pressed before the page is drawn again act one after the other: two `F7` go two conflicts on.
+- Each key of a conflict does what the button of its card does, and nothing while that button is not offered: `Alt+A`
+  with nothing proposed, `Alt+C` on a proposal that already takes only the current side, `Alt+Q` on a proposal of the
+  rules or on a choice, or with `conflicts.ai` off, and all of them while an operation runs or no conflict is in
+  focus. The focus stays where it is after them: a conflict accepted folds, outlined (Q1818).
+- While the box of **Edit** is open, none of the keys does anything: the box has `Ctrl+Enter` and `Escape`, and what
+  is typed goes into it.
+- The tooltip of each button says its key, after what it says now: **(Alt+A)** on **Accept**, **(Shift+Alt+A)** on
+  **Accept all N**, **(Alt+C)** and **(Alt+I)** on **Current only** and **Incoming only**, **(Alt+Q)** on **Ask the
+  AI** and **Ask again**, **(Alt+M)** on **Resolve by hand**, **(Alt+L)** on the arrow that folds a conflict, and
+  **(Alt+W)** on **Write N resolutions**. On macOS they show the keys of Windows and Linux, as the menu of
+  `diff.select-lines` does.
+
+Acceptance:
+
+- [ ] With 3 conflicts shown and none in focus, `F7` puts the focus on the first and the head reads **1 / 3**; `F7`
+      again goes to the second, `Shift+F7` back to the first, and `F7` on the last goes round to the first.
+- [ ] The conflict in focus is outlined; one below the end of the page is scrolled into sight when the focus goes to
+      it.
+- [ ] `Alt+A` accepts the conflict in focus, which folds with the focus still on it; `Alt+A` again takes it back.
+- [ ] `Alt+C` puts the current side in place of what is proposed and `Alt+I` the incoming one, each accepted;
+      `Alt+C` on a proposal that takes only the current side changes nothing.
+- [ ] `Alt+Q` asks the AI about the conflict in focus that has nothing proposed, and asks nothing about one the
+      rules propose for.
+- [ ] `Alt+M` opens the Merge page of the file at the conflict in focus; `Alt+L` folds the conflict, and unfolds it.
+- [ ] `Alt+W` writes the resolutions accepted, and does nothing while none is accepted.
+- [ ] With the box of **Edit** open, `F7` and `Alt+A` change neither the focus nor what is accepted, and a letter
+      typed goes into the box.
+- [ ] With **Not accepted** on, `F7` goes through the conflicts the filter shows alone; once the conflict in focus
+      is written, no conflict is in focus.
+- [ ] **Accept** clicked on a card puts the focus on that card.
+- [ ] Extension: each of the ten commands has its key in `package.json` while the tab of the review is the active
+      one, and running it sends the tab `reviewKey` with what it asks.
+- [ ] Extension: `reviewKey` gives, for each key and the conflict in focus, what its button does, and nothing where
+      the button is not offered; `stepFocus` goes round the conflicts shown.
+- [ ] Extension: a key does nothing while a box of text of the tab has the keyboard.
 
 ### `review.file-list` — The files and the filters
 
@@ -900,7 +992,7 @@ from beside the buttons that decide.
 - **Entry points**: one card per conflict in `review.page`, under its file.
 - **Uses**: `review.side-diff`, `review.proposals`, `review.proposal-lines`, `review.proposal-warnings`,
   `review.choose`, `file-view.highlight`, `merge-view.page` (**Resolve by hand**), `conflicts.open-file`,
-  `ai.resolve-conflicts`, `review.line-blame`.
+  `ai.resolve-conflicts`, `review.line-blame`, `review.keyboard`, `review.accept-same`.
 - **Extension**: `Conflict(props)`, `Composition`, `Warnings`, `Source`, `Editor` and `AskingState` in
   `src/webview/ConflictCard.tsx`; `Code`, `Changes`, `numbering` and `PART` in `src/webview/conflictCode.tsx`;
   `conflictChanges(lines, conflict)`, `rulesProposal(conflict)` and the `region` of `reviewFiles` in
@@ -944,6 +1036,10 @@ from beside the buttons that decide.
 - An accepted conflict folds to one line, with the first line of its resolution, its warnings, where it comes from and
   **Accepted**; a file whose conflicts are all accepted folds to its name. The arrow at the left of a conflict or a file
   folds or unfolds it by hand.
+- The conflict in focus, the one the keys act on, is outlined in the accent color, open or folded
+  (`review.keyboard`).
+- A conflict that is the same as others says **Same as N others** after its title, and has **Accept all N** before
+  **Accept** (`review.accept-same`).
 
 Acceptance:
 
@@ -1171,13 +1267,44 @@ back).
 
 The lines of the conflict from its first marker to its last, each without what ends it, with what follows `<<<<<<<`,
 `|||||||` or `>>>>>>>` taken away, joined with LF, hashed with SHA-1; the key is the first 16 hexadecimal digits. On a
-page, a conflict is keyed by its index in the file and its fingerprint.
+page, a conflict is keyed by its index in the file and its fingerprint. Two conflicts of a page with the same
+fingerprint are the same conflict (`review.same`).
 
 Acceptance:
 
 - [ ] `<<<<<<< HEAD` and `<<<<<<< ours` give the same fingerprint for the same lines.
 - [ ] Adding a line above the conflict does not change its fingerprint; changing a line inside it does.
 - [ ] CRLF and LF versions of the same conflict give the same fingerprint.
+
+### `review.same` — Conflicts that are the same
+
+Tells which conflicts of the page are the same conflict as another: the same lines on each side, in one file or in
+several
+([D97](../08-decisions.md#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)).
+
+- **Kind**: Derivation
+- **Function**: `model::review::same_conflicts(fingerprints) -> Vec<Vec<Vec<SamePlace>>>`
+- **Uses**: `review.fingerprint`.
+- **Extension**: `sameConflicts(files)` in `src/shared/sameConflicts.ts`, in TypeScript, from the keys of the
+  conflicts, which end with their fingerprint (`fingerprintOf`); it gives the others of each conflict by file and key,
+  with the line of each. Tested by `test/review.test.ts`: "review.same: of 3 conflicts of a file", "review.same: the
+  same conflict in two files".
+
+- Two conflicts are the same when they have the same `review.fingerprint`: the same lines between the markers, of
+  each side and of the base where git wrote it, whatever is around them and however the sides are named.
+- From the fingerprints of the conflicts of each file of the page, in the order of the page, it gives for each
+  conflict the others that are the same, each by the place of its file among the files and its own among the
+  conflicts of that file, in the order of the page. Most conflicts have none.
+- Only the files of the page count: a page opened of one file knows nothing of the others.
+
+Acceptance:
+
+- [ ] Of 3 conflicts of a file of which the first and the third have the same fingerprint, the first is the same as
+      the third, the third as the first, and the second as none.
+- [ ] A conflict with the same fingerprint in the first file and in the second is the same as the other, each named
+      by its file and its place there; with a third in the first file, each is the same as the 2 others, in the
+      order of the page.
+- [ ] Conflicts whose fingerprints differ are the same as none, and so is the only conflict of a page.
 
 ### `review.proposals` — What is proposed for each conflict
 
@@ -1284,7 +1411,8 @@ card, accepted at once, without leaving the review.
 - **Kind**: View
 - **Function**: `views::review::choose_view(state, ui) -> Vec<Intent>`
 - **Entry points**: **Current only**, **Incoming only**, **Both, current first**, **Both, incoming first** and **Edit**
-  under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice.
+  under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice;
+  `Alt+C` and `Alt+I` for **Current only** and **Incoming only** on the conflict in focus (`review.keyboard`).
 - **Offered when**: the language model is not writing about the conflict, and nothing runs.
 - **Plan**: nothing runs: the choice is a proposal, written by `review.write` with the others.
 - **Undo**: **Drop your choice** brings back what was proposed before, not accepted; nothing was written.
@@ -1321,21 +1449,84 @@ Takes the proposal of one conflict, to be written with the others.
 
 - **Kind**: View
 - **Function**: `views::review::accept_view(state, ui) -> Vec<Intent>`
-- **Entry points**: **Accept** on a card; **Accepted** on the same card takes it back.
+- **Entry points**: **Accept** on a card; **Accepted** on the same card takes it back; `Alt+A` on the conflict in
+  focus (`review.keyboard`).
 - **Offered when**: the conflict has a proposal.
 - **Extension**: `accept(ids, on, open)` and `unwarned(file)` of `ConflictsApp()` in `src/webview/ConflictsApp.tsx`;
   the `accepted` state is kept with `saveUiState` by file and key (`<index>:<fingerprint>`). The same holds for
   `review.accept-file`, `review.accept-all` and `review.clear`.
+
+What is accepted is one conflict: of two conflicts of a file that are the same (`review.same`), **Accept** on one
+leaves the other as it is, and what is accepted is kept by the file, the fingerprint and which of the same conflicts
+of the file it is, which a conflict resolved above it does not change (Q1822). The others are accepted with it only
+by `review.accept-same`.
 
 Acceptance:
 
 - [ ] **Accept** marks the card **Accepted**, folds it, and adds 1 to the count of **Write N resolutions**.
 - [ ] **Accepted** takes it back, unfolds it, and the count goes down by 1.
 - [ ] A conflict with nothing proposed has no **Accept**.
+- [ ] Of two conflicts of a file that are the same, **Accept** on one leaves the other not accepted, and **Write 1
+      resolution** writes that one alone.
 - [ ] Extension: accepting changes no file and runs nothing.
 - [ ] Extension: an acceptance whose proposal is gone, written or edited since, is forgotten.
 - [ ] Extension: the text of a proposal is changed in the tab only by `review.choose`, which makes it a choice of the
       user.
+
+### `review.accept-same` — Accept the conflicts that are the same
+
+Says on a card that its conflict is the same as others, and, when asked, gives its resolution to the others and
+accepts them all
+([D97](../08-decisions.md#d97--the-review-has-its-keys-and-conflicts-that-are-the-same-are-accepted-together-only-when-asked-proposed)).
+
+- **Kind**: View
+- **Function**: `views::review::accept_same_view(state, ui) -> Vec<Intent>`
+- **Entry points**: **Accept all 3** on the card of a conflict that is the same as 2 others, before **Accept** (*Put
+  this resolution in place of this conflict and of the 2 that are the same, and accept them (Shift+Alt+A)*);
+  `Shift+Alt+A` on the conflict in focus (`review.keyboard`).
+- **Offered when**: the conflict is the same as others (`review.same`), has a proposal without a warning
+  (`review.proposal-warnings`), and it or one of the others is not accepted; the AI is not writing about it, and
+  nothing runs.
+- **Plan**: nothing runs: what is accepted is written by `review.write` with the rest.
+- **Undo**: **Accepted** on each card, or **Clear**; **Drop your choice** on a card the choice was given to.
+- **Uses**: `review.same`, `review.accept`, `review.choose`, `review.proposals`, `review.proposal-warnings`.
+- **Extension**: the note and the button of `Conflict(props)` in `src/webview/ConflictCard.tsx`; the message
+  `acceptSame` and `ConflictReviewTab.acceptSame(ref)` in `src/extension/conflictReview.ts`, which gives the choice
+  or the answer to the others in the stores of `src/extension/answers.ts` and answers `acceptConflicts` with the
+  conflicts the tab then accepts; `sameConflicts` and `samePlaces` in `src/shared/sameConflicts.ts`. The note of a
+  folded card is before **Accepted**. Tested by `test/e2e/suite.ts`: "says which conflicts of the review are the
+  same", and by `test/review.test.ts`: "review.accept-same: where the others are".
+
+- A card whose conflict is the same as others says so after its title: **Same as 2 others** (**Same as 1 other**),
+  the pointer on it saying where they are: *In this file at line 40; in src/b.rs at line 12*. Folded, it says so
+  after where its proposal comes from.
+- Nothing is accepted for a conflict the user did not ask about: **Accept** takes the conflict of its card alone
+  (`review.accept`), **Accept the file** and **Accept all proposed** take what each conflict has proposed.
+- **Accept all N** gives the resolution of its card to each of the others: a choice of the user is made on each
+  too, in place of a choice it had (Q1820), with the lines written when it is **Edit**; an answer of the AI is kept
+  for the file of each too, in place of an answer or a choice it had; for a proposal of the rules, a choice the
+  other had is dropped, and the rules propose for it what they do for the same lines. Then the conflict of the card
+  and each of the others that has a proposal without a warning are accepted, and fold; one left with a warning,
+  such as a JSON file that would no longer be JSON, stays not accepted, to be looked at.
+- In one file, the conflicts that are the same already have the same choice and the same answer of the AI, which
+  are kept by file and fingerprint (`review.choose`, `ai.resolve-conflicts`): there **Accept all N** only accepts.
+- No question is sent to the AI by it.
+
+Acceptance:
+
+- [ ] With the same conflict in `a.txt` and in `b.txt`, each card says **Same as 1 other**, and names the other file
+      and its line under the pointer; a conflict that comes once says nothing.
+- [ ] **Accept all 2** on a proposal of the rules accepts both conflicts, and the head reads **Write 2
+      resolutions**.
+- [ ] After **Incoming only** on the conflict of `a.txt`, **Accept all 2** makes that choice on the conflict of
+      `b.txt` too and accepts both; **Drop your choice** there brings back what was proposed for it.
+- [ ] After the AI answered for the conflict of `a.txt`, **Accept all 2** makes its answer the proposal of the
+      conflict of `b.txt`, accepted, and no question is sent.
+- [ ] A card whose proposal has a warning, one with nothing proposed, and one whose conflict and the others are all
+      accepted have no **Accept all N**.
+- [ ] Extension: with the same conflict in two files, each card says **Same as 1 other**, and **Accept all 2**
+      after a choice on one makes the choice on the other and accepts both: **Write 2 resolutions**.
+- [ ] Extension: `sameConflicts` gives the others of each conflict by file and key, in the order of the page.
 
 ### `review.accept-file` — Accept the file
 
@@ -1392,7 +1583,7 @@ Writes the accepted resolutions in the files as one operation, and stages the fi
 - **Kind**: Operation
 - **Function**: `features::review::write(context, answers) -> Outcome`
 - **Entry points**: **Write N resolutions** (*Write the accepted resolutions in the files, and stage the files left with
-  no conflict*) in the head of `review.page`.
+  no conflict*) in the head of `review.page`; `Alt+W` there (`review.keyboard`).
 - **Offered when**: at least one conflict is accepted; otherwise the button reads **Write the accepted** and is disabled.
 - **Reads**: each file again, to check it is still the text the proposals were made from.
 - **Plan**: a `write <file>` step for each file with an accepted resolution, with the accepted proposals put in place of
@@ -1641,7 +1832,9 @@ proposal to accept or not.
   nothing proposed; **Ask the AI** on a card asks about that one, and **Ask again** asks again, its answer taking the
   place of the one before. A conflict the rules resolve is never sent.
 - One conflict per question, **two questions at a time**; the others wait their turn. Nothing is sent until the user
-  asks.
+  asks. The conflicts of a file that are the same (`review.same`) are one question, whose answer is the proposal of
+  each; the same conflict in another file is asked about for itself, with the lines around it there (Q1821).
+  `Alt+Q` asks about the conflict in focus (`review.keyboard`).
 - While the model thinks, its card shows it waiting, then the lines of its answer as they come (the page is told at most
   every 120 ms). A bar over the page says *Asking the AI: 3 of 5 conflicts answered*, with **Stop**, which stops the
   questions under way and drops the ones waiting; the cards that failed keep their error.
@@ -1665,6 +1858,8 @@ Acceptance:
 - [ ] With no AI provider set up, each card says so and offers **Ask again**.
 - [ ] Closing and reopening the review page shows the answers again without asking.
 - [ ] Editing a line inside an answered conflict drops its answer from the card.
+- [ ] The conflicts of a file that are the same are one question, whose answer is the proposal of each; the same
+      conflict of another file is asked about for itself.
 - [ ] Extension: a card waiting says **Waiting for its turn…**; then **The AI is reading the conflict…**; then **The AI
       is writing a resolution…** with the lines of the answer as they come.
 - [ ] Extension: a bar over the page says **Asking the AI: 1 of 2 conflicts answered**, with **Stop**.

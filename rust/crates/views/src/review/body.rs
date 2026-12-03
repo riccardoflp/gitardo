@@ -54,6 +54,7 @@ fn blocks<'a>(state: &'a ReviewState<'a>) -> Vec<Block<'a>> {
                 can_ask: state.proposers.ai,
                 writing: state.writing.filter(|writing| *writing.key == card.key),
                 hint: state.hint.as_deref().filter(|hint| hint.target.key == card.key),
+                is_in_focus: state.focus.is_some_and(|focus| *focus.key == card.key),
             })
         }));
     }
@@ -118,6 +119,7 @@ pub(super) fn body(state: &ReviewState<'_>, ui: &mut Ui<'_>, rect: Rect) -> Vec<
         .map(|block| block_height(block, ui, cards.width))
         .collect();
     let total = heights.iter().map(|height| height + gap).sum::<f32>();
+    reveal_focus(state, ui, (&blocks, &heights), (gap, cards.height));
     let _ = ui.scroll_area("review cards", cards, (cards.width, total), |ui, content| {
         let mut column = Area::with_gap(content, gap);
         for (block, height) in blocks.iter().zip(heights) {
@@ -134,6 +136,26 @@ pub(super) fn body(state: &ReviewState<'_>, ui: &mut Ui<'_>, rect: Rect) -> Vec<
         }
     });
     intents
+}
+
+/// Brings the card of the conflict in focus into sight, once each time the keys move the focus (`review.keyboard`).
+fn reveal_focus(
+    state: &ReviewState<'_>,
+    ui: &mut Ui<'_>,
+    (blocks, heights): (&[Block<'_>], &[f32]),
+    (gap, view): (f32, f32),
+) {
+    let Some(focus) = state.focus else {
+        return;
+    };
+    let mut top = 0.0;
+    for (block, height) in blocks.iter().zip(heights) {
+        if matches!(block, Block::Card(card) if card.card.key == *focus.key) {
+            ui.reveal_once("review cards", focus.moved, (top, top + height), view);
+            return;
+        }
+        top += height + gap;
+    }
 }
 
 /// The header of a file's conflicts: the arrow that folds them, its path, and **Accept the file**.

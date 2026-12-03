@@ -60,7 +60,11 @@ cargo run --release --bin gitardo-demo
 In the review of the resolutions of the conflicts, resting the pointer on a line of a conflict says in a hint who last
 changed it, how long ago and with which commit, with a link that shows the commit in the timeline; nothing is drawn
 beside the lines. The Merge page has the same hint on the lines of the current side, of the incoming side and of the
-base.
+base. A conflict that comes more than once, in one file or in several, says how many others are the same, and
+**Accept all N** on its card gives its resolution to the others and accepts them; **Accept** takes one alone. The
+review has its keys: `F7` and `Shift+F7` go from conflict to conflict, the one in focus outlined, and on it `Alt+A`
+accepts, `Shift+Alt+A` accepts all that are the same, `Alt+C` and `Alt+I` take a side, `Alt+Q` asks the AI, `Alt+M`
+resolves by hand, `Alt+L` folds, and `Alt+W` writes what is accepted.
 
 With the setting `conflicts.aiHistory`, off by default, the question to the AI about a conflict also says the date and
 the summary of the commit that last changed each line of the two sides, and no author; the first time, what is sent is

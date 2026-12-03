@@ -36,6 +36,8 @@ pub struct CardState<'a> {
     pub writing: Option<super::WritingBox<'a>>,
     /// The hint open on a line of this card, when one is (`review.line-blame`).
     pub hint: Option<&'a ShownHint>,
+    /// Whether its conflict is the one in focus (`review.keyboard`).
+    pub is_in_focus: bool,
 }
 
 impl CardState<'_> {
@@ -215,6 +217,14 @@ pub fn card_view(state: &CardState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     let rect = ui.current_clip();
     let theme = *ui.theme();
     ui.fill_rounded_rect(rect, theme.sizes.radius.medium, theme.colors.card_background);
+    if state.is_in_focus {
+        let outline = ui::Border {
+            width: theme.sizes.focus_ring,
+            radius: theme.sizes.radius.medium,
+            color: theme.colors.accent,
+        };
+        ui.border(rect, outline);
+    }
     let padding = theme.sizes.spacing.medium;
     let inner = ui::layout::inset(rect, ui::layout::Insets::symmetric(padding, padding));
     let gutter = gutter_width(ui, largest_number(state.card));
@@ -337,7 +347,7 @@ fn hinted_line(state: &CardState<'_>, ui: &mut Ui<'_>, (piece, row, gutter): (Pi
 /// (`conflicts.open-file`).
 fn title(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<Intent>) {
     let mut area = Area::with_gap(row, ui.theme().sizes.spacing.small);
-    if fold_arrow(ui, &mut area, ("fold", icons::UNFOLDED, words::FOLD)) {
+    if fold_arrow(ui, &mut area, ("fold", icons::UNFOLDED, words::FOLD_CONFLICT)) {
         intents.push(Intent::Review(ReviewIntent::Fold(state.card.key.clone(), true)));
     }
     let said = words::conflict_at(state.card.line);
@@ -351,6 +361,7 @@ fn title(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<In
         let open = crate::conflicts::ConflictsIntent::OpenAtLine(path, state.card.line);
         intents.push(Intent::Conflicts(open));
     }
+    super::same::same_note(state, ui, &mut area);
 }
 
 /// An arrow that folds or unfolds, at the left of an area; whether it was clicked.

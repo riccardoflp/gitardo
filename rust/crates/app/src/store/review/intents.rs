@@ -34,6 +34,9 @@ fn record_choice(state: &mut State, key: &ConflictKey, kind: model::review::Choi
     state.reviews.choices.retain(|(_, choice, _)| *choice != known);
     state.reviews.choices.push((folder, known, kind));
     if let Some(page) = state.reviews.page.as_mut() {
+        // The other conflicts of the file that are the same get the choice too, and are not accepted by it.
+        page.accepted
+            .retain(|(path, fingerprint, _)| !(*path == key.path && *fingerprint == key.fingerprint));
         accept(page, key);
         let _ = page.folds.insert(fingerprinted(key), false);
     }
@@ -46,6 +49,9 @@ fn fingerprinted(key: &ConflictKey) -> Fingerprinted {
 
 /// What the review page asks.
 pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
+    if let Some(page) = state.reviews.page.as_mut() {
+        super::focus::take(page, &intent);
+    }
     match intent {
         ReviewIntent::Open(only) => return super::open(state, only),
         ReviewIntent::TakeSide(path, taken) => return take_side(state, path, taken),
@@ -79,9 +85,11 @@ pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
             state.reviews.choices.retain(|(_, choice, _)| *choice != known);
             state.reviews.written.retain(|(_, written, _)| *written != known);
             if let Some(page) = state.reviews.page.as_mut() {
-                let _ = page.accepted.remove(&known);
+                page.accepted
+                    .retain(|(path, fingerprint, _)| !(*path == key.path && *fingerprint == key.fingerprint));
             }
         }
+        ReviewIntent::AcceptSame(key) => super::same::accept_same(state, &key),
         intent => {
             if let Some(page) = state.reviews.page.as_mut() {
                 change_page(page, intent);
@@ -103,10 +111,10 @@ fn show_commit(state: &mut State, commit: model::CommitId) -> Vec<Effect> {
     effects
 }
 
-/// Accepts a conflict: folds it, and keeps it in view while **Not accepted** is on.
-fn accept(page: &mut ReviewPage, key: &ConflictKey) {
+/// Accepts a conflict, and no other: folds it, and keeps it in view while **Not accepted** is on.
+pub(super) fn accept(page: &mut ReviewPage, key: &ConflictKey) {
     let known = fingerprinted(key);
-    let _ = page.accepted.insert(known.clone());
+    let _ = page.accepted.insert(super::same::accepted_key(page, key));
     let _ = page.folds.remove(&known);
     let _ = page.file_folds.remove(&key.path);
     page.report = None;
@@ -121,7 +129,7 @@ fn change_page(page: &mut ReviewPage, intent: ReviewIntent) {
         ReviewIntent::Accept(key) => accept(page, &key),
         ReviewIntent::TakeBack(key) => {
             let known = fingerprinted(&key);
-            let _ = page.accepted.remove(&known);
+            let _ = page.accepted.remove(&super::same::accepted_key(page, &key));
             let _ = page.folds.remove(&known);
             let _ = page.file_folds.remove(&key.path);
         }
@@ -206,8 +214,9 @@ fn resolutions(state: &State) -> Option<Resolutions> {
                 .iter()
                 .zip(file_proposals(file, (&choices, &answers), settings))
                 .filter(|(conflict, _)| {
+                    let nth = super::same::nth_same(file, conflict.index, &conflict.fingerprint);
                     page.accepted
-                        .contains(&(file.path.clone(), conflict.fingerprint.clone()))
+                        .contains(&(file.path.clone(), conflict.fingerprint.clone(), nth))
                 })
                 .filter_map(|(_, proposal)| proposal)
                 .collect();

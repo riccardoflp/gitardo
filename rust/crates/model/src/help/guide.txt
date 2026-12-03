@@ -1999,6 +1999,13 @@ A page with every conflict of the files in conflict, one card each, where what i
 Entry points: **Review the resolutions of the conflicts** in Quick search; **Resolve … automatically** and **Resolve with AI** in `conflicts.banner`; the wand (**Resolve its conflicts automatically, after looking at what is proposed**) and the sparkle (**Resolve with AI, after looking at what is proposed**) in the menu of a file in conflict in the Changes page (`changes.row-menu`), which open it with that file alone; **Review** in the question of `conflicts.resolve-automatically`.
 Offered when: `conflicts.autoResolve` or `conflicts.ai` is on.
 Refuses: with both settings off: *Resolving conflicts automatically is experimental, and it is switched off in the settings.* with **Open settings**.
+@card desktop review.keyboard
+title: The review from the keyboard
+place: the Conflicts page
+show: none
+Goes through the conflicts of the review and decides each with the keys: one conflict is in focus, and the keys do on it what the buttons of its card do.
+Entry points: the keys of the table, with `review.page` shown; while the page shows more than one conflict, the arrows ▲ (**Previous conflict (Shift+F7)**) and ▼ (**Next conflict (F7)**) in its head, with where the conflict in focus is among those shown beside them: **2 / 5**, or **– / 5** with none in focus.
+Offered when: the page is read and the box of **Edit** is not open (`review.choose`).
 @card desktop review.file-list
 title: The files and the filters
 place: the Conflicts page
@@ -2039,6 +2046,11 @@ title: The same conflict, wherever it is
 place: the Conflicts page
 show: none
 A key that is the same for the same conflict as long as nobody edits it, wherever it is in the file, whatever is edited around it, and however git named the sides after the markers (which changes when `conflicts.restore` puts them back).
+@card desktop review.same
+title: Conflicts that are the same
+place: the Conflicts page
+show: none
+Tells which conflicts of the page are the same conflict as another: the same lines on each side, in one file or in several.
 @card desktop review.proposals
 title: What is proposed for each conflict
 place: the Conflicts page
@@ -2059,15 +2071,22 @@ title: Choose a side, or write the lines
 place: the Conflicts page
 show: none
 Puts in place of what is proposed for a conflict one of its sides, both one after the other, or lines written in the card, accepted at once, without leaving the review.
-Entry points: **Current only**, **Incoming only**, **Both, current first**, **Both, incoming first** and **Edit** under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice.
+Entry points: **Current only**, **Incoming only**, **Both, current first**, **Both, incoming first** and **Edit** under what is proposed (after **Instead:**, or **Choose:** with nothing proposed); **Drop your choice** on a choice; `Alt+C` and `Alt+I` for **Current only** and **Incoming only** on the conflict in focus (`review.keyboard`).
 Offered when: the language model is not writing about the conflict, and nothing runs.
 @card desktop review.accept
 title: Accept
 place: the Conflicts page
 show: none
 Takes the proposal of one conflict, to be written with the others.
-Entry points: **Accept** on a card; **Accepted** on the same card takes it back.
+Entry points: **Accept** on a card; **Accepted** on the same card takes it back; `Alt+A` on the conflict in focus (`review.keyboard`).
 Offered when: the conflict has a proposal.
+@card desktop review.accept-same
+title: Accept the conflicts that are the same
+place: the Conflicts page
+show: none
+Says on a card that its conflict is the same as others, and, when asked, gives its resolution to the others and accepts them all.
+Entry points: **Accept all 3** on the card of a conflict that is the same as 2 others, before **Accept** (*Put this resolution in place of this conflict and of the 2 that are the same, and accept them (Shift+Alt+A)*); `Shift+Alt+A` on the conflict in focus (`review.keyboard`).
+Offered when: the conflict is the same as others (`review.same`), has a proposal without a warning (`review.proposal-warnings`), and it or one of the others is not accepted; the AI is not writing about it, and nothing runs.
 @card desktop review.accept-file
 title: Accept the file
 place: the Conflicts page
@@ -2094,7 +2113,7 @@ title: Write the resolutions
 place: the Conflicts page
 show: show where
 Writes the accepted resolutions in the files as one operation, and stages the files left with no conflict.
-Entry points: **Write N resolutions** (*Write the accepted resolutions in the files, and stage the files left with no conflict*) in the head of `review.page`.
+Entry points: **Write N resolutions** (*Write the accepted resolutions in the files, and stage the files left with no conflict*) in the head of `review.page`; `Alt+W` there (`review.keyboard`).
 Offered when: at least one conflict is accepted; otherwise the button reads **Write the accepted** and is disabled.
 Refuses: *No resolution is accepted.*; *src/app.rs has changed since it was read, so nothing was written. Try again.*, and then the page reads the files again.
 @card desktop review.report
@@ -5653,6 +5672,12 @@ place: the Conflicts page
 show: page
 A page with every conflict of the files in conflict, one card each, where what is proposed for each one is looked at, accepted or not, and written. Nothing is written until the user writes what was accepted.
 In VS Code: an editor tab, in, with the host side `ConflictReviewTab` in, opened by; its data is made by in. It is opened by **Gitardo: Review the Resolutions of the Conflicts** and **Gitardo: Resolve Conflicts with AI** in the Command Palette, the wand and sparkle buttons of the banner and of a file in the Changes view, **Review** in the question of `conflicts.resolve-automatically`, and **Resolve with AI** in the message of `conflicts.stopped`. The review and its proposals stay in the extension, in TypeScript; what it reads is read by the engine (`ConflictReviewTab.read`, with `reads` of and `conflictPlans` of), and `review.write` runs in the engine. It is read again whenever the repository is read again, the settings of `gitardo.conflicts` change, or the models of VS Code change.
+@card extension review.keyboard
+title: The review from the keyboard
+place: the Conflicts page
+show: none
+Goes through the conflicts of the review and decides each with the keys: one conflict is in focus, and the keys do on it what the buttons of its card do.
+In VS Code: ten commands of `package.json`, each with its key while the tab of the review is the active one (`activeWebviewPanelId == gitardo.conflicts`), so that VS Code lists them in **Keyboard Shortcuts**, where they can be changed: **Gitardo: Go to the Next Conflict of the Review** (`gitardo.review.nextConflict`), **Go to the Previous Conflict of the Review** (`previousConflict`), **Accept the Conflict in Focus, or Take It Back** (`accept`), **Accept the Conflict in Focus and Those That Are the Same** (`acceptSame`), **Take the Current Side for the Conflict in Focus** (`takeCurrent`), **Take the Incoming Side for the Conflict in Focus** (`takeIncoming`), **Ask the AI About the Conflict in Focus** (`askAI`), **Resolve the Conflict in Focus by Hand** (`resolveByHand`), **Fold or Unfold the Conflict in Focus** (`fold`) and **Write the Accepted Resolutions** (`write`). in sends the tab open the message `reviewKey`; and in say what it does, and does it; the conflict in focus has the class `focused` in, outlined in the color of VS Code's focus. The head has no arrows, and the tooltips do not say the keys, which VS Code lets change; **Resolve by hand** opens the Flow Merge; a click anywhere on a card puts the focus on it. Tested by: "review.keyboard: stepFocus goes round", "review.keyboard: reviewKey accepts and takes back", "review.keyboard: each command has its key", and by: "says which conflicts of the review are the same".
 @card extension review.file-list
 title: The files and the filters
 place: the Conflicts page
@@ -5695,6 +5720,12 @@ place: the Conflicts page
 show: none
 A key that is the same for the same conflict as long as nobody edits it, wherever it is in the file, whatever is edited around it, and however git named the sides after the markers (which changes when `conflicts.restore` puts them back).
 In VS Code: in, in TypeScript; the answers of the AI and the choices are kept by file and fingerprint in while VS Code runs.
+@card extension review.same
+title: Conflicts that are the same
+place: the Conflicts page
+show: none
+Tells which conflicts of the page are the same conflict as another: the same lines on each side, in one file or in several.
+In VS Code: in, in TypeScript, from the keys of the conflicts, which end with their fingerprint (`fingerprintOf`); it gives the others of each conflict by file and key, with the line of each. Tested by: "review.same: of 3 conflicts of a file", "review.same: the same conflict in two files".
 @card extension review.proposals
 title: What is proposed for each conflict
 place: the Conflicts page
@@ -5725,6 +5756,12 @@ place: the Conflicts page
 show: none
 Takes the proposal of one conflict, to be written with the others.
 In VS Code: and of in; the `accepted` state is kept with `saveUiState` by file and key (`<index>:<fingerprint>`). The same holds for `review.accept-file`, `review.accept-all` and `review.clear`.
+@card extension review.accept-same
+title: Accept the conflicts that are the same
+place: the Conflicts page
+show: none
+Says on a card that its conflict is the same as others, and, when asked, gives its resolution to the others and accepts them all.
+In VS Code: the note and the button of in; the message `acceptSame` and in, which gives the choice or the answer to the others in the stores of and answers `acceptConflicts` with the conflicts the tab then accepts; `sameConflicts` and `samePlaces` in. The note of a folded card is before **Accepted**. Tested by: "says which conflicts of the review are the same", and by: "review.accept-same: where the others are".
 @card extension review.accept-file
 title: Accept the file
 place: the Conflicts page

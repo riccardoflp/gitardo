@@ -33,6 +33,10 @@ fn bottom(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<I
     intents.extend(ui.clip(row, |ui| accept_view(state, ui)));
     let accept = Button::primary(words::ACCEPTED);
     let _ = area.right(ui.button_size(&accept).0);
+    if let Some(width) = super::same::accept_same_width(state, ui) {
+        let cell = area.right(width);
+        intents.extend(ui.clip(cell, |ui| super::same::accept_same_view(state, ui)));
+    }
     let by_hand = Button::secondary(words::RESOLVE_BY_HAND).with_tooltip(words::RESOLVE_BY_HAND_TOOLTIP);
     if ui
         .button("by hand", right_cell(ui, &mut area, &by_hand), &by_hand)
@@ -130,7 +134,7 @@ pub(super) fn origin(card: &ConflictCard) -> String {
 fn folded(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<Intent>) {
     let card = state.card;
     let mut area = Area::with_gap(row, ui.theme().sizes.spacing.small);
-    if fold_arrow(ui, &mut area, ("unfold", icons::FOLDED, words::UNFOLD)) {
+    if fold_arrow(ui, &mut area, ("unfold", icons::FOLDED, words::UNFOLD_CONFLICT)) {
         intents.push(Intent::Review(ReviewIntent::Fold(card.key.clone(), false)));
     }
     intents.extend(ui.clip(row, |ui| accept_view(state, ui)));
@@ -152,6 +156,10 @@ fn folded(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<I
     }
     said.push_str("  \u{b7} ");
     said.push_str(&origin(card));
+    if !card.same.is_empty() {
+        said.push_str("  \u{b7} ");
+        said.push_str(&words::same_as(card.same.len()));
+    }
     let _ = ui.label(area.rest(), &Label::new(&said).kind(TextKind::Code));
 }
 
@@ -206,6 +214,10 @@ pub fn choose_view(state: &CardState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     );
     for kind in &card.choices {
         let button = Button::secondary(words::choice(*kind));
+        let button = match words::choice_tooltip(*kind) {
+            Some(tooltip) => button.with_tooltip(tooltip),
+            None => button,
+        };
         let button = if state.is_running { button.disabled() } else { button };
         let (width, height) = ui.button_size(&button);
         let cell = place(area.left(width), (width, height), (Align::Start, Align::Center));

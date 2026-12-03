@@ -14,9 +14,11 @@ mod deleted;
 mod files;
 mod head;
 mod history_notice;
+mod keyboard;
 mod line_blame;
 mod lines;
 mod recorded;
+mod same;
 #[cfg(test)]
 mod tests;
 mod write_box;
@@ -28,7 +30,7 @@ use model::review::{
 };
 use model::state::Operation;
 
-pub use ai::resolve_conflicts_view;
+pub use ai::{CardAi, resolve_conflicts_view};
 pub use card::{CardState, card_view};
 pub use columns::columns_view;
 pub use decide::{accept_view, choose_view};
@@ -36,10 +38,12 @@ pub use deleted::{DeletedState, deleted_card_view};
 pub use files::file_list_view;
 pub use head::{FileState, accept_all_view, accept_file_view, clear_view, page_view, report_view, show_result_view};
 pub use history_notice::{HistoryNotice, history_notice_view};
+pub use keyboard::{Focus, keyboard_view};
 pub use line_blame::{
     CardSpots, HintBlame, HintLine, HintTarget, LineBlameState, ShownHint, first_words, hint_rows, line_blame_view,
 };
 pub use recorded::{RecordedState, recorded_card_view};
+pub use same::{SameConflict, accept_same_view};
 pub use write_box::WritingBox;
 
 /// The thousandths of the width each side column takes before a band is dragged (`review.columns`).
@@ -132,28 +136,6 @@ pub struct SideColumn {
     pub after: Vec<NumberedLine>,
 }
 
-/// Where the AI stands on a conflict (`ai.resolve-conflicts`).
-#[derive(Clone, Debug, PartialEq, Eq, Default)]
-pub enum CardAi {
-    /// It is not asked about it.
-    #[default]
-    Idle,
-    /// It is asked, and nothing of its answer came yet.
-    Reading,
-    /// The lines of its answer so far.
-    Writing(Vec<String>),
-    /// It could not answer: why.
-    Failed(String),
-}
-
-impl CardAi {
-    /// Whether the AI is asked about it now.
-    #[must_use]
-    pub fn is_asked(&self) -> bool {
-        matches!(self, CardAi::Reading | CardAi::Writing(_))
-    }
-}
-
 /// One conflict, as its card shows it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConflictCard {
@@ -185,6 +167,8 @@ pub struct ConflictCard {
     pub shown: CardShown,
     /// Which of its lines a commit has, and where (`review.blame-places`).
     pub spots: CardSpots,
+    /// The other conflicts of the page that are the same, in the order of the page (`review.same`).
+    pub same: Vec<SameConflict>,
 }
 
 /// What of a card is shown.
@@ -325,6 +309,8 @@ pub struct ReviewState<'a> {
     pub model: Option<String>,
     /// The hint open on a line of a conflict (`review.line-blame`).
     pub hint: Option<Box<ShownHint>>,
+    /// The conflict in focus, when one is (`review.keyboard`).
+    pub focus: Option<Focus<'a>>,
 }
 
 impl ReviewState<'_> {
@@ -437,10 +423,14 @@ pub enum ReviewIntent {
     /// **Keep it, with these changes** or **Delete it** on a file deleted on one side: take that side of the whole file
     /// (`conflicts.take-side`).
     TakeSide(String, Which),
+    /// Put the focus on a conflict, and bring it into sight (`review.keyboard`).
+    Focus(ConflictKey),
     /// Accept the proposal of a conflict (`review.accept`).
     Accept(ConflictKey),
     /// Take back its acceptance.
     TakeBack(ConflictKey),
+    /// Give its resolution to the conflicts that are the same, and accept them all (`review.accept-same`).
+    AcceptSame(ConflictKey),
     /// Accept every proposal of a file without a warning (`review.accept-file`).
     AcceptFile(String),
     /// Accept every proposal of the page without a warning (`review.accept-all`).

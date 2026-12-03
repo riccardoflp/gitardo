@@ -8,6 +8,7 @@ import type { RangeDiffPairs, RangeDiffTarget } from './rangeDiff';
 import type { RepositoryRow, ShownParts } from './repositories';
 import type { TagMarks } from './tagMarks';
 import type { BlameVersion, VersionLines } from './lineBlame';
+import type { ReviewKey } from './reviewKeys';
 import type { Choice, ConflictRef, ConflictReview } from './resolution';
 import type { CommitOptions } from './commitOptions';
 import type { ChecksOfCommit } from './checks';
@@ -706,6 +707,10 @@ export type HostMessage =
   | { type: 'worktreeSetupPreview'; patterns: SetupPatterns; preview: SetupPreview | null; error?: string }
   /** What the tab of the review of the conflicts shows. Null, with `error`, when the files could not be read. */
   | { type: 'review'; review: ConflictReview | null; error?: string }
+  /** The conflicts the tab of the review accepts, once `acceptSame` gave them the resolution of one of them. */
+  | { type: 'acceptConflicts'; conflicts: ConflictRef[] }
+  /** A key of the review was pressed: the tab does what it asks on the conflict in focus (`review.keyboard`). */
+  | { type: 'reviewKey'; key: ReviewKey }
   /**
    * The lines of a conflict in one version of its file, each with who last changed it, for the hints of the review
    * (`review.line-blame`). Null when the engine could not say.
@@ -886,6 +891,8 @@ export type WebviewMessage =
   | { type: 'previewResolutions'; accepted: ConflictRef[] }
   /** Puts what the user chose in place of what is proposed for a conflict, or takes the choice back with null. */
   | { type: 'chooseResolution'; conflict: ConflictRef; choice: Choice | null }
+  /** Gives the resolution of a conflict to the conflicts that are the same; `acceptConflicts` says which to accept. */
+  | { type: 'acceptSame'; conflict: ConflictRef }
   /** Asks the language model about these conflicts, or about all the ones with nothing proposed. */
   | { type: 'askAI'; conflicts?: ConflictRef[] }
   | { type: 'stopAsking' }

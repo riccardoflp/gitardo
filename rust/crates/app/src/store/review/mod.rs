@@ -5,9 +5,11 @@
 pub mod ai;
 mod blame;
 mod cards;
+mod focus;
 pub mod history;
 mod intents;
 mod lines;
+mod same;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -25,11 +27,16 @@ use crate::persisted::same_folder;
 use crate::work::review::{ReviewReadout, ReviewRequest};
 
 pub use blame::{BlameKey, VersionBlame, lines_blame_read};
+pub use focus::Focused;
 pub use intents::{ended, reduce};
 pub use lines::{LinesBox, box_state, written_of};
 
 /// A conflict by its file and its fingerprint, which stays the same while the file is read again.
 pub type Fingerprinted = (String, String);
+
+/// A conflict accepted: its file, its fingerprint, and which of the conflicts of its file that are the same it is,
+/// from 0 (`review.accept`).
+pub type Accepted = (String, String, usize);
 
 /// The review page, and what the window keeps of the review while it is open.
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -73,8 +80,8 @@ pub struct ReviewPage {
     pub is_failed: bool,
     /// The read running.
     pub job: Option<JobId>,
-    /// The conflicts accepted.
-    pub accepted: BTreeSet<Fingerprinted>,
+    /// The conflicts accepted, each alone.
+    pub accepted: BTreeSet<Accepted>,
     /// The files git resolved as before that are accepted (`review.recorded`).
     pub recorded_accepted: Vec<String>,
     /// The conflicts folded or unfolded by hand.
@@ -103,6 +110,8 @@ pub struct ReviewPage {
     pub hint: Option<views::review::HintTarget>,
     /// The blame of the lines of each conflict in the commit of each version of its file, once asked for.
     pub blames: BTreeMap<BlameKey, VersionBlame>,
+    /// The conflict in focus, and how many times the keys moved the focus (`review.keyboard`).
+    pub focus: focus::Focused,
 }
 
 /// The title of the page: **Conflicts · \<folder name\>**.
@@ -170,6 +179,7 @@ pub fn open(state: &mut State, only: Option<Vec<String>>) -> Vec<Effect> {
             asks_once_read: false,
             hint: None,
             blames: BTreeMap::new(),
+            focus: focus::Focused::default(),
         });
     }
     super::pages::show_page(state, Page::Review);
@@ -264,6 +274,8 @@ fn derive(state: &mut State) {
             ai_states: &ai::card_states(questions, &folder),
         };
         page.cards = cards::cards(page, &known, settings);
+        same::name_same(&mut page.cards);
+        focus::follow(page);
     }
 }
 
@@ -344,5 +356,6 @@ pub fn page_state(state: &State, now: i64) -> Option<ReviewState<'_>> {
             .conflicts_ai
             .then(|| views::text::review::model_button(&state.settings.features.ai)),
         hint: blame::shown_hint(state, now).map(Box::new),
+        focus: page.focus.shown(),
     })
 }
