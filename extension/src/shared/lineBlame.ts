@@ -160,3 +160,26 @@ export function hintWords(first: string | null, blame: LineCommit | null, now = 
 
 /** What a line a side took out of the base says first. */
 export const takenOutBy = (side: string) => `Taken out by ${side}`;
+
+/**
+ * The lines of a run of a version of a file in conflict, as the engine answers them for the Flow Merge
+ * (`merge-view.read-line-blame`): the line of the version the first of them is at, from 1, and each with the commit
+ * that last changed it, or null.
+ */
+export interface RunLines {
+  first: number;
+  lines: { text: string; blame: LineCommit | null }[];
+}
+
+/** Whether a run answered has a line of the version, from 1. */
+export const runHas = (run: RunLines, line: number) => line >= run.first && line < run.first + run.lines.length;
+
+/**
+ * The commit that last changed a line of a pane of the Flow Merge, from 1, among the runs the engine answered for its
+ * version: said only when the line answered has the text the pane shows, the spaces at the ends aside.
+ */
+export function runBlameOf(line: number, text: string, runs: readonly RunLines[]): LineCommit | null {
+  const run = runs.find((each) => runHas(each, line));
+  const answered = run?.lines[line - run.first];
+  return answered && same(answered.text, text) ? answered.blame : null;
+}

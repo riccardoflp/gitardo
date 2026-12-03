@@ -53,6 +53,7 @@ fn question(lines: &[String], conflict: &ReviewConflict) -> String {
         sides: &sides,
         lines: &lines,
         conflict,
+        history: None,
     })
 }
 
@@ -98,6 +99,7 @@ fn ai_conflict_question__a_conflict_at_line_5_sends_lines_1_to_4() {
         sides: &sides,
         lines: &strs,
         conflict: &conflict,
+        history: None,
     });
     assert_eq!(around.before, ["line 1", "line 2", "line 3", "line 4"]);
 }
@@ -133,4 +135,22 @@ fn ai_conflict_question__a_long_before_is_cut_to_its_last_12000_characters() {
     assert_eq!(sent.chars().count(), 15_000);
     let last: String = sent.chars().skip(3_000).collect();
     assert_eq!(before, format!("…\n{last}"));
+}
+
+#[test]
+fn ai_conflict_question__given_what_is_said_of_the_commits_it_ends_with_it_after_the_lines_after() {
+    let (lines, conflict) = file_with_conflict(20, 5, None);
+    let without = question(&lines, &conflict);
+    let strs: Vec<&str> = lines.iter().map(String::as_str).collect();
+    let sides = merge_sides();
+    let history = "The commits.\n<history>\ncurrent, line 1: 2026-11-30, Fix the parser\n</history>\n";
+    let with = conflict_question(&QuestionInput {
+        path: "src/app.rs",
+        sides: &sides,
+        lines: &strs,
+        conflict: &conflict,
+        history: Some(history),
+    });
+    assert!(without.ends_with("</after>\n"), "{without}");
+    assert_eq!(with, format!("{without}{history}"));
 }

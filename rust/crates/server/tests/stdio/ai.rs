@@ -236,3 +236,76 @@ fn ai_choose_model_with_no_model_in_the_host_it_refuses_in_the_words_of_vs_code(
     let said = finished["result"].to_string();
     assert!(said.contains("No language model is available in VS Code."), "{said}");
 }
+
+/// `one.txt` in a merge stopped on a conflict, `B c` of **Fix the parser** on `main` against `b C` of **Draw the
+/// map** on `map`, and the parameters of the question about it as the review of the extension sends them.
+fn merge_asked_about() -> (Repository, Value) {
+    let mut repository = Repository::new();
+    let _ = repository.commit("Add the files", &[("one.txt", "a\nb\nc\nd\n")]);
+    repository.branch("map");
+    let _ = repository.commit("Fix the parser", &[("one.txt", "a\nB\nc\nd\n")]);
+    repository.checkout("map");
+    let _ = repository.commit("Draw the map", &[("one.txt", "a\nb\nC\nd\n")]);
+    repository.checkout("main");
+    let _stopped = repository
+        .command("git")
+        .args(["merge", "--no-ff", "--no-edit", "map"])
+        .output()
+        .unwrap();
+    let text = std::fs::read_to_string(repository.path().join("one.txt")).unwrap();
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 9, "{text}");
+    let params = json!({
+        "repository": folder(&repository),
+        "path": "one.txt",
+        "lines": lines,
+        "conflict": { "start": 1, "end": 8, "current": ["B", "c"], "incoming": ["b", "C"], "base": null }
+    });
+    (repository, params)
+}
+
+/// What the model is sent for the question about the conflict of [`merge_asked_about`], with some settings.
+fn prompt_with(settings: &Value) -> String {
+    let (repository, params) = merge_asked_about();
+    let mut engine = opened(&repository, settings);
+    let id = engine.send("read/ai.ask-conflict", &params);
+    let mut asked = Vec::new();
+    let _answer = engine.answer_asked(id, |request| {
+        asked.push(request.clone());
+        json!({ "text": "<resolution>\nB\nC\n</resolution>\n<reason>Both.</reason>\n<confidence>high</confidence>", "model": "m" })
+    });
+    asked[0]["params"]["messages"][0]["text"].as_str().unwrap().to_owned()
+}
+
+#[test]
+fn ai_ask_conflict_with_the_history_among_the_settings_the_question_says_the_commits_of_the_lines_of_each_side() {
+    let prompt = prompt_with(&json!({ "conflicts.aiHistory": true }));
+    let history = prompt.split("</after>\n").nth(1).unwrap_or_default();
+    assert!(
+        history.starts_with("For the lines of each side between the markers, the commit that last changed them"),
+        "{prompt}"
+    );
+    assert!(
+        history.ends_with(
+            "<history>\ncurrent, line 1: 2025-01-01, Fix the parser\ncurrent, line 2: 2025-01-01, Add the \
+             files\nincoming, line 1: 2025-01-01, Add the files\nincoming, line 2: 2025-01-01, Draw the \
+             map\n</history>\n"
+        ),
+        "{prompt}"
+    );
+    assert!(
+        !prompt.contains("Test Author") && !prompt.contains("@example.com"),
+        "{prompt}"
+    );
+}
+
+#[test]
+fn ai_ask_conflict_without_the_history_among_the_settings_the_question_ends_with_the_lines_after() {
+    for settings in [json!({}), json!({ "conflicts.aiHistory": false })] {
+        let prompt = prompt_with(&settings);
+        assert!(
+            prompt.ends_with("</after>\n") && !prompt.contains("<history>"),
+            "{prompt}"
+        );
+    }
+}

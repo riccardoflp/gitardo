@@ -2,6 +2,7 @@
 //! R10.2). Where a card says the words, they are the card's, word for word.
 
 pub mod activity;
+pub mod ai_history;
 pub mod bisect;
 pub mod blame;
 pub mod branch;

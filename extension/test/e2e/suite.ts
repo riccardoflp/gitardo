@@ -16,7 +16,8 @@ import { samePath } from '../../src/shared/paths';
 import { WORKTREE, type CompareMode, type CompareSide, type Filter, type HostMessage, type RebaseStep, type RepoState, type SentState, type ToViews, type ViewKind, type WebviewMessage } from '../../src/shared/protocol';
 import type { Hosting } from '../../src/shared/hosting';
 import type { ConflictReview } from '../../src/shared/resolution';
-import { blameOf, hintWords, type ShownConflict } from '../../src/shared/lineBlame';
+import { blameOf, hintWords, runBlameOf, type RunLines, type ShownConflict } from '../../src/shared/lineBlame';
+import { HISTORY_DETAIL, HISTORY_NOTICE, SEND } from '../../src/shared/aiHistory';
 import { proposalLines } from '../../src/shared/proposalLines';
 import { subjectAndBody } from '../../src/shared/message';
 import { buildLabels } from '../../src/webview/labels';
@@ -3904,6 +3905,22 @@ export async function run(): Promise<void> {
       fs.writeFileSync(file, marked);
       await until('the conflict to show again', () => panel.currentModel?.regions[0]?.unresolved === true);
 
+      // Resting on a line of the current side asks the engine who last changed the lines of that version around it, and
+      // the hint says the author, how long ago and the summary in the words of the review, with a link that shows the
+      // commit in the graph (`merge-view.line-blame`).
+      const blamer = panel as unknown as { lineBlame(version: 'current' | 'incoming' | 'base', line: number): Promise<RunLines | null>; onMessage(message: unknown): void };
+      const [author, hash, summary] = (await git(app, ['log', '-1', '--format=%an%x00%H%x00%s', 'main', '--', 'b.txt'])).stdout.trim().split('\0');
+      const currentRun = await blamer.lineBlame('current', 2);
+      assert.equal(currentRun?.first, 1);
+      const hint = hintWords(null, runBlameOf(2, 'main', currentRun ? [currentRun] : []));
+      assert.equal(hint.said?.startsWith(`${author}, `) && hint.said.endsWith(` • ${summary}`), true, hint.said ?? 'no blame');
+      assert.equal(hint.link, `Show ${hash.slice(0, 7)} in the graph`);
+      assert.equal(runBlameOf(2, 'feature', currentRun ? [currentRun] : []), null, 'a line shown with another text has no blame');
+      const incomingRun = await blamer.lineBlame('incoming', 2);
+      assert.equal(runBlameOf(2, 'feature', incomingRun ? [incomingRun] : [])?.hash, (await git(app, ['rev-parse', 'feature'])).stdout.trim());
+      blamer.onMessage({ type: 'reveal', hash: hint.hash ?? '' });
+      await until('the commit shown in the graph', () => posted.some((outgoing) => outgoing.type === 'reveal' && outgoing.hash === hash));
+
       // A side chosen in the page, as its band button sends it: in the file, not saved until Ctrl+S.
       const send = (message: { type: 'edit'; text: string } | { type: 'saveFile' }) => (panel as unknown as { onMessage(message: unknown): void }).onMessage(message);
       send({ type: 'edit', text: 'bee\nmain\n' });
@@ -4283,6 +4300,22 @@ export async function run(): Promise<void> {
       const stopped = asked.find((question) => /stopped: 1 file has conflicts/.test(question.message));
       assert.deepEqual(stopped?.items, ['Resolve Automatically', 'Resolve with AI', 'Show Log']);
       const marked = read('e.txt');
+
+      // With `gitardo.conflicts.aiHistory`, what is sent of the commits of the lines is said first, and the model is
+      // asked nothing until the answer is **Send** (`ai.history-notice`).
+      await set('conflicts.aiHistory', true);
+      try {
+        asked.length = 0;
+        answer = () => undefined;
+        await fromWebview({ type: 'reviewConflicts', ai: true });
+        const told = await until('what is sent to be said', () => asked.find((question) => question.message === HISTORY_NOTICE));
+        assert.equal(told.detail, HISTORY_DETAIL);
+        assert.deepEqual(told.items, [SEND]);
+        assert.equal(prompts.length, 0, 'the model is asked nothing');
+      } finally {
+        await set('conflicts.aiHistory', undefined);
+        answer = run;
+      }
 
       // The rules propose for the first conflict; the model is asked about the second, and its answer shows as it comes.
       posted.length = 0;

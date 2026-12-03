@@ -1760,6 +1760,12 @@
             ],
             "markdownDescription": "How much the model of `#gitardo.conflicts.aiModel#` thinks before it answers. Empty leaves it as the model is set up in VS Code; a model without such a setting ignores it.",
             "order": 4
+          },
+          "gitardo.conflicts.aiHistory": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "With each question `#gitardo.conflicts.ai#` asks about a conflict, also send the language model the date and the summary, the first line of the message, of the commit that last changed each line of the two sides, so that it can weigh a recent fix against an old line. No name and no e-mail address of an author is sent, and no hash. The first time, Gitardo says what is sent and sends nothing until you answer **Send**.",
+            "order": 5
           }
         }
       }

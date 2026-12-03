@@ -4861,31 +4861,3 @@ dd.checks .check.more {
 .range-diff-error {
   color: var(--vscode-errorForeground);
 }
-
-/* The hint of a line of a conflict: where it comes from, and who last changed it (review.line-blame). */
-.line-hint {
-  position: fixed;
-  z-index: 20;
-  top: 0;
-  left: 0;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(520px, calc(100vw - 8px));
-  padding: 6px 10px;
-  border-radius: 4px;
-  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
-  background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
-  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-panel-border));
-  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgb(0 0 0 / 35%));
-  line-height: 1.5;
-}
-
-.line-hint .said {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.line-hint .dated {
-  color: var(--vscode-descriptionForeground);
-}

@@ -2028,6 +2028,12 @@ show: none
 Resting the pointer on a line of a conflict says, in a hint, who last changed it, when and with which commit. Nothing is drawn beside the lines.
 Entry points: the pointer resting 400 ms on a line of a conflict in `review.card` or `review.columns`: a line proposed, a line of a side or of the base.
 Offered when: the line has a place (`review.blame-places`).
+@card desktop review.read-sides-blame
+title: Who last changed the lines of the two sides of a conflict
+place: the Conflicts page
+show: none
+Reads, for each line between the markers of each side of a conflict, the commit that last changed it, for what the AI is told of them.
+Entry points: none: used by `ai.ask-conflict` with `conflicts.aiHistory` on.
 @card desktop review.fingerprint
 title: The same conflict, wherever it is
 place: the Conflicts page
@@ -2135,12 +2141,24 @@ title: One question about one conflict
 place: the Conflicts page
 show: none
 Sends the AI provider the question about one conflict and returns its answer as it comes.
-Refuses: an answer that stops at the most tokens the model may write (`stop_reason` `max_tokens`, or `finish_reason` `length` for `openai-compatible`), with *The answer of the model was cut at its length. Ask again with a lower effort.*, rather than read a resolution cut in half.
+Refuses: an answer that stops at the most tokens the model may write (`stop_reason` `max_tokens`, or `finish_reason` `length` for `openai-compatible`), with *The answer of the model was cut at its length. Ask again with a lower effort.*, rather than read a resolution cut in half. the question, whose commits `ai.conflict-history` says in the question. When they cannot be read, or no line has one, the question is sent without them.
 @card desktop ai.conflict-question
 title: What is sent about a conflict
 place: the Conflicts page
 show: none
 The text of the question about one conflict.
+@card desktop ai.conflict-history
+title: What the AI is told of the commits of the lines of a conflict
+place: the Conflicts page
+show: none
+The part of the question about a conflict that says, for the lines of each side, when they were last changed and why: the date and the summary of their commits, and nothing of who wrote them.
+@card desktop ai.history-notice
+title: What is sent of the commits, said before the first time
+place: the Conflicts page
+show: none
+Before the first question to the AI that carries the commits of the lines of a conflict, says what will be sent and waits for the user to agree.
+Entry points: asking the AI about a conflict, by any entry point of `ai.resolve-conflicts`, with `conflicts.aiHistory` on, until it was agreed to once.
+Offered when: `conflicts.ai` and `conflicts.aiHistory` are on, and the user has not agreed yet.
 @card desktop ai.read-answer
 title: The answer, read
 place: the Conflicts page
@@ -3459,6 +3477,19 @@ place: the Diff and Merge pages
 show: none
 Closing a Merge page never loses what was chosen or typed in it.
 Entry points: closing a Merge page.
+@card desktop merge-view.read-line-blame
+title: Who last changed the lines of a version of a file in conflict
+place: the Diff and Merge pages
+show: none
+Reads, for a line of a version git kept of a file in conflict, the lines around it with the commit that last changed each, so that the Merge page can say it in a hint.
+Entry points: none: used by `merge-view.line-blame`.
+@card desktop merge-view.line-blame
+title: Who last changed a line of a side, in the Merge page
+place: the Diff and Merge pages
+show: page
+Resting the pointer on a line of the current side, of the incoming side or of the base says, in a hint, who last changed it, when and with which commit, as in the review of the resolutions. Nothing is drawn beside the lines.
+Entry points: the pointer resting 400 ms on a line of the column of the current side, of the incoming side or of the base of `merge-view.page`.
+Offered when: the column is not the result, and the row has a line of the column.
 @card desktop file-view.page
 title: The File page
 place: the Diff and Merge pages
@@ -5652,6 +5683,12 @@ place: the Conflicts page
 show: none
 Resting the pointer on a line of a conflict says, in a hint, who last changed it, when and with which commit. Nothing is drawn beside the lines.
 In VS Code: a hint of the page, in, in place of the `title` of a line in and; the page asks with the message `getLineBlame` the first time the pointer rests on a line of a conflict and a version, and `ConflictReviewTab.lineBlame` asks the engine with, the read `read/review.line-blame` of the protocol, which answers the lines of that version of the conflict with the blame of each, and keeps the answer with the tab while the file has the same text and `gitardo.blame.ignoreWhitespaceAndMoves` is the same; `versionOf`, `spotOf` and `hintWords` of tell which version to ask, which of its lines a line shown is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph of the panel. Tested by ("says who last changed a line of a side, how long ago and with which commit, and links to it in the graph") and ("answers the lines of each version of a conflict of a merge, and the hint of a line proposed finds its commit").
+@card extension review.read-sides-blame
+title: Who last changed the lines of the two sides of a conflict
+place: the Conflicts page
+show: none
+Reads, for each line between the markers of each side of a conflict, the commit that last changed it, for what the AI is told of them.
+In VS Code: the engine's, inside `read/ai.ask-conflict` when `conflicts.aiHistory` is among the settings sent: the engine finds the conflict again in the file by its fingerprint, with its places, as `read/review.line-blame` does.
 @card extension review.fingerprint
 title: The same conflict, wherever it is
 place: the Conflicts page
@@ -5750,7 +5787,7 @@ title: Resolve conflicts with AI
 place: the Conflicts page
 show: none
 Asks the AI provider how to resolve each conflict the rules leave, one conflict per question, and shows each answer as a proposal to accept or not.
-In VS Code: asks the language model chosen in VS Code, not an AI provider:, `next` and `stop` in (`AT_ONCE` = 2, `SEND_EVERY` = 120 ms); the answers are kept in while VS Code runs. The review stays in the extension; each question is `ai.ask-conflict` of the engine (`askOnEngine` in), which `answerLanguageModel` in sends to VS Code's model, and the answer shows as it comes. Its entry points add **Gitardo: Resolve Conflicts with AI** in the Command Palette and the sparkle on a file in the Changes view, tooltip **Resolve with AI, after looking at what is proposed**. The settings are `gitardo.conflicts.ai`, `gitardo.conflicts.aiModel` and `gitardo.conflicts.aiEffort`; with the first off it says **Gitardo: resolving conflicts with AI is experimental, and it is switched off in the settings.** with **Open Settings**.
+In VS Code: asks the language model chosen in VS Code, not an AI provider:, `next` and `stop` in (`AT_ONCE` = 2, `SEND_EVERY` = 120 ms); the answers are kept in while VS Code runs. The review stays in the extension; each question is `ai.ask-conflict` of the engine (`askOnEngine` in), which `answerLanguageModel` in sends to VS Code's model, and the answer shows as it comes. Its entry points add **Gitardo: Resolve Conflicts with AI** in the Command Palette and the sparkle on a file in the Changes view, tooltip **Resolve with AI, after looking at what is proposed**. The settings are `gitardo.conflicts.ai`, `gitardo.conflicts.aiModel` and `gitardo.conflicts.aiEffort`; with the first off it says **Gitardo: resolving conflicts with AI is experimental, and it is switched off in the settings.** with **Open Settings**. `gitardo.conflicts.aiHistory` is sent to the engine as it is, and asks first what `ai.history-notice` says.
 @card extension ai.ask-conflict
 title: One question about one conflict
 place: the Conflicts page
@@ -5763,6 +5800,18 @@ place: the Conflicts page
 show: none
 The text of the question about one conflict.
 In VS Code: the engine's, through `ai.ask-conflict`: the extension only sends the question the engine writes to VS Code's model.
+@card extension ai.conflict-history
+title: What the AI is told of the commits of the lines of a conflict
+place: the Conflicts page
+show: none
+The part of the question about a conflict that says, for the lines of each side, when they were last changed and why: the date and the summary of their commits, and nothing of who wrote them.
+In VS Code: the engine's, through `ai.ask-conflict`.
+@card extension ai.history-notice
+title: What is sent of the commits, said before the first time
+place: the Conflicts page
+show: none
+Before the first question to the AI that carries the commits of the lines of a conflict, says what will be sent and waits for the user to agree.
+In VS Code: a question of VS Code, asked by `mayAsk` of from `ConflictReviewTab.ask` before anything is put in line, with `gitardo.conflicts.aiHistory` on: **Send the AI the commits of these lines?**, the same detail with *the language model* for *the AI provider* and `gitardo.conflicts.aiHistory` for the setting, and **Send**. **Send** is remembered in the workspace state under `gitardo.aiHistoryAgreed`, so once for each workspace, not for the user. Tested by ("tells what is sent before the first question, and asks nothing until the answer is Send", "remembers Send for the workspace, and does not tell again") and ("ends the question about a conflict with the commits of the lines of its sides when gitardo.conflicts.aiHistory is on, and names no author").
 @card extension ai.read-answer
 title: The answer, read
 place: the Conflicts page
@@ -7020,6 +7069,18 @@ place: the Diff and Merge pages
 show: none
 Closing a Merge page never loses what was chosen or typed in it.
 Entry points: closing a Merge page.
+@card extension merge-view.read-line-blame
+title: Who last changed the lines of a version of a file in conflict
+place: the Diff and Merge pages
+show: none
+Reads, for a line of a version git kept of a file in conflict, the lines around it with the commit that last changed each, so that the Merge page can say it in a hint.
+In VS Code: the engine's, asked through the read `read/merge-view.line-blame` of the protocol (1.17), which answers the line the first of the lines is at and the lines, each with its text and its blame.
+@card extension merge-view.line-blame
+title: Who last changed a line of a side, in the Merge page
+place: the Diff and Merge pages
+show: page
+Resting the pointer on a line of the current side, of the incoming side or of the base says, in a hint, who last changed it, when and with which commit, as in the review of the resolutions. Nothing is drawn beside the lines.
+In VS Code: in the Flow Merge, on the lines of the panes of the current side, of the incoming side and of the base: `LineHints` of opens the hint of the review, with its styles, once the pointer rested 400 ms on a line of Monaco, and asks with the message `lineBlame` the first time a line of a version is in no run it has; `MergePanel.lineBlame` asks the engine with, the read `read/merge-view.line-blame` of the protocol, and the page keeps the runs answered until a version of the file changes; `runBlameOf` and `hintWords` of tell which line answered a line of a pane is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph of the panel. Tested by ("says who last changed a line of a side in the words of the hint of the review, and links to its commit in the graph") and ("answers the lines of each version of a file in conflict of a merge, and the hint of a line of a pane finds its commit").
 @card extension file-view.page
 title: The File page
 place: the Diff and Merge pages

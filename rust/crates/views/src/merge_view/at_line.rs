@@ -5,6 +5,7 @@
 use model::merge_view::Column;
 use ui::{Key, MenuEntry, Modifiers, NamedKey, Rect, Sense, Ui};
 
+use super::line_blame::{MergeLineBlameState, line_blame_view};
 use super::{MergeIntent, MergePageIntent, MergePageState};
 use crate::icons;
 use crate::intent::Intent;
@@ -32,7 +33,8 @@ pub fn open_at_line_view(state: &MergePageState<'_>, ui: &mut Ui<'_>) -> Vec<Int
 }
 
 /// A line of a column, where it is drawn: a click puts the cursor on it, and its context menu has **Jump to source**;
-/// the line the cursor is on is marked.
+/// the line the cursor is on is marked; resting on a line of a side or of the base opens the hint of who last changed
+/// it (`merge-view.line-blame`).
 pub(crate) fn line_cell(
     ui: &mut Ui<'_>,
     state: &MergePageState<'_>,
@@ -55,6 +57,14 @@ pub(crate) fn line_cell(
     if ui.context_menu(("merge line menu", state.id, column, line), &response, &entries) == Some(true) {
         intents.push(asked(state, MergePageIntent::OpenAtLine(column, line)));
     }
+    let hinted = MergeLineBlameState {
+        page: state.id,
+        column,
+        line,
+        anchor: rect,
+        hint: state.hint,
+    };
+    intents.extend(line_blame_view(&hinted, ui));
     intents
 }
 

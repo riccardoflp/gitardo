@@ -886,8 +886,8 @@ change of a side joined by a band to where it is in the result.
 - **Settings**: `conflicts.autoResolve` and `conflicts.ai`, for the proposals.
 - **Uses**: `merge-view.read-sides`, `merge-view.three-way`, `diff.word-diff`, `merge-view.take-side`,
   `merge-view.accept-simple`, `merge-view.accept-proposals`, `merge-view.show-base`, `merge-view.navigate`,
-  `merge-view.open-at-line`, `merge-view.mark-resolved`, `merge-view.close`, `file-view.edit`, `file-view.highlight`,
-  `conflicts.side-names`.
+  `merge-view.open-at-line`, `merge-view.mark-resolved`, `merge-view.close`, `merge-view.line-blame`,
+  `file-view.edit`, `file-view.highlight`, `conflicts.side-names`.
 
 - The page is titled **\<file name\> (Current ↔ Incoming)** in its trail; one page per file, and asking again shows it.
 - The columns are labelled **Current — \<what the current side is\>**, **\<path\> — Result** and **Incoming — \<what the
@@ -1162,6 +1162,101 @@ Acceptance:
 
 - [x] Choosing **→** on a conflict and closing the page opens the File page of the file, unsaved, with the choice in it.
 - [x] Closing a page with nothing unsaved opens nothing.
+
+### `merge-view.read-line-blame` — Who last changed the lines of a version of a file in conflict
+
+Reads, for a line of a version git kept of a file in conflict, the lines around it with the commit that last changed
+each, so that the Merge page can say it in a hint ([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)).
+
+- **Kind**: Read
+- **Function**: `git::read::merge_view::read_line_blame(git, &request) -> Result<VersionBlame, GitError>`
+- **Entry points**: none: used by `merge-view.line-blame`.
+- **Reads**: the operation in progress; `git show :<stage>:<file>`, the version (`:1:` the base, `:2:` the current
+  side, `:3:` the incoming side); `git merge-base --all HEAD MERGE_HEAD` in a merge and, in a rebase, a cherry-pick
+  and a revert, `git log -1 --format=%P` of the commit brought in, as `review.line-blame` reads them;
+  `blame.read-lines`, once.
+- **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`.
+- **Uses**: `review.blame-places` (the commit of each version), `blame.read-lines`.
+- **Extension**: the engine's, asked through the read `read/merge-view.line-blame` of the protocol (1.17), which
+  answers the line the first of the lines is at and the lines, each with its text and its blame.
+
+Rules:
+
+- The lines answered are those of the run of 200 the line asked is in: lines 1 to 200 of the version, 201 to 400 and
+  so on, up to the last line the version has. The answer says the line the first of them is at, from 1.
+- The commit of the version is the one the table of `review.blame-places` names for the operation that stopped. The
+  line of the file in that commit is the line of the version.
+- Each line has its text as the version has it, and the commit that last changed it when the commit of the version
+  has the line with the same text, the spaces at the ends aside: a version git kept that is not the file of that
+  commit says nothing that is not true.
+- A version with no commit, as the incoming side after a stash applied, gives its lines with no blame, and runs no
+  `git blame`.
+- A version the index does not keep, as for a file that is not in conflict, and a line past the end of the version,
+  give no line.
+
+Acceptance:
+
+- [x] In a merge, line 2 of the current version gives the lines of the version from line 1, each with the commit that
+      last changed it in `HEAD`; the incoming version gives them in `MERGE_HEAD`, and the base in the merge base.
+- [x] Line 250 of a version of 300 lines gives lines 201 to 300.
+- [x] After `git stash pop` with conflicts, the lines of the incoming version have no blame and those of the current
+      version have theirs.
+- [x] A line the commit has with another text has no blame.
+- [x] A file that is not in conflict, and a line past the end of the version, give no line.
+
+### `merge-view.line-blame` — Who last changed a line of a side, in the Merge page
+
+Resting the pointer on a line of the current side, of the incoming side or of the base says, in a hint, who last
+changed it, when and with which commit, as in the review of the resolutions. Nothing is drawn beside the lines
+([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)).
+
+- **Kind**: View
+- **Function**: `views::merge_view::line_blame_view(state, ui) -> Vec<Intent>`
+- **Entry points**: the pointer resting 400 ms on a line of the column of the current side, of the incoming side or
+  of the base of `merge-view.page`.
+- **Offered when**: the column is not the result, and the row has a line of the column.
+- **Reads**: `merge-view.read-line-blame`, the first time the pointer rests on a line of a run of 200 lines of a
+  version. The answers are kept with the page, and forgotten when the page reads other versions of its file, or when
+  `blame.ignoreWhitespaceAndMoves` changes.
+- **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked.
+- **Uses**: `merge-view.read-line-blame`, `blame.format-line` (for how long ago), the hover and the words of
+  `review.line-blame`.
+- **Extension**: in the Flow Merge, on the lines of the panes of the current side, of the incoming side and of the
+  base: `LineHints` of `src/flow/webview/lineHint.ts` opens the hint of the review, with its styles, once the pointer
+  rested 400 ms on a line of Monaco, and asks with the message `lineBlame` the first time a line of a version is in
+  no run it has; `MergePanel.lineBlame` asks the engine with `reads.mergeLineBlame(repo, file, version, line)`, the
+  read `read/merge-view.line-blame` of the protocol, and the page keeps the runs answered until a version of the
+  file changes; `runBlameOf` and `hintWords` of `src/shared/lineBlame.ts` tell which line answered a line of a pane
+  is and what the hint says. The link says **Show `<short hash>` in the graph**, and shows the commit in the graph
+  of the panel (Q1891). Tested by `test/flowLineBlame.test.ts` ("says who last changed a line of a side in the words
+  of the hint of the review, and links to its commit in the graph") and `test/engineMergeLineBlame.test.ts` ("answers
+  the lines of each version of a file in conflict of a merge, and the hint of a line of a pane finds its commit").
+
+What the hint says:
+
+- `<author>, <how long ago> • <summary>`, such as *Ann Lee, 3 days ago • Fix the parser*, and under it the date and
+  time and the short hash: the words of `review.line-blame`.
+- A link **Show `<short hash>` in the timeline**, which shows that commit in the timeline and leaves the Merge page
+  open. The hint stays while the pointer is on the line or on the hint.
+- A line has no hint until git answers; an answer for a line the pointer has left opens nothing. A line with no
+  blame has no hint: one of a version in no commit, or that the commit has with another text.
+- The result has no hint: it is the file on disk. The rows a column has no line in have none.
+
+Acceptance:
+
+- [x] In a merge of `feature/map-view` into `main`, resting on a line of the current side last changed by `abc1234`
+      of Ann Lee shows *Ann Lee, 3 days ago • Fix the parser*, the date and time and `abc1234`.
+- [x] Resting on a line of the incoming side shows the blame of that line in `MERGE_HEAD`, and on a line of the base,
+      shown with **Show the base**, in the merge base.
+- [x] The first rest on a line of a side asks git once; resting on another line of the same side, within the same
+      200 lines, asks nothing.
+- [x] The link selects the commit in the timeline.
+- [x] Resting on a line of the result opens no hint and asks nothing.
+- [x] After `git stash pop` with conflicts, a line of the incoming side has no hint.
+- [x] Moving the pointer away before git answers opens no hint.
+- [x] Nothing is drawn beside the lines, before or after a hint was shown.
+- [ ] Extension: resting on a line of the current side in the Flow Merge shows the same words, and its link shows the
+      commit in the graph.
 
 ### `file-view.page` — The File page
 

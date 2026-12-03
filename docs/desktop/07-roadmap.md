@@ -2446,11 +2446,74 @@ its first commit, in place of its paragraph here, as M53 has them. Each is built
 engine under the extension, then the extension
 ([D39](../08-decisions.md#d39--desktop-first-and-a-status-for-each-app)).
 
-## M54 — Who last changed a line, in the Merge page and in the Flow Merge
+## M54 — Who last changed a line, in the Merge page and in the Flow Merge (done)
 
-The hint of M53 on the lines of the current side, of the incoming side and of the base in the columns of the Merge
-page, and of the Flow Merge of the extension: the same places, the same read, the same words (Q1802). After M53.
-Decision D96, questions from Q1806, version 1.17 of the protocol if it needs one.
+Asked by the maintainer on 2026-12-03. The hint of M53 on the lines of the current side, of the incoming side and of
+the base in the columns of the Merge page, and of the Flow Merge of the extension: the same commits, the same read,
+the same words, and nothing drawn beside the lines. The result, the file on disk, has no blame
+([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed), Q1806–Q1815).
+
+Built in four phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **The lines of a version, blamed.** `git::read::merge_view::read_line_blame`, beside `read_sides`: a file in
+   conflict, a version and a line give the lines of the run of 200 the line is in, as git kept them for that version,
+   each with who last changed it in the commit of the version. The commit of each version is the one
+   `review.blame-places` names, given to both by `model::review::revision_of`, and the blame is `blame.read-lines`,
+   said of a line only when the commit has it with the same text. Integration tests on throwaway repositories: a
+   merge with its three versions, a version of 300 lines asked at line 250, a stash applied, a file not in conflict;
+   a unit test of a line the commit has otherwise. Cards: `merge-view.read-line-blame`; `review.blame-places`, who
+   names the commit of a version.
+2. **The hint, in Gitardo Desktop.** `views::merge_view::line_blame_view`, on the lines of the columns of the current
+   side, of the incoming side and of the base, with the hover and the words of `review.line-blame` made to serve
+   both; the blames kept with the page, by version and run. View snapshots of the hint on a line of the current side,
+   and an application test that rests on two lines of one side and counts one read, follows the link, and rests on
+   the result. Cards: `merge-view.line-blame`; `merge-view.page`, its **Uses**. `rust/README.md` and
+   `rust/CHANGELOG.md`.
+3. **The engine answers, under the extension.** In the crate `server`, the read `read/merge-view.line-blame`: a
+   file, a version and a line give what `merge-view.read-line-blame` reads; version 1.17 of
+   [the protocol](../transition/02-protocol.md). Tests of the server on a merge and on a stash applied. Cards:
+   `merge-view.read-line-blame`, its **Extension** line.
+4. **The hint, in the Flow Merge.** The hint of the review, made of the same words (`hintWords`), on the lines of the
+   panes of the current side, of the incoming side and of the base of `src/flow/webview/merge.ts`; the page asks the
+   first time the pointer rests on a line of a run, `MergePanel` asks the engine, and the link shows the commit in
+   the graph. Unit tests of which line answered a line of a pane is and of what the hint says, a test against the
+   engine, and a step of `test/e2e/suite.ts` that asks what the page asks on a line of the current side of a Flow
+   Merge and reads the author. Cards: `merge-view.line-blame` Built in the extension. `extension/README.md` and
+   `extension/CHANGELOG.md`.
+
+Exit: in both apps, with a file in conflict open in the Merge page or in the Flow Merge, resting on a line of the
+current side, of the incoming side or of the base that is in a commit shows who last changed it, how long ago, the
+summary, the date and the short hash, in the words of the hint of the review, and the link shows that commit in the
+timeline, or in the graph; a line of the result has no hint; one `git blame` runs for a run of lines of a version,
+and none when the page opens; nothing is drawn beside the lines; every card of the milestone passes its tests.
+
+Built on 2026-12-03, the four phases one commit each. What fell short of the exit, and what was decided while
+building:
+
+- A merge and a stash applied are tried on repositories, in both apps and in the engine under the extension. A
+  rebase, a cherry-pick and a revert are tried as the table of `review.blame-places` alone, which the Merge page
+  shares through `model::review::revision_of`.
+- The blames are forgotten when the page reads other versions of its file, not when `HEAD` moves with the versions
+  as they were; in the Flow Merge, when the text of a pane of a side or of the base changes.
+- Each read finds again the operation that stopped and, in a merge, its merge bases, before its one blame (Q1811).
+- In the extension the pointer is not moved by a test: the end-to-end suite asks what the page asks when the pointer
+  rests on a line of the current side and of the incoming side, reads the author in the words of the hint and
+  follows its link to the graph (Q1812). The hint itself, its 400 ms, its place under the line, that it stays under
+  the pointer and its link were looked at by hand, in the page of the Flow Merge loaded in a browser with an
+  extension that answers made for it.
+- The link of the Flow Merge shows the commit in the graph of the repository the graph is on: it does not choose the
+  repository of the file first, as the link of the review does.
+- The hint cannot be opened from the keyboard, in either app (Q1809).
+- The view snapshot of the hint is in the dark theme only.
+- `cargo xtask check` on 2026-12-04, on Linux with other builds running, with M56 built on top: the rules of the
+  workspace, `rustfmt` and `clippy` pass, and every test of the cards of this milestone; of the other tests of the
+  workspace 65 fail on that machine, as they did before this milestone, none of them of the Merge page, of the
+  review or of the blame: those of Git LFS, which is not installed there, those that open a window, the drafts of a
+  message, and pictures of the timeline, of the branch rail and of pages that show them. `npm test`, `npm run
+  typecheck` and `npm run check:docs` pass. `npm run test:e2e` in Xvfb: 98 steps pass, the one of the Flow Merge
+  with the lines of this milestone among them, and 3 fail, of rerere, of the questions to the AI and of the
+  submodules, as they do there without this milestone.
 
 ## M55 — The review of the resolutions from the keyboard, and conflicts that are the same decided once
 
@@ -2459,12 +2522,77 @@ each with a key, the conflict in focus shown as such; and conflicts with the sam
 several, said to be the same and accepted together when the user asks. After M53, whose views it shares. Decision
 D97, questions from Q1816, version 1.18.
 
-## M56 — What the AI is told of who wrote the lines of a conflict
+## M56 — What the AI is told of who wrote the lines of a conflict (done)
 
-With a setting, off by default, the question to the AI about a conflict says, for the lines of each side, the summary
-and the date of the commit that last changed them, so that a recent fix is weighed against an old line (Q1805); what
-is sent is shown before the first time, since it carries words of commits to the provider. After M53, whose places
-and read it uses. Decision D98, questions from Q1826, version 1.19.
+Asked by the maintainer on 2026-12-03. With a setting, off by default, the question to the AI about a conflict says,
+for the lines of each side, the date and the summary of the commit that last changed them, so that a recent fix is
+weighed against an old line (Q1805). No name and no e-mail address of an author is sent; the description of the
+setting says exactly what is, and the user is told, and agrees, before the first question that carries it
+([D98](../08-decisions.md#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed), Q1826–Q1835).
+
+Built in five phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension. It uses the places and the read of M53.
+
+1. **The commits of the lines of the two sides, read.** `git::read::review::read_sides_blame`: a conflict and where
+   its lines are in the commits (`review.blame-places`) give, for each line between the markers of each side, the
+   commit that last changed it, with one `blame.read-lines` for a side, said only when the commit has the line as
+   the conflict shows it. Integration tests on throwaway repositories: a merge, a stash applied, a conflict with no
+   place. Cards: `review.read-sides-blame`.
+2. **What is said of them.** `model::ai::conflict_history`: the part of the question that says, for the lines of
+   each side, the date and the summary of their commits, the lines of one commit that follow one another said
+   together; `ai.conflict-question` has it last, when it is given. Unit tests, with no git: two commits on a side, a
+   side with no commit, neither side, a summary with a tag in it, dates before 1970 left aside. Cards:
+   `ai.conflict-history`; `ai.conflict-question`, its sixth part.
+3. **The setting, the question and what is said first, in Gitardo Desktop.** `conflicts.aiHistory` in the settings;
+   the question of `ai.ask-conflict` reads the commits on its own thread before it is sent, and goes without the
+   part when they cannot be read; `views::review::history_notice_view`, the dialog that says what is sent before the
+   first question that carries it, remembered once agreed. Application tests with the provider of the tests: the
+   question with the setting on and off, the dialog once, its **Cancel**. Cards: `ai.history-notice`;
+   `ai.ask-conflict`, `ai.resolve-conflicts`, `settings.page`'s table. `rust/README.md` and `rust/CHANGELOG.md`.
+4. **The engine, under the extension.** In the crate `server`, `read/ai.ask-conflict` with `conflicts.aiHistory`
+   among the settings sent: the engine finds the conflict again in the file, its places and its commits, and writes
+   the part. No message and no field is added, so the protocol keeps its version: 1.19 is not taken. Tests of the
+   server with the model of the host. Cards: `review.read-sides-blame` and `ai.conflict-history`, their
+   **Extension** lines.
+5. **The setting and what is said first, in the extension.** `gitardo.conflicts.aiHistory`, with a description that
+   says what is sent; a question of VS Code before the first question that carries it, remembered once agreed. Unit
+   tests of the setting sent and of the words, and a step of `test/e2e/suite.ts` that turns it on, answers the
+   question and reads the part in what the model is sent. Cards: `ai.history-notice` Built in the extension.
+   `extension/README.md`, `extension/CHANGELOG.md`, [the stored data](../extension/11-data.md).
+
+Exit: in both apps, with `conflicts.aiHistory` off, the question about a conflict is what it was; with it on, the
+first time the user is told what is sent and nothing is sent until they agree; after that the question says, for the
+lines of each side that are in a commit, the date and the summary of the commit that last changed them, and no name,
+no e-mail address and no hash; a conflict whose sides are in no commit is asked about without the part; every card
+of the milestone passes its tests.
+
+Built on 2026-12-03 and 2026-12-04, the five phases one commit each. What fell short of the exit, and what was
+decided while building (Q1826–Q1834):
+
+- The protocol keeps version 1.17: `conflicts.aiHistory` is a setting among those the extension sends, and
+  `read/ai.ask-conflict` has the parameters and the answer it had. Version 1.19 is not taken.
+- The setting is `conflicts.aiHistory`, not marked **Experimental** (Q1831). Author names, e-mail addresses and
+  hashes are never sent (Q1826, Q1832); the dates are said as they are, with no date of today (Q1828).
+- In Gitardo Desktop what is sent is agreed to once for the user (`aiHistoryAgreed` in `state.json`); in the
+  extension once for each workspace (`gitardo.aiHistoryAgreed` in the workspace state), since the extension keeps
+  nothing in the global state (Q1829). The question of the desktop is a confirmation of the toolkit, which draws
+  the empty box of its commands under the words.
+- A side in no commit is said nothing of, and the rest of the part is sent: after a stash applied, the lines of the
+  current side alone. The question goes without the part only when no line of either side has a commit, or when git
+  cannot say; such a failure is not shown and not logged, the question being asked all the same.
+- Each question runs up to two `git blame` on its own thread before it is sent; under the extension the engine
+  also finds the conflict again in the file, with the rules, before them (Q1834). The blames the hint read for the
+  page are not used.
+- A merge and a stash applied are tried on repositories; a rebase, a cherry-pick and a revert are the table of
+  `review.blame-places` alone.
+- No real provider is asked by a test: the desktop's tests read the question as the thread that sends it writes it,
+  the engine's tests with the model of the host made for them.
+- In the extension, the step of the end-to-end suite that says what is sent before the first question is in the
+  step of the questions to the AI, which fails on the machine it was built on before it reaches those lines, with
+  and without this milestone: that step was not seen to pass. The words, **Send** and what is remembered are
+  tried by `test/aiHistory.test.ts`, and the question with the commits by `test/engineAi.test.ts`, against the
+  engine.
+- The checks are those said under M54, run with this milestone built: every test of its cards passes.
 
 ## M57 — The AI says what a commit, a range or a branch does (done)
 

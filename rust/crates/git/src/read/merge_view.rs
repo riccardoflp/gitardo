@@ -1,5 +1,7 @@
 //! The versions of a file in conflict that the Merge page compares.
 
+mod line_blame;
+
 use std::ffi::OsString;
 use std::fs;
 use std::io::ErrorKind;
@@ -10,6 +12,8 @@ use crate::read::conflicts::{ConflictFile, parse_stages, stages_arguments};
 use crate::read::fields::unexpected;
 use crate::read::repo::{read_location, read_operation};
 use crate::{Git, GitError};
+
+pub use line_blame::{BLAME_RUN, LineBlameRequest, VersionBlame, VersionLine, pair_lines, read_line_blame, run_of};
 
 /// Which file, and what the File page holds of it.
 #[derive(Debug, Clone, PartialEq, Eq)]

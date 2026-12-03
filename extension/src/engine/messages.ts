@@ -42,9 +42,10 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * state read behind the first step answered (milestone M50); 1.15 has `repository/gitFolderChanged`, what the engine
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
  * which it looks at again every two seconds (milestone M52); 1.16 has the read `read/review.line-blame`, the lines of
- * one version of a conflict with who last changed each (milestone M53); 1.21 has `read/github.read-commit-checks`, how
- * the checks of some commits went on GitHub, and `read/github.read-review-comments`, the review comments of a pull
- * request (milestone M58).
+ * one version of a conflict with who last changed each (milestone M53); 1.17 has the read
+ * `read/merge-view.line-blame`, the lines of a version of a file in conflict around a line with who last changed each
+ * (milestone M54); 1.21 has `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
+ * `read/github.read-review-comments`, the review comments of a pull request (milestone M58).
  */
 export const PROTOCOL = '1.21';
 
@@ -347,6 +348,7 @@ export const ReadMethod = {
   blameLine: 'read/blame.read-line',
   blameFile: 'read/blame.read-file',
   reviewLineBlame: 'read/review.line-blame',
+  mergeLineBlame: 'read/merge-view.line-blame',
   fileNames: 'read/file-history.read-names',
   committedLines: 'read/file-history.read-committed-lines',
   reflog: 'read/reflog.read',
@@ -507,6 +509,16 @@ export type BlameLine =
 export interface ReviewLineBlame {
   above: number;
   lines: { text: string; blame: { commit: string; author: string; authorTime: number; summary: string } | null }[];
+}
+
+/**
+ * The lines of the run of 200 a line of a version of a file in conflict is in, from line `first`, each with the commit
+ * that last changed it, null when the version is in no commit or the commit has the line with another text
+ * (`read/merge-view.line-blame`, 1.17).
+ */
+export interface MergeLineBlame {
+  first: number;
+  lines: ReviewLineBlame['lines'];
 }
 
 /** Lines of a file, from 1, the end in. */

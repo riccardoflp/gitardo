@@ -94,10 +94,11 @@ pub mod methods {
 /// the git folder of a repository opened, which it watches itself, and `repository/shown`, the extension saying which
 /// repositories its views show, whose git folders the engine then looks at again every two seconds; 1.16 what milestone
 /// M53 needs: the read `read/review.line-blame` ([`crate::reads`]), the lines of one version of a conflict with who
-/// last changed each; 1.20 what milestone M57 needs ([`crate::explain`]): the follow-up `explain`, which opens the tab
-/// of an explanation, `read/explain.ask`, which reads the commits and asks a language model of the host what they do,
-/// and the purpose `explain` of `host/languageModel`; 1.21 what milestone M58 needs: the reads
-/// `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
+/// last changed each; 1.17 what milestone M54 needs: the read `read/merge-view.line-blame`, the lines of a version of a
+/// file in conflict around a line, with who last changed each; 1.20 what milestone M57 needs ([`crate::explain`]): the
+/// follow-up `explain`, which opens the tab of an explanation, `read/explain.ask`, which reads the commits and asks a
+/// language model of the host what they do, and the purpose `explain` of `host/languageModel`; 1.21 what milestone M58
+/// needs: the reads `read/github.read-commit-checks`, how the checks of some commits went on GitHub, and
 /// `read/github.read-review-comments`, the review comments of a pull request ([`crate::reads`]).
 pub const VERSION: &str = "1.21";
 

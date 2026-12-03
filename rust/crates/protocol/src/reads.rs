@@ -1,6 +1,7 @@
 //! The reads of version 1.4, from stage 5 of the transition, those of the graph that version 1.5 adds in stage 7, and
 //! `repo.watch-changes` with the pages of the commits sent as they are read, which version 1.8 adds in milestone M15,
-//! and `review.line-blame`, which version 1.16 adds in milestone M53:
+//! `review.line-blame`, which version 1.16 adds in milestone M53, and `merge-view.line-blame`, which version 1.17 adds
+//! in milestone M54:
 //! every `read/<card>` of `docs/transition/02-protocol.md` (Reads), each with its parameters and its answer, and the
 //! conversion of the engine's types to their JSON. A read never changes the repository; the server answers each on a thread of its own.
 //!
@@ -61,7 +62,9 @@ pub use repository::{
     PatternTakeJson, PreparedMessageResult, PullRequestJson, PullRequestsJson, PullRequestsParams, ReflogParams,
     ReflogPositionJson, RemoteJson, SetupPreviewJson, SetupTakesParams, TakeRequestJson, TrackedJson, WorktreeParams,
 };
-pub use review::{BlamedLineJson, LineBlameJson, LineBlameParams, VersionNameJson};
+pub use review::{
+    BlamedLineJson, LineBlameJson, LineBlameParams, MergeLineBlameJson, MergeLineBlameParams, VersionNameJson,
+};
 pub use tags::{RemoteTagsParams, TagComparisonJson, TagOnRemoteJson, TagStandingJson};
 
 use model::CommitId;
@@ -104,6 +107,9 @@ pub mod methods {
     pub const BLAME_LINE: &str = "read/blame.read-line";
     /// `review.line-blame`: who last changed the lines of a conflict in one version of its file (1.16).
     pub const REVIEW_LINE_BLAME: &str = "read/review.line-blame";
+    /// `merge-view.read-line-blame`: who last changed the lines of a version of a file in conflict around a line
+    /// (1.17).
+    pub const MERGE_VIEW_LINE_BLAME: &str = "read/merge-view.line-blame";
     /// `blame.read-file`: who last changed each line of a file.
     pub const BLAME_FILE: &str = "read/blame.read-file";
     /// `file-history.read-names`: every name a file had.
@@ -172,7 +178,7 @@ pub mod methods {
     pub const GRAPH_ROWS: &str = "read/graph.rows";
 
     /// Every read of version 1.13, in the order of the table of the protocol.
-    pub const ALL: [&str; 48] = [
+    pub const ALL: [&str; 49] = [
         GRAPH_COMMITS,
         GRAPH_POSITION,
         SEARCH_MATCHES,
@@ -219,6 +225,7 @@ pub mod methods {
         LFS_LOCKS,
         LFS_CONTENT,
         REVIEW_LINE_BLAME,
+        MERGE_VIEW_LINE_BLAME,
         COMMIT_CHECKS,
         REVIEW_COMMENTS,
     ];

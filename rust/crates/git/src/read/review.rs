@@ -2,6 +2,8 @@
 //! the branch checked out, the commits of `HEAD`, of what is brought in and of where a rebase goes, the branches at
 //! each and their subjects.
 
+mod sides_blame;
+
 use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
@@ -14,6 +16,8 @@ use model::state::Operation;
 use crate::read::fields::{arguments, optional_commit_id, read_or_nothing};
 use crate::read::repo::{read_location, read_operation};
 use crate::{Git, GitError};
+
+pub use sides_blame::{SidesBlame, SidesBlameRequest, read_sides_blame};
 
 /// What is being read, for the errors.
 const WHAT: &str = "the sides of the conflicts";

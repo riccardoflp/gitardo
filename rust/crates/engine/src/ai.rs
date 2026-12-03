@@ -317,6 +317,27 @@ impl ConflictRequest {
             has_side_lines: !input.conflict.current.is_empty() || !input.conflict.incoming.is_empty(),
         }
     }
+
+    /// The question with what is said of the commits of the lines of the conflict (`ai.conflict-history`) after its
+    /// other parts, as `ai.conflict-question` has it when it is given: for a question whose commits are read once
+    /// it is written, on its own thread.
+    #[must_use]
+    pub fn with_history(mut self, history: &str) -> ConflictRequest {
+        self.question.push_str(history);
+        self
+    }
+}
+
+/// What the question about a conflict says of the commits of the lines of its two sides, with `conflicts.aiHistory`
+/// on (`ai.conflict-history`): read with `review.read-sides-blame`; none when no line has a commit, or when git could
+/// not say, in which case the question is asked without it rather than not asked.
+#[must_use]
+pub fn history_of(git: &git::Git, request: &git::read::review::SidesBlameRequest<'_>) -> Option<String> {
+    let blamed = git::read::review::read_sides_blame(git, request).ok()?;
+    model::ai::conflict_history(&model::ai::HistoryInput {
+        current: &blamed.current,
+        incoming: &blamed.incoming,
+    })
 }
 
 /// What the model proposed for a conflict, and which model it was.

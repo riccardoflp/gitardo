@@ -232,4 +232,12 @@ pub enum JobKind {
         /// The lines, and the commit.
         request: git::read::blame::BlameLinesRequest,
     },
+    /// Reads the blame of the lines of a version of a file in conflict around a line a Merge page shows
+    /// (`merge-view.line-blame`).
+    ReadMergeLinesBlame {
+        /// The top folder of the working tree.
+        folder: PathBuf,
+        /// The file, the version and the line.
+        request: git::read::merge_view::LineBlameRequest,
+    },
 }

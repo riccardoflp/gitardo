@@ -180,6 +180,31 @@ describe.skipIf(!built)('AI and GitHub through the engine', { timeout: 60_000 },
     expect(engineAnswer).toEqual({ kind: 'answered', model: 'Chosen model', lines: ['  ours();', '  theirs();'], reason: 'Both calls are kept.', confidence: 'high' });
   });
 
+  it('ends the question about a conflict with the commits of the lines of its sides when gitardo.conflicts.aiHistory is on, and names no author', async () => {
+    const answer = '<resolution>\n  ours();\n</resolution>\n<reason>Ours.</reason>\n<confidence>high</confidence>';
+    const promptWith = async (settings: Record<string, unknown>) => {
+      const root = await repository();
+      await conflicted(root);
+      const plan = await planOf(root);
+      const conflict = plan.conflicts[0];
+      const model = fakeModel(answer);
+      const engine = client(memoryLog(), settingsOf(settings), model);
+      const lines = plan.text.split(/(?<=\n)/).map((line) => line.replace(/\r?\n$/, ''));
+      const asked = { start: conflict.from, end: conflict.to, current: ['  ours();'], incoming: ['  theirs();'], base: null };
+      await engine.askConflict(root, { path: plan.path, lines, conflict: asked }, () => {});
+      return model.asked[0].messages[0].text;
+    };
+    const told = await promptWith({ 'conflicts.aiHistory': true });
+    const history = told.split('</after>\n')[1] ?? '';
+    expect(history).toMatch(/^For the lines of each side between the markers, the commit that last changed them: its date, then its summary\./);
+    expect(history).toMatch(/<history>\ncurrent, line 1: \d{4}-\d\d-\d\d, Call ours\nincoming, line 1: \d{4}-\d\d-\d\d, Call theirs\n<\/history>\n$/);
+    expect(told).not.toContain('Gitardo Test');
+    expect(told).not.toMatch(/@/);
+    const untold = await promptWith({ 'conflicts.aiHistory': false });
+    expect(untold.endsWith('</after>\n')).toBe(true);
+    expect(untold).not.toContain('<history>');
+  });
+
   it('fails a conflict asked of a model VS Code does not have in the words the extension said it with', async () => {
     const root = await repository();
     await conflicted(root);

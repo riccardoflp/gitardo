@@ -5,6 +5,7 @@
 pub mod ai;
 mod blame;
 mod cards;
+pub mod history;
 mod intents;
 mod lines;
 
@@ -49,6 +50,8 @@ pub struct Reviews {
     pub widths: Option<(u32, u32)>,
     /// The questions to the AI provider about conflicts, and their answers (`ai.resolve-conflicts`).
     pub questions: ai::Questions,
+    /// What was being asked of the AI while the user is told what is sent of the commits (`ai.history-notice`).
+    pub history_asking: Option<history::WaitingAsk>,
 }
 
 /// The review page.

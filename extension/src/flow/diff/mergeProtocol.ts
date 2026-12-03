@@ -2,6 +2,7 @@
  * Message protocol between the extension host and the Flow Merge page.
  * Must stay free of `vscode` imports (bundled into the webview).
  */
+import type { BlameVersion, RunLines } from '../../shared/lineBlame';
 import type { MergeModel } from './mergeModel';
 import type { SyntaxTheme } from './protocol';
 
@@ -16,7 +17,9 @@ export type MergeHostMessage =
   | { type: 'update'; model: MergeModel }
   | { type: 'navigate'; direction: 'next' | 'prev' }
   | { type: 'theme'; syntaxTheme?: SyntaxTheme }
-  | { type: 'editorConfig'; options: Record<string, unknown> };
+  | { type: 'editorConfig'; options: Record<string, unknown> }
+  /** Who last changed the lines of a version around a line the pointer rested on; null when the engine could not say. */
+  | { type: 'lineBlame'; version: BlameVersion; line: number; lines: RunLines | null };
 
 /** webview → extension */
 export type MergeWebviewMessage =
@@ -28,4 +31,8 @@ export type MergeWebviewMessage =
   /** Ctrl+S in the page: save the file. */
   | { type: 'saveFile' }
   /** The button of the result: save the file and stage it. */
-  | { type: 'markResolved' };
+  | { type: 'markResolved' }
+  /** The pointer rested on a line of a side or of the base, from 1, whose blame the page does not have yet. */
+  | { type: 'lineBlame'; version: BlameVersion; line: number }
+  /** The link of the hint of a line: show a commit in the graph. */
+  | { type: 'reveal'; hash: string };

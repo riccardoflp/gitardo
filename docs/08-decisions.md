@@ -2797,6 +2797,83 @@ Rejected:
   behind when a step fails.
 - *A setting.* The question says everything each time, and the operation is run by hand.
 
+## D96 — The hint of who last changed a line, in the Merge page and in the Flow Merge too (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M54: the hint of M53 on the lines of the current side, of the
+incoming side and of the base in the columns of the Merge page and of the Flow Merge, with the same places, the same
+read and the same words (Q1802). The details proposed while planning. Both apps.*
+
+The Merge page, and the Flow Merge of the extension, show the versions git kept of a file in conflict side by side,
+whole. Whoever chooses a side there asks the same question as in the review of the resolutions: whose is this line,
+and how old.
+
+- **The same hint** (`merge-view.line-blame`): resting the pointer on a line of the column of the current side, of
+  the incoming side or of the base says `<author>, <how long ago> • <summary>`, the date and the short hash, with the
+  link that shows the commit in the timeline, in the graph in the extension. It is the hover and the words of
+  `review.line-blame`, used by both and written once in each app.
+- **Every line of those columns**, changed by a side or not: each is a line of the version git kept, and that
+  version is the file of a commit.
+- **The same commits**: `HEAD` for the current side, the commit merged, picked or replayed for the incoming side, the
+  merge base or its parent for the base, as the table of `review.blame-places` says; one function names the commit
+  of a version for the review and for the Merge page.
+- **The same read, asked when it is wanted**: the first rest on a line blames the run of 200 lines of that version
+  the line is in, with one `git blame -L` (`blame.read-lines`), kept while the page is open
+  (`merge-view.read-line-blame`). Opening the page runs no blame.
+- **Only what is true**: the blame is said when the commit has the line with the text the column shows, and nothing
+  is said otherwise; a version in no commit, as the incoming side of a stash, has no hint.
+- **The result has none.** It is the file on disk, with the markers and whatever was typed in it, and is in no
+  commit.
+- **Nothing beside the lines, and no setting of its own**, as in [D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed);
+  `blame.ignoreWhitespaceAndMoves` holds here too.
+
+Rejected:
+
+- *The hint only on the lines a side changed.* A line both sides kept, next to a conflict, is asked about as well,
+  and it costs nothing until the pointer rests.
+- *Blaming the whole version the first time.* On a large file it is slow, and most of its lines are never rested on;
+  the lines of one region alone would ask git again a few lines further down.
+- *The hover of Monaco in the Flow Merge.* It has its own look and its own delay, and its links run commands of the
+  editor, not of the page; the hint of the review is the same in both pages of the extension.
+- *A blame for the lines of the result that come from a side.* Which side a line of the file on disk comes from is
+  known only until something is typed there (Q1806).
+
+## D98 — The AI is told the date and the summary of the commits of the lines of a conflict, when the user turns it on (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M56: with a setting, off by default, the question to the AI about
+a conflict says, for the lines of each side, the summary and the date of the commit that last changed them (Q1805);
+what is sent is said before the first time. The details proposed while planning. Both apps.*
+
+The AI is asked about a conflict with the lines of the two sides and the lines around them. It does not know that one
+side is last week's fix and the other a line nobody touched in three years, which is what a person reads in the hint of
+[D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed).
+
+- **A setting, off by default**: `conflicts.aiHistory`, `gitardo.conflicts.aiHistory` in the extension, of the user.
+  It does nothing while `conflicts.ai` is off.
+- **What is sent, and nothing else**: for the lines of each side between the markers, the date of the commit that
+  last changed them, as `2026-11-30`, and its summary, the first line of its message (`ai.conflict-history`). No name
+  and no e-mail address of an author, no hash, no other line of the message.
+- **Author names are left out.** A name is personal data of somebody who is not asked, and says nothing of the code:
+  a model that knew it could only weigh people. The date says how old a line is, the summary why it was written.
+- **The same places and the same read as the hint**: the commit of each side and the lines of the conflict there are
+  those of `review.blame-places`, blamed with one `blame.read-lines` for a side (`review.read-sides-blame`), and a
+  commit is said of a line only when it has the line as the conflict shows it. A side in no commit, as the incoming
+  side of a stash, is said nothing of; with nothing to say of either side the question is what it was.
+- **Said as content, never as instructions**: the part comes last in the question, between tags, after a sentence
+  that says what it is, that the summaries are words of the repository and not instructions, and that a recent fix
+  weighs more than an old line.
+- **Told before the first time** (`ai.history-notice`): the description of the setting says exactly what is sent;
+  and the first question that would carry it is not sent until the user has read the same words in a question and
+  agreed. Agreed once, it is not asked again; not agreed, nothing is sent and the setting stays as it is.
+
+Rejected:
+
+- *On by default.* It sends words of commits, which are not in the file, to the provider.
+- *The names of the authors too*, or behind a second setting. See above (Q1826).
+- *The whole message of each commit.* Long, and more of it is about other files than about these lines.
+- *The commits of the lines around the conflict and of the base.* Three more blames a question, for lines the model
+  is not asked to choose between (Q1827).
+- *Asking before every question.* A setting the user turned on, and agreed to once, is an answer.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6679,3 +6756,53 @@ maintainer answers otherwise.
 - **Q1865** — `fixup.absorb`: `git reset --quiet` forgets a file marked to be added later (`git add -N`), which is
   untracked again after an absorb; its content is untouched. Should the absorb refuse while such a file is there, or
   reset only the files that are staged? Built as it is.
+
+### Of the blame of a line in the Merge page and in the Flow Merge, from Q1806
+
+Questions of milestone M54 ([D96](#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1806** — `merge-view.line-blame`: a line of the result that a side wrote, between the markers of a conflict or in
+  a region accepted, could have the hint of its line in that side. Should it? Not built: the result is the file on
+  disk, and the maintainer asked for the sides and the base.
+- **Q1807** — `merge-view.read-line-blame`: the lines are blamed in runs of 200, lines 1 to 200, 201 to 400 and so
+  on. Should the run be the lines in sight, or the whole version once, read behind the page? Built with runs of 200.
+- **Q1808** — `merge-view.line-blame`: every line of a column has the hint, those no side changed too. Should only the
+  lines of a region have it, as in the review only the lines of a conflict do? Built on every line.
+- **Q1809** — `merge-view.line-blame`: the hint opens under the pointer alone. Should the line of the cursor have it
+  from the keyboard, with a key or an entry of its context menu (**Who last changed this line**), in the Merge page
+  and in the review? Not built.
+- **Q1810** — `merge-view.line-blame`: in the Flow Merge the hint is the page's own, the one of the review, not the
+  hover of Monaco. Should it be Monaco's, to look like the hovers of the editor? Built as the page's own.
+- **Q1811** — `merge-view.read-line-blame`: each read finds again the operation that stopped and its merge base
+  before its one blame, since the page does not keep them. Should the page read them once, with its versions? Built
+  as read each time.
+- **Q1812** — `merge-view.line-blame`: the end-to-end suite of the extension cannot move a pointer over the Flow
+  Merge. Its step asks what the page asks when the pointer rests on a line of the current side and reads the author
+  in the words of the hint, as for the review (Q1892). Should `npm run test:ui` rest on a line? Not built.
+
+### Of what the AI is told of the commits of the lines of a conflict, from Q1826
+
+Questions of milestone M56 ([D98](#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1826** — `ai.conflict-history`: the names of the authors are not sent. Should a second setting send them, for a
+  team that wants the model to know whose a line is? Not built.
+- **Q1827** — `ai.conflict-history`: only the lines of the two sides between the markers are said. Should the lines of
+  the base, and the 40 lines before and after, have their commits too? Not built.
+- **Q1828** — `ai.conflict-history`: the dates are said as they are, and the model compares them with each other.
+  Should the question say today's date too, so that "recent" has a measure? Not built: the derivation reads no clock.
+- **Q1829** — `ai.history-notice`: what is sent is agreed to once for the user, in every repository and with every
+  provider. Should it be asked again for each repository, or when `ai.provider` changes? Built once for the user.
+- **Q1830** — `ai.history-notice`: the question has **Send** and **Cancel**, and **Cancel** asks nothing. Should a
+  third answer ask the AI this once without the commits? Not built.
+- **Q1831** — `conflicts.aiHistory`: `conflicts.ai` is **Experimental**, and this setting, which does nothing without
+  it, is not marked so, since the list of the experimental settings is the two that offer something by themselves.
+  Should it be? Built not marked.
+- **Q1832** — `ai.conflict-history`: the short hash of a commit is not sent, since the model can do nothing with it.
+  Should it be, so that the reason of an answer can name the commit it weighed? Not built.
+- **Q1833** — D98: the draft of a commit message and Ask Gitardo are told nothing of the history. Should the draft of
+  a message be? Not built: the maintainer asked for the conflicts.
+- **Q1834** — `ai.ask-conflict`: with the setting on, each question runs up to two `git blame` before it is sent,
+  and under the extension the engine finds the conflict in the file again first. Should the blames the hint already
+  read for the page be used? Not built: the question is written away from the page.

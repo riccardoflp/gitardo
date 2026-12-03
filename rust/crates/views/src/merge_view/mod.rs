@@ -13,6 +13,7 @@ mod bar;
 mod columns;
 mod data;
 mod gutter;
+mod line_blame;
 mod question;
 mod rows;
 
@@ -27,6 +28,7 @@ pub use at_line::open_at_line_view;
 pub use bar::{accept_proposals_view, accept_simple_view, navigate_view, show_base_view};
 pub use data::{MergeText, Offers, TextLines};
 pub use gutter::{GutterSide, TakeSideState, take_side_view};
+pub use line_blame::{MergeHint, MergeLineBlameState, line_blame_view, version_of};
 pub use question::{LargeMergeQuestion, large_merge_question_view};
 
 /// The number of a Merge page, unique in its window.
@@ -63,6 +65,8 @@ pub struct MergePageState<'a> {
     pub reveal: Option<(u64, usize)>,
     /// The line the cursor is on: its column and its place in it, from 0.
     pub cursor: Option<(Column, usize)>,
+    /// The hint open on a line of a side or of the base (`merge-view.line-blame`).
+    pub hint: Option<MergeHint<'a>>,
 }
 
 /// Something asked of the Merge pages.
@@ -106,6 +110,11 @@ pub enum MergePageIntent {
     Cursor(Column, usize),
     /// `F4`, or **Jump to source** on a line: the File page at the line of the result it stands for.
     OpenAtLine(Column, usize),
+    /// The pointer rested on a line of a side or of the base, by its column and its place in it, from 0: its hint
+    /// opens, and its blame is read when it is not yet; or none, the hint closes (`merge-view.line-blame`).
+    Hint(Option<(Column, usize)>),
+    /// The link of the hint: show the commit that last changed its line in the timeline, the page staying open.
+    ShowBlamed,
 }
 
 /// The Merge page, over the rectangle its caller clipped it to: its bar, the labels of its columns, its rows, and

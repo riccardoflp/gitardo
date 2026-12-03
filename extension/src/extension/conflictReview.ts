@@ -1,3 +1,4 @@
+import { mayAsk } from '../shared/aiHistory';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { CONFLICT_SIDES, applyReplacements, conflictCount, type ConflictPlan } from '../shared/conflicts';
@@ -31,6 +32,8 @@ export interface ReviewHost {
   write(repo: Repository, resolutions: FileResolutions[]): Promise<boolean>;
   /** Whether the rules propose resolutions, and whether the language model can be asked. */
   settings(): { rules: boolean; ai: boolean };
+  /** Whether the model may be asked now: with `gitardo.conflicts.aiHistory` on, once the user was told what is sent and agreed. */
+  mayAsk(): Promise<boolean>;
 }
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -274,6 +277,7 @@ export class ConflictReviewTab implements vscode.Disposable {
         .then((choice) => choice && vscode.commands.executeCommand('workbench.action.openSettings', 'gitardo.conflicts.ai'));
       return;
     }
+    if (!(await this.host.mayAsk())) return;
     this.report = null;
     for (const file of this.review().files) {
       for (const conflict of file.conflicts) {
@@ -390,7 +394,7 @@ export class ConflictReviews {
   /** The tab where what is proposed for the conflicts is looked at before it is written. */
   tab?: ConflictReviewTab;
 
-  constructor(private readonly host: Pick<ControllerHost, 'attach' | 'followers' | 'pin' | 'post' | 'requireState' | 'run'>) {}
+  constructor(private readonly host: Pick<ControllerHost, 'attach' | 'followers' | 'memento' | 'pin' | 'post' | 'requireState' | 'run'>) {}
 
   /**
    * Opens the tab where what is proposed for the conflicts is looked at, of these files or of all of them, or shows the
@@ -414,6 +418,10 @@ export class ConflictReviews {
         post: (message: ToViews, webview: vscode.Webview) => this.host.post(message, webview),
         write: (on: Repository, resolutions: FileResolutions[]) => this.writeResolutions(on, resolutions),
         settings: () => ({ rules: autoResolve(), ai: resolveWithAI() }),
+        mayAsk: () =>
+          mayAsk(vscode.workspace.getConfiguration('gitardo').get<boolean>('conflicts.aiHistory') === true, this.host.memento, (message, detail, button) =>
+            vscode.window.showInformationMessage(message, { modal: true, detail }, button),
+          ),
       };
       const tab: ConflictReviewTab = new ConflictReviewTab(host, repo, wanted, () => {
         this.host.pin(tab.webview, null);

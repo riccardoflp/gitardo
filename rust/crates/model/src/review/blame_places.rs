@@ -184,6 +184,19 @@ fn revisions(commits: &OperationCommits) -> [Option<String>; 3] {
     [named("HEAD"), incoming, base]
 }
 
+/// The commit of a version of a file in conflict, as git is asked for it, for the review of the resolutions and for
+/// the Merge page alike (`merge-view.read-line-blame`); none for a version the operation that stopped names no commit
+/// for.
+#[must_use]
+pub fn revision_of(commits: &OperationCommits, version: Version) -> Option<String> {
+    let [current, incoming, base] = revisions(commits);
+    match version {
+        Version::Current => current,
+        Version::Incoming => incoming,
+        Version::Base => base,
+    }
+}
+
 /// Where the lines of a conflict are in the commits, so that they can be blamed.
 ///
 /// The current side is in `HEAD`; the incoming side and the base are in the commits the operation that stopped names,

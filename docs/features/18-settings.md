@@ -222,6 +222,7 @@ Acceptance:
 | `worktrees.setupCommands` | Commands to run | Worktrees | `[]` | User, Repository | Commands to run in each new worktree, in the Tasks tab, in a trusted folder only. | `worktree-setup.command-steps` |
 | `conflicts.autoResolve` | Resolve conflicts by rules | AI and conflicts | `false` | User | **Experimental.** Offer to resolve the conflicts that need no choice. | `conflicts.resolve-by-rules` |
 | `conflicts.ai` | Ask the AI about conflicts | AI and conflicts | `false` | User | **Experimental.** Offer to ask the AI provider about the conflicts the rules leave. | `ai.resolve-conflicts` |
+| `conflicts.aiHistory` | Tell the AI the commits of the lines | AI and conflicts | `false` | User | With each question about a conflict, also send the AI provider the date and the summary, the first line of the message, of the commit that last changed each line of the two sides. No name and no e-mail address of an author is sent. The first time, what is sent is said and agreed to (`ai.history-notice`). | `ai.conflict-history` |
 | `blame.enabled` | Blame of the current line | Files and blame | `true` | User | The blame of the line under the cursor, at its end, in the File page. | `blame.current-line` |
 | `blame.ignoreWhitespaceAndMoves` | Ignore whitespace and moved lines | Files and blame | `false` | User | Blame with `-w -M`. | `blame.ignore-whitespace` |
 | `fileBlame.everyFile` | Blame in every file | Files and blame | `false` | User | Show the blame beside the lines of every file opened. | `blame.every-file` |

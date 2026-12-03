@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- A new setting, **Tell the AI the commits of the lines** (`conflicts.aiHistory`), off by default: with each question
+  about a conflict, the AI provider is also sent the date and the summary, the first line of the message, of the
+  commit that last changed each line of the two sides, so that it can weigh a recent fix against an old line. No name
+  and no e-mail address of an author is sent, and no hash. The first time, a question says what is sent, and nothing
+  is sent until you answer **Send**; a side that is in no commit, as the one of a stash, is said nothing of.
+- In the Merge page, resting the pointer on a line of the current side, of the incoming side or of the base says in
+  the same hint as the review who last changed it, how long ago and with which commit, with the date and the short
+  hash, and a link that shows that commit in the timeline. The lines of a version are blamed 200 at a time the first
+  time the pointer rests on one of them, none when the page opens; the result, the file on disk, has no hint, and
+  nothing is drawn beside the lines.
 - In the review of the resolutions of the conflicts, resting the pointer on a line says in a hint who last changed
   it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the
   timeline: a line proposed, under where it comes from, a line of a side in **Columns** and in **Compare with the

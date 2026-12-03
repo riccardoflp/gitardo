@@ -100,7 +100,11 @@ pub fn ask(state: &mut State, which: Option<ConflictKey>) -> Vec<Effect> {
         refuse(state);
         return Vec::new();
     }
+    if super::history::waits_to_be_told(state, which.as_ref()) {
+        return Vec::new();
+    }
     let settings = (*state.settings.features.ai).clone();
+    let history = super::history::is_sent(state);
     let reviews = &mut state.reviews;
     let Some(page) = reviews.page.as_mut() else {
         return Vec::new();
@@ -126,13 +130,19 @@ pub fn ask(state: &mut State, which: Option<ConflictKey>) -> Vec<Effect> {
             .map(|card| card.key.clone())
             .collect(),
     };
-    let built: Vec<(Fingerprinted, ConflictRequest)> = keys
+    let built: Vec<(Fingerprinted, AiWork)> = keys
         .into_iter()
         .filter(is_free)
         .filter_map(|key| {
             let file = readout.read.files.iter().find(|file| file.path == key.path)?;
             let request = request(file, &readout.read.sides, &key.fingerprint)?;
-            Some(((key.path, key.fingerprint), request))
+            let work = match history {
+                Some(ignores_whitespace) => {
+                    super::history::work(readout, (&page.folder, &key), (request, ignores_whitespace))
+                }
+                None => AiWork::Conflict(request),
+            };
+            Some(((key.path, key.fingerprint), work))
         })
         .collect();
     let folder = page.folder.clone();
@@ -146,9 +156,9 @@ pub fn ask(state: &mut State, which: Option<ConflictKey>) -> Vec<Effect> {
 fn put_in_line(
     questions: &mut Questions,
     (folder, settings): (&Path, &AiSettings),
-    built: Vec<(Fingerprinted, ConflictRequest)>,
+    built: Vec<(Fingerprinted, AiWork)>,
 ) {
-    for (conflict, request) in built {
+    for (conflict, work) in built {
         questions
             .failed
             .retain(|(known, failed, _)| !(same_folder(known, folder) && *failed == conflict));
@@ -171,7 +181,7 @@ fn put_in_line(
         questions.waiting.push_back(AiQuestion {
             id,
             settings: settings.clone(),
-            work: AiWork::Conflict(request),
+            work,
         });
         questions.total += 1;
     }
@@ -201,6 +211,7 @@ fn request(file: &ReviewFile, sides: &model::conflicts::SideNames, fingerprint: 
         sides,
         lines: &lines,
         conflict,
+        history: None,
     }))
 }
 

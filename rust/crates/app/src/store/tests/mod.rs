@@ -83,6 +83,7 @@ fn reads(effects: &[Effect]) -> Vec<PathBuf> {
             | JobKind::ReadInPlace { .. }
             | JobKind::ReadReview { .. }
             | JobKind::ReadLinesBlame { .. }
+            | JobKind::ReadMergeLinesBlame { .. }
             | JobKind::ReadFiles { .. }
             | JobKind::FileSearch { .. }
             | JobKind::ReadNewWorktrees { .. }

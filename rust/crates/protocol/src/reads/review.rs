@@ -1,5 +1,7 @@
 //! The read of the review of the conflicts that version 1.16 adds for milestone M53 (`review.line-blame`, D95): the
-//! lines of one version of a conflict, each with who last changed it.
+//! lines of one version of a conflict, each with who last changed it; and the read of the Merge page and of the Flow
+//! Merge that version 1.17 adds for milestone M54 (`merge-view.read-line-blame`, D96): the lines of a version of a
+//! file in conflict around a line, each with who last changed it.
 
 use model::review::Version;
 use serde::{Deserialize, Serialize};
@@ -64,4 +66,30 @@ pub struct BlamedLineJson {
     /// The commit that last changed it; none when the version is in no commit, or the commit has the line otherwise
     /// than the conflict shows it.
     pub blame: Option<BlameCommitJson>,
+}
+
+/// The parameters of `read/merge-view.line-blame`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MergeLineBlameParams {
+    /// The repository.
+    pub repository: String,
+    /// The file in conflict, from the top of the working tree.
+    pub path: String,
+    /// The version of the file whose lines are asked.
+    pub version: VersionNameJson,
+    /// A line of that version, from 1: the lines of the run of 200 it is in are answered.
+    pub line: usize,
+}
+
+/// The lines of a run of a version of a file in conflict, each with who last changed it
+/// (`merge-view.read-line-blame`). No line at all when the index does not keep that version of the file, or the line
+/// asked is past its end.
+#[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MergeLineBlameJson {
+    /// The line of the version the first of the lines is at, from 1; 0 when there is no line.
+    pub first: usize,
+    /// The lines, in order.
+    pub lines: Vec<BlamedLineJson>,
 }

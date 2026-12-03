@@ -12,7 +12,7 @@ extension's side is [extension/11-data.md](../extension/11-data.md); the desktop
 | --- | --- | --- |
 | Settings of the user | VS Code's user settings, `gitardo.*` | `settings.json` in Gitardo's folder: `%APPDATA%\Gitardo Desktop`, `~/Library/Application Support/Gitardo Desktop`, `$XDG_CONFIG_HOME/gitardo-desktop` (`settings/src/folder.rs`) |
 | Settings of a repository | `.vscode/settings.json` of the workspace folder, `gitardo.*` | `.gitardo/settings.json` of the repository (`settings/src/folder.rs`), with `.vscode/settings.json`'s `git.worktreeSymlinkFolders` and `git.worktreeIncludeFiles` read as a fallback (`features/src/worktree_setup/files.rs`) |
-| Choices of the interface | VS Code's workspace state (7 keys) and each webview's state | `state.json` in Gitardo's folder, one per user, written whole (`persisted.rs`) |
+| Choices of the interface | VS Code's workspace state (8 keys) and each webview's state | `state.json` in Gitardo's folder, one per user, written whole (`persisted.rs`) |
 | Secrets | none: GitHub through VS Code's sign-in, models through VS Code | the credential store of the system: the GitHub token, the key of the AI provider (`system::read_secret`) |
 | Files in `.git` | `rebase-merge/gitardo-split` | `rebase-merge/gitardo-split` (`features/src/split.rs`), `gitardo-rebase-<time>/` (`features/src/message/edit.rs:189`, `rebase.rs:31`); from M19, `gitardo/task-groups.json` of the common git folder, the groups of tasks (`tasks.edit-groups`, D65) |
 | Temporary files | `<temp>/gitardo-rebase-*/`, `<temp>/gitardo-<uuid>.patch`, `<temp>/gitardo-worktree-*/` | `<temp>/gitardo-<process>-<random>.<extension>` (`engine/src/readings.rs:72`) |
@@ -20,7 +20,7 @@ extension's side is [extension/11-data.md](../extension/11-data.md); the desktop
 ## Settings
 
 The names coincide already: the desktop's key is the extension's without `gitardo.` (`settings/src/keys.rs` against
-`extension/package.json`). 33 keys are in both; 10 are only in the extension and 13 only in the desktop. That is what
+`extension/package.json`). 34 keys are in both; 10 are only in the extension and 13 only in the desktop. That is what
 lets the extension send its settings to the engine as they are ([02-protocol.md](02-protocol.md#settings)).
 `repositories.keepOpen` is in both since milestone M12, `true` by default in both since milestone M50
 ([D92](../08-decisions.md#d92--a-repository-chosen-is-shown-at-once-and-read-behind-what-it-shows-proposed)); in the
@@ -28,7 +28,9 @@ extension it is the extension's alone: the engine keeps the state of every repos
 the setting. `graph.compactRows` is in both since milestone M48, with the same meaning, `false` by default in the
 desktop and `true` in the extension, whose wide Graph view has always been one line
 ([D90](../08-decisions.md#d90--the-extension-does-what-gitardo-desktop-does-and-the-differences-left-are-settled-proposed)):
-only the views read it, and the engine nothing.
+only the views read it, and the engine nothing. `conflicts.aiHistory` is in both since milestone M56, off by default in
+both, and the engine reads it when it writes the question about a conflict
+([D98](../08-decisions.md#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed)).
 
 Only in the extension, and what becomes of each:
 
@@ -60,6 +62,7 @@ under the extension (`host` `"vscode"`).
 | `gitardo.commitFiles` | The extension's webviews. The desktop's `fileLayouts`. |
 | `gitardo.recentComparisons` | The extension. The engine's `compare.choose` takes them as an answer given before it asks (`answers.recent_comparisons(RECENT)`, `features/src/compare/choose.rs:18`), as the desktop gives them from `state.json`: the extension puts them in `answers` of `feature/run`. |
 | `gitardo.commitGraphDeclined` | The extension, since milestone M44: the roots of the repositories answered **Not for this repository** in the notice of git's commit-graph file (`upkeep.offer-commit-graph`). The desktop's `commitGraphDeclined` in `state.json`, by the folders of the main worktrees. |
+| `gitardo.aiHistoryAgreed` | The extension, since milestone M56: `true` once the user agreed to what is sent to the language model of the commits of the lines of a conflict (`ai.history-notice`). The desktop keeps the same as `aiHistoryAgreed` in `state.json`, for the user. |
 | `worktreeSetupOffered` | The extension, from `Settings` as `worktrees.setupOffered` (the desktop's `FeatureSettings::worktrees.setup_offered`), written on the follow-up the feature gives. |
 | `worktreeInputs` | The extension, carried out from `RememberInputs`. The desktop's `branchInputs` in `state.json`. |
 

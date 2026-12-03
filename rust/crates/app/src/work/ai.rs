@@ -45,6 +45,9 @@ pub const PIECE_INTERVAL: Duration = Duration::from_millis(120);
 pub enum AiWork {
     /// How to resolve one conflict (`ai.ask-conflict`).
     Conflict(ConflictRequest),
+    /// How to resolve one conflict, the question saying the commits of the lines of its sides, read on the thread of
+    /// the question, with `conflicts.aiHistory` on (`ai.conflict-history`).
+    ConflictWithHistory(ConflictRequest, Box<HistoryJob>),
     /// The message of a commit (`commit.draft-message`).
     Draft(DraftJob),
     /// How to do something with Gitardo (`help.ask`).
@@ -60,6 +63,48 @@ pub struct ExplainJob {
     pub folder: PathBuf,
     /// What is explained, and what is asked about it.
     pub target: model::explain::ExplainTarget,
+}
+
+/// What the commits of the lines of the two sides of a conflict are read from (`review.read-sides-blame`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryJob {
+    /// The top folder of the working tree.
+    pub folder: PathBuf,
+    /// The file in conflict, from the top of the working tree.
+    pub path: String,
+    /// The conflict.
+    pub conflict: model::review::ReviewConflict,
+    /// Where its lines are in the commits (`review.blame-places`).
+    pub places: model::review::BlamePlaces,
+    /// `blame.ignoreWhitespaceAndMoves`.
+    pub ignores_whitespace: bool,
+}
+
+/// The question about a conflict as it is sent: with what is said of the commits of the lines of its sides after
+/// its other parts, once they are read, when it is asked with them and a line has one.
+#[must_use]
+pub fn conflict_request(work: &AiWork) -> Option<ConflictRequest> {
+    match work {
+        AiWork::Conflict(request) => Some(request.clone()),
+        AiWork::ConflictWithHistory(request, job) => {
+            let blame = git::read::review::SidesBlameRequest {
+                path: &job.path,
+                conflict: &job.conflict,
+                places: &job.places,
+                whitespace: if job.ignores_whitespace {
+                    git::read::blame::Whitespace::IgnoredWithMoves
+                } else {
+                    git::read::blame::Whitespace::Counted
+                },
+            };
+            let history = engine::ai::history_of(&git::Git::new(&job.folder), &blame);
+            Some(match history {
+                Some(history) => request.clone().with_history(&history),
+                None => request.clone(),
+            })
+        }
+        AiWork::Draft(_) | AiWork::Help(_) => None,
+    }
 }
 
 /// What the message of a commit is drafted from: the diff is read on the thread of the question.
@@ -249,7 +294,7 @@ fn activity_words(work: &AiWork) -> Option<(&'static str, &'static str)> {
         AiWork::Draft(_) => Some((DRAFTING, DRAFTING_CAUSE)),
         AiWork::Help(_) => Some((ASKING_GITARDO, ASKING_GITARDO_CAUSE)),
         AiWork::Explain(_) => Some((EXPLAINING, EXPLAINING_CAUSE)),
-        AiWork::Conflict(_) => None,
+        AiWork::Conflict(_) | AiWork::ConflictWithHistory(..) => None,
     }
 }
 
@@ -397,6 +442,15 @@ fn work(asked: Prepared<'_>, model: &mut dyn LanguageModel, pieces: &mut dyn FnM
             None => Err(engine::ai::AiError::Cancelled),
         },
         AiWork::Conflict(request) => engine::ai::ask_conflict(model, request, pieces).map(AiReply::Conflict),
+        AiWork::ConflictWithHistory(..) => {
+            let Some(request) = conflict_request(work) else {
+                return Err(engine::ai::AiError::Cancelled.into());
+            };
+            if cancel.is_cancelled() {
+                return Err(engine::ai::AiError::Cancelled.into());
+            }
+            engine::ai::ask_conflict(model, &request, pieces).map(AiReply::Conflict)
+        }
         AiWork::Draft(job) => {
             let diff = draft_diff(job, cancel)?;
             let input = DraftInput {
