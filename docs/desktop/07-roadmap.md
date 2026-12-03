@@ -2449,10 +2449,61 @@ questions from Q1836, version 1.20.
 
 ## M58 — The checks and the review comments of a pull request
 
-For a repository on GitHub with a token: the state of the checks of a commit that has them, as a mark on its row and
-by name in its details; and the review comments of the pull request of the branch checked out, on the lines of the
-Diff page and of the page of a commit they are about, read only. GitLab where its API gives the same. Decision D100,
-questions from Q1846, version 1.21.
+Asked by the maintainer on 2026-12-03. For a repository whose main remote is on GitHub, once the pull requests are
+loaded: a commit that has checks on GitHub says how they went with a mark on its row, and its details list them by
+name; and the review comments of the pull request of the branch checked out are marked on the lines they are about,
+in the Diff page and in the page of a commit, each with what was said in a hint. Nothing is written to GitHub: no
+comment is posted, no check is run again
+([D100](../08-decisions.md#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed),
+Q1846–Q1855).
+
+Built in seven phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension. No test asks GitHub: the engine's answer a
+server of the test on 127.0.0.1 with recorded answers, as those of `github.read-pull-requests` do.
+
+1. **The checks of commits, read.** `engine::github::read_commit_checks`, beside `read_pull_requests`: one request
+   for up to 50 commits, the state GitHub gives each and its checks by name. Tests of the parser on recorded answers
+   (a check run of each conclusion, a commit status, a commit GitHub does not have), and of the request against the
+   server of the test: one `POST`, the token in a header only, a status that is not 2xx said. Cards:
+   `github.read-commit-checks`.
+2. **The mark and the names, in Gitardo Desktop.** `model::github::checks_to_ask` says which commits to ask for;
+   the store keeps the answers of the repository shown and sends one request at a time
+   (`app::store::checks`); `views::github::check_mark_view` on the rows of the timeline, on two lines and on one, and
+   `views::github::checks_in_details_view` in the inspector. Unit tests of what is asked; application tests with the
+   server of the test: the marks after the pull requests are loaded, nothing asked before, one request for the rows in
+   sight, a failure kept quiet; view snapshots of the mark and of the lines of the inspector in each theme. Cards:
+   `github.checks-to-ask`, `github.check-mark`, `github.checks-in-details`. `rust/README.md` and `rust/CHANGELOG.md`.
+3. **The review comments of a pull request, read and placed.** `engine::github::read_review_comments`: the threads
+   of one pull request, each with its file, its line, the text of that line and its comments, and the commits of the
+   pull request; `model::github::place_review_comments`: the threads that are on the lines of a file as a page shows
+   it. Tests of the parser on a recorded answer (a thread on each side, one outdated, one resolved), of the request,
+   and of the places as a table. Cards: `github.read-review-comments`, `github.place-review-comments`.
+4. **The comments on the lines, in Gitardo Desktop.** The store reads the threads of the pull request of the branch
+   checked out once a Diff page or the page of a commit is shown (`app::store::review_comments`);
+   `views::github::review_comments_view` marks the lines in both pages. Application tests with the server of the
+   test: the mark and its hint on a line of the working tree and on a line of a commit of the pull request, none on a
+   commit that is not of it, nothing asked while no such page is shown; view snapshots. Cards:
+   `github.review-comments`. `rust/README.md` and `rust/CHANGELOG.md`.
+5. **The engine answers, under the extension.** In the crate `server`, the reads
+   `read/github.read-commit-checks` and `read/github.read-review-comments`, with the token of VS Code's sign-in asked
+   without asking the user; version 1.21 of [the protocol](../transition/02-protocol.md). Tests of the server: the
+   host asked for the token of `github.com` with `ask` false, and no request with none. Cards:
+   `github.read-commit-checks` and `github.read-review-comments`, their **Extension** lines.
+6. **The marks and the hints, in the extension.** The mark on the rows of the graph (`CommitRows.tsx`) and the
+   checks in the details (`Detail.tsx`), asked by the graph for the rows it draws; the comments on the lines of the
+   diffs of the tab of a commit (`FileChanges.tsx`). Unit tests of what is asked and of the places, in TypeScript,
+   and steps of `test/e2e/suite.ts` that find no mark and no request without a sign-in. Cards: the seven of the
+   milestone Built in the extension. `extension/README.md` and `extension/CHANGELOG.md`.
+7. **GitLab.** The pipelines of commits and the discussions of a merge request, where its API gives the same:
+   `hosting.read-pipelines` and `hosting.read-discussions`, behind the same views. Cards written, Specified; built
+   when the phases before leave the time, and said under this heading when they do not.
+
+Exit: in both apps, in a repository on GitHub whose pull requests are loaded, a commit in sight that has checks shows
+whether they passed, failed or run, and selecting it lists them by name, each opening its page on GitHub; with the
+branch of an open pull request checked out, a line a review comment is about has a mark whose hint says who wrote
+what, in the Diff page and in the page of a commit in Gitardo Desktop and in the tab of a commit in the extension;
+nothing is asked of GitHub before the pull requests are loaded, no more than one request runs at a time, and what
+goes wrong is a line of the log; nothing is written to GitHub; every card of the milestone passes its tests.
 
 ## M59 — Staged changes put into the commits that last changed their lines
 
