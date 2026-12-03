@@ -122,7 +122,7 @@ pub fn file_revision(reading: &Reading<'_>, params: FileRevisionParams) -> Resul
 }
 
 /// Whether the blame leaves whitespace and moved lines to who wrote them, as `blame.ignoreWhitespaceAndMoves` says.
-fn whitespace(reading: &Reading<'_>) -> Whitespace {
+pub(super) fn whitespace(reading: &Reading<'_>) -> Whitespace {
     if reading.session.feature_settings().blame.ignores_whitespace {
         Whitespace::IgnoredWithMoves
     } else {

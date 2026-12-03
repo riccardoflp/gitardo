@@ -154,8 +154,10 @@ impl ReviewConflict {
             .map_or(self.span.start, |stretch| stretch.file_lines.start)
     }
 
-    /// Which of the lines of a side the first line between the markers is.
-    fn lines_above(&self) -> usize {
+    /// Which of the lines of a side the first line between the markers is: how many lines the stretch takes above
+    /// them.
+    #[must_use]
+    pub fn lines_above(&self) -> usize {
         self.span.start.saturating_sub(self.first_file_line())
     }
 }

@@ -209,6 +209,8 @@ Acceptance:
 - **Entry points**: none: used by `review.line-blame`.
 - **Reads**: `git blame --porcelain -L <first>,<last> [-w -M] <revision> -- <file>`: the file as the commit has it,
   by the name it has there; `-w -M` when `blame.ignoreWhitespaceAndMoves` is on.
+- **Extension**: the engine's, run by the read `read/review.line-blame` of the protocol (1.16), which answers its
+  lines with those of the conflict.
 
 Rules:
 

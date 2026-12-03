@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.15** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.16** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -177,6 +177,13 @@ request of the extension naming the repositories its views show. An older extens
 JSON-RPC has it, and never asks the request, so that nothing is looked at again; an older engine answers the request
 with the error of a method it does not have and sends no notification, which the extension takes as an engine that
 watches nothing.
+
+Version 1.16 adds what milestone M53
+([D95](../08-decisions.md#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed))
+needed for the hint of a line of a conflict: the read `read/review.line-blame`, in the table of the
+[reads](#reads), which answers the lines of one version of a conflict with who last changed each. An older extension
+never asks it; an older engine answers it with the error of a method it does not have, which the extension takes as
+no blame.
 
 ## Transport
 
@@ -542,6 +549,7 @@ change the repository and run at the same time as each other and as an operation
 | `read/compare.resolve-revision` | `{ revision }` | `{ commit: CommitId \| null }` | `compare.resolve-revision` |
 | `read/blame.read-line` | `{ path, line, contents: Bytes \| null }` | `BlameLine \| null` | `blame.read-line` |
 | `read/blame.read-file` | `{ path, revision: string \| null, contents: Bytes \| null }` | `(BlameLine \| null)[] \| null` | `blame.read-file` |
+| `read/review.line-blame` | `{ path, conflict, version: "current" \| "incoming" \| "base" }`: the file in conflict, the fingerprint of the conflict and the version of the file | `{ above: number, lines: { text, blame: BlameCommit \| null }[] }`: the lines of the conflict in that version, those of the stretch of the rules where they found it and those between the markers otherwise, each with the commit that last changed it in the commit of that version, null when the version is in no commit or the commit has the line otherwise; `above` is how many of them are before the first line between the markers, 0 for the base; no line when the file has no such conflict. One `git blame` each time it is asked | `review.line-blame`, `review.blame-places`, `blame.read-lines` (1.16) |
 | `read/file-history.read-names` | `{ path }` | `{ names: string[] }` | `file-history.read-names` |
 | `read/file-history.read-committed-lines` | `{ path, renamedFrom: string \| null, text, lines: LineRange }` | `CommittedLines` | `file-history.read-committed-lines` |
 | `read/reflog.read` | `{ reference: string, count: number }` | `ReflogPosition[]` | `reflog.read` |
@@ -1081,7 +1089,8 @@ The shapes of the reads (`protocol/src/reads/`), each from the engine's type it 
   `FilePatch = { path, originalPath, kind, hunks: { header, lines: { kind: "context" | "added" | "removed" |
   "noNewline", text, before: number | null, after: number | null }[] }[], added, removed, isBinary, isPastLimit }`.
 - **`BlameLine`**: `{ kind: "notCommitted" } | { kind: "committed", commit, author, authorTime, summary, previous:
-  { commit, path } | null }`.
+  { commit, path } | null }`. **`BlameCommit`**: its fields without `kind`: `{ commit, author, authorTime, summary,
+  previous }`.
 - **`LineRange`**: `{ start, end }`, from 1, the end in. **`CommittedLines`**: `{ kind: "inNoCommit" } | { kind:
   "committed", commit, path, lines: LineRange | null }`.
 - **`ReflogPosition`**: `{ commit, subject, selector, time }`.

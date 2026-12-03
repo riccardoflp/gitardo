@@ -12,6 +12,7 @@ mod graph;
 mod hosting;
 mod lfs;
 mod repository;
+mod review;
 mod tags;
 
 use std::fmt::Display;
@@ -100,6 +101,7 @@ fn read(reading: &Reading<'_>, method: &str, params: Value) -> Result<Value, Res
         methods::FILE_VIEW_REVISION => files::file_revision(reading, parameters(params)?),
         methods::BLAME_LINE => files::blame_line(reading, &parameters(params)?),
         methods::BLAME_FILE => files::blame_file(reading, parameters(params)?),
+        methods::REVIEW_LINE_BLAME => review::line_blame(reading, &parameters(params)?),
         methods::FILE_HISTORY_NAMES => files::names(reading, parameters(params)?),
         methods::FILE_HISTORY_COMMITTED_LINES => files::committed_lines(reading, parameters(params)?),
         methods::PREPARED_MESSAGE => files::prepared_message(reading),

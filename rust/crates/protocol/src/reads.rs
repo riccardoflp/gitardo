@@ -1,5 +1,6 @@
 //! The reads of version 1.4, from stage 5 of the transition, those of the graph that version 1.5 adds in stage 7, and
-//! `repo.watch-changes` with the pages of the commits sent as they are read, which version 1.8 adds in milestone M15:
+//! `repo.watch-changes` with the pages of the commits sent as they are read, which version 1.8 adds in milestone M15,
+//! and `review.line-blame`, which version 1.16 adds in milestone M53:
 //! every `read/<card>` of `docs/transition/02-protocol.md` (Reads), each with its parameters and its answer, and the
 //! conversion of the engine's types to their JSON. A read never changes the repository; the server answers each on a thread of its own.
 //!
@@ -16,6 +17,7 @@ mod graph;
 mod hosting;
 mod lfs;
 mod repository;
+mod review;
 mod tags;
 
 pub use bytes::{BytesJson, NotBase64};
@@ -54,6 +56,7 @@ pub use repository::{
     PatternTakeJson, PreparedMessageResult, PullRequestJson, PullRequestsJson, PullRequestsParams, ReflogParams,
     ReflogPositionJson, RemoteJson, SetupPreviewJson, SetupTakesParams, TakeRequestJson, TrackedJson, WorktreeParams,
 };
+pub use review::{BlamedLineJson, LineBlameJson, LineBlameParams, VersionNameJson};
 pub use tags::{RemoteTagsParams, TagComparisonJson, TagOnRemoteJson, TagStandingJson};
 
 use model::CommitId;
@@ -94,6 +97,8 @@ pub mod methods {
     pub const COMPARE_REVISION: &str = "read/compare.resolve-revision";
     /// `blame.read-line`: who last changed a line.
     pub const BLAME_LINE: &str = "read/blame.read-line";
+    /// `review.line-blame`: who last changed the lines of a conflict in one version of its file (1.16).
+    pub const REVIEW_LINE_BLAME: &str = "read/review.line-blame";
     /// `blame.read-file`: who last changed each line of a file.
     pub const BLAME_FILE: &str = "read/blame.read-file";
     /// `file-history.read-names`: every name a file had.
@@ -158,7 +163,7 @@ pub mod methods {
     pub const GRAPH_ROWS: &str = "read/graph.rows";
 
     /// Every read of version 1.13, in the order of the table of the protocol.
-    pub const ALL: [&str; 45] = [
+    pub const ALL: [&str; 46] = [
         GRAPH_COMMITS,
         GRAPH_POSITION,
         SEARCH_MATCHES,
@@ -204,6 +209,7 @@ pub mod methods {
         LFS_FILES,
         LFS_LOCKS,
         LFS_CONTENT,
+        REVIEW_LINE_BLAME,
     ];
 
     /// The host question `read/github.read-pull-requests` asks: the token of GitHub that VS Code keeps.

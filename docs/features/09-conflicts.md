@@ -1007,7 +1007,9 @@ Tells, for a line a conflict shows, which commit has it and at which line of the
 - **Function**: `model::review::blame_places(input) -> BlamePlaces`
 - **Uses**: the stretch of `conflicts.resolve-by-rules`, `review.proposal-lines`, `conflicts.side-names` (which
   operation stopped).
-- **Extension**: the engine's, asked with the blame itself through the read of `review.line-blame`.
+- **Extension**: the engine's, asked with the blame itself through the read `read/review.line-blame` of the protocol
+  (1.16): its answer has the lines of the conflict in one version, and how many of them are above the markers, from
+  which `spotOf` in `src/shared/lineBlame.ts` tells which of them a line shown is, as the engine does for the window.
 
 The commit of each version of a file in conflict:
 
