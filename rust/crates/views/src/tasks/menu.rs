@@ -1,7 +1,7 @@
 //! The context menu of a task of the Tasks tab (`tasks.view`): **Run**, **Stop**, **Restart**, **Add to group** with
 //! the groups of the repository and **New group…**, what moves a task of a group or takes it out of it
-//! (`tasks.edit-groups`), **Open in tasks.json** and **Copy command**; for a command of a new worktree, **Stop** and
-//! **Copy command**.
+//! (`tasks.edit-groups`), **Open in tasks.json**, **Copy command** and, while a bisect waits for an answer, **Bisect
+//! with this task** (`bisect.run`); for a command of a new worktree, **Stop** and **Copy command**.
 
 use model::tasks::{GroupsAction, Shift};
 use ui::{MenuEntry, MenuItem, Response, Ui};
@@ -32,6 +32,8 @@ enum TaskCommand {
     OpenAt,
     /// **Copy command**.
     Copy,
+    /// **Bisect with this task**.
+    Bisect,
 }
 
 /// An item, dimmed when what it does cannot be done now.
@@ -79,7 +81,12 @@ fn change(list: &TaskList, row: &TaskRow, command: TaskCommand) -> Option<Groups
             shift,
         }),
         TaskCommand::Remove => Some(GroupsAction::RemoveTask { group: group?, task }),
-        TaskCommand::Run | TaskCommand::Stop | TaskCommand::Restart | TaskCommand::OpenAt | TaskCommand::Copy => None,
+        TaskCommand::Run
+        | TaskCommand::Stop
+        | TaskCommand::Restart
+        | TaskCommand::OpenAt
+        | TaskCommand::Copy
+        | TaskCommand::Bisect => None,
     }
 }
 
@@ -116,6 +123,30 @@ pub(super) fn row_menu(
         command_menu(ui, response, (index, row))
     } else {
         task_menu(list, ui, response, (index, row, can_run))
+    }
+}
+
+/// The last entries of the menu of a task: **Open in tasks.json** for a task of that file, **Copy command**, and
+/// **Bisect with this task** while a bisect waits for an answer and the task can run.
+fn file_entries(entries: &mut Vec<MenuEntry<'_, TaskCommand>>, row: &TaskRow, is_test_offered: bool) {
+    if row.line.is_some() {
+        entries.push(MenuEntry::Item(icons::action(
+            icons::OPEN_FILE,
+            words::OPEN_IN_TASKS_FILE,
+            TaskCommand::OpenAt,
+        )));
+    }
+    entries.push(able(
+        icons::action(icons::COPY, words::COPY_COMMAND, TaskCommand::Copy),
+        !row.copied.is_empty(),
+    ));
+    if is_test_offered {
+        entries.push(MenuEntry::Separator);
+        entries.push(MenuEntry::Item(icons::action(
+            icons::BISECT,
+            words::BISECT_WITH_TASK,
+            TaskCommand::Bisect,
+        )));
     }
 }
 
@@ -158,23 +189,14 @@ fn task_menu(
     } else {
         entries.push(MenuEntry::Separator);
     }
-    if row.line.is_some() {
-        entries.push(MenuEntry::Item(icons::action(
-            icons::OPEN_FILE,
-            words::OPEN_IN_TASKS_FILE,
-            TaskCommand::OpenAt,
-        )));
-    }
-    entries.push(able(
-        icons::action(icons::COPY, words::COPY_COMMAND, TaskCommand::Copy),
-        !row.copied.is_empty(),
-    ));
+    file_entries(&mut entries, row, list.bisect == super::BisectOffer::Offered && can_run);
     let reference = row.reference.clone();
     let asked = match ui.context_menu(("task menu", index), response, &entries)? {
         TaskCommand::Run => TasksIntent::Run(reference),
         TaskCommand::Stop => TasksIntent::Stop(reference),
         TaskCommand::Restart => TasksIntent::Restart(reference),
         TaskCommand::OpenAt => TasksIntent::OpenAt(reference),
+        TaskCommand::Bisect => TasksIntent::Bisect(reference),
         TaskCommand::Copy => {
             ui.copy_to_clipboard(row.copied.clone());
             return None;

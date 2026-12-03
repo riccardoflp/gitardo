@@ -839,6 +839,11 @@ Acceptance:
 - [ ] Without a bisect, there is no banner.
 - [ ] Extension: with only a bad commit marked, the banner says *Bisect: mark a good commit to begin* and has **End**
       only.
+- [ ] With `A` good, `E` bad and no test running, **Run a test…** is before **Good**, and runs `bisect.run` on what
+      is checked out.
+- [ ] While a test runs it says *Bisect: the test is running on each commit · its output is in the log* and has
+      **Stop** alone, which asks to stop the operation running.
+- [ ] It is drawn with **Run a test…**, and while a test runs, in each theme.
 - [ ] Extension: while `bisect.run` runs, the banner says that the test is running and has **Show the log** and
       **Stop**, and neither **Good** nor **End**.
 

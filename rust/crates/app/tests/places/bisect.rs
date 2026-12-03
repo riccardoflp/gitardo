@@ -247,3 +247,198 @@ fn bisect_end__started_on_main_end_runs_git_bisect_reset_and_main_is_checked_out
     let (_, tree) = window.draw(&state, &[]);
     assert!(!has(&tree, Role::Button, words::END));
 }
+
+/// Reduces what the operation says until it ended, answering its question with a text and confirming its plan; the
+/// lines it wrote to the Command log while it ran, and the title of the plan it showed.
+fn test_until_ended(driver: &OperationsDriver, state: &mut State, answer: &str) -> (Vec<engine::LogEntry>, String) {
+    let (mut printed, mut title) = (Vec::new(), String::new());
+    loop {
+        match driver.next(state) {
+            Message::FeatureAsks(_) => {
+                let typed = Some(Answer::Text(answer.to_owned()));
+                driver.intent(state, Intent::Feature(FeatureIntent::Answer(typed)));
+            }
+            Message::FeatureConfirms(plan) => {
+                plan.title.as_str().clone_into(&mut title);
+                driver.intent(state, Intent::Feature(FeatureIntent::Confirm(true)));
+            }
+            Message::FeaturePrinted(lines) => printed.extend(lines),
+            Message::FeatureEnded { .. } => return (printed, title),
+            _ => {}
+        }
+    }
+}
+
+#[test]
+fn bisect_run__run_a_test_asks_the_test_shows_the_plan_and_the_first_bad_commit_is_said_and_selected() {
+    let (repository, hashes) = five_commits();
+    let (a, c, e) = (at(&hashes, 'A'), at(&hashes, 'C'), at(&hashes, 'E'));
+    bisect(&repository, &["start", e.as_str(), a.as_str()]);
+    let mut state = showing(repository.path().to_path_buf());
+    let mut window = Window::new(ThemeName::Dark, WIDE);
+    let driver = OperationsDriver::new();
+    let run = window.click(&state, Role::Button, words::RUN_TEST);
+    assert_eq!(
+        run,
+        [Intent::Feature(FeatureIntent::Run(
+            FeatureId("bisect.run"),
+            Target::Head
+        ))]
+    );
+    for intent in run {
+        driver.intent(&mut state, intent);
+    }
+    // `c.txt` is there from C on: the test fails from C on.
+    let (printed, title) = test_until_ended(&driver, &mut state, "test ! -f c.txt");
+    assert_eq!(title, "Bisect with `test ! -f c.txt`");
+    let step = "git bisect run sh -c \"test ! -f c.txt\"";
+    assert!(
+        printed.iter().any(|entry| entry.line == step),
+        "the step is in the log while it runs: {printed:?}"
+    );
+    assert!(
+        printed.iter().any(|entry| entry.kind == engine::LogKind::Output),
+        "{printed:?}"
+    );
+    assert_eq!(logged(&state), [step]);
+    let (shown, tree) = window.draw(&state, &[]);
+    super::pointer::apply(&mut state, shown);
+    assert!(says(&tree, &words::first_bad(c.short(), "Add c")));
+    assert!(has(&tree, Role::Button, words::END_BISECT));
+    assert_eq!(
+        state.timeline.selected,
+        Some(views::graph::Selected::Commit(c)),
+        "the first bad commit is selected in the timeline"
+    );
+}
+
+#[test]
+fn bisect_run__stop_while_the_test_runs_says_it_was_stopped_and_the_banner_asks_again() {
+    let (repository, hashes) = five_commits();
+    bisect(
+        &repository,
+        &["start", at(&hashes, 'E').as_str(), at(&hashes, 'A').as_str()],
+    );
+    let tested = head(&repository);
+    let mut state = showing(repository.path().to_path_buf());
+    let mut window = Window::new(ThemeName::Dark, WIDE);
+    let driver = OperationsDriver::new();
+    driver.intent(
+        &mut state,
+        Intent::Feature(FeatureIntent::Run(FeatureId("bisect.run"), Target::Head)),
+    );
+    // The test runs once git said so in the log.
+    loop {
+        match driver.next(&mut state) {
+            Message::FeatureAsks(_) => {
+                let typed = Some(Answer::Text(String::from("sleep 30")));
+                driver.intent(&mut state, Intent::Feature(FeatureIntent::Answer(typed)));
+            }
+            Message::FeatureConfirms(_) => driver.intent(&mut state, Intent::Feature(FeatureIntent::Confirm(true))),
+            Message::FeaturePrinted(lines) if lines.iter().any(|line| line.kind == engine::LogKind::Output) => break,
+            Message::FeatureEnded { ended, .. } => panic!("the test ended by itself: {ended:?}"),
+            _ => {}
+        }
+    }
+    let (_, tree) = window.draw(&state, &[]);
+    assert!(says(&tree, words::TESTING));
+    for gone in [words::GOOD, words::END, words::RUN_TEST] {
+        assert!(!has(&tree, Role::Button, gone), "{gone}");
+    }
+    let started = std::time::Instant::now();
+    let stop = window.click(&state, Role::Button, words::STOP);
+    assert_eq!(stop, [Intent::Feature(FeatureIntent::Stop)]);
+    give_until_ended(&driver, &mut state, stop);
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(10),
+        "stopped at once"
+    );
+    assert_eq!(head(&repository), tested, "the commit being tested stays checked out");
+    let (_, tree) = window.draw(&state, &[]);
+    assert!(says(&tree, words::TEST_STOPPED));
+    assert!(says(&tree, &words::test(tested.short(), 4)));
+    assert!(has(&tree, Role::Button, words::GOOD));
+    assert!(has(&tree, Role::Button, words::RUN_TEST));
+}
+
+#[test]
+fn bisect_run__bisect_with_a_test_on_a_commit_starts_the_bisect_and_shows_stop_from_its_first_commit() {
+    let (repository, hashes) = five_commits();
+    let (a, c, e) = (at(&hashes, 'A'), at(&hashes, 'C'), at(&hashes, 'E'));
+    let mut state = showing(repository.path().to_path_buf());
+    let driver = OperationsDriver::new();
+    driver.intent(
+        &mut state,
+        Intent::Feature(FeatureIntent::RunWith(
+            FeatureId("bisect.run"),
+            Target::Commit(e.clone()),
+            Answers::new().with(AnswerKey("good"), Answer::Text(a.as_str().to_owned())),
+        )),
+    );
+    let mut is_stop_shown = false;
+    loop {
+        match driver.next(&mut state) {
+            Message::FeatureAsks(_) => {
+                let typed = Some(Answer::Text(String::from("test ! -f c.txt")));
+                driver.intent(&mut state, Intent::Feature(FeatureIntent::Answer(typed)));
+            }
+            Message::FeatureConfirms(_) => {
+                driver.intent(&mut state, Intent::Feature(FeatureIntent::Confirm(true)));
+                // No bisect was read yet, and the banner is there with Stop.
+                let (_, tree) = Window::new(ThemeName::Dark, WIDE).draw(&state, &[]);
+                is_stop_shown = says(&tree, words::TESTING) && has(&tree, Role::Button, words::STOP);
+            }
+            Message::FeatureEnded { .. } => break,
+            _ => {}
+        }
+    }
+    assert!(is_stop_shown);
+    assert_eq!(
+        logged(&state),
+        [
+            String::from("git bisect start"),
+            format!("git bisect bad {e}"),
+            format!("git bisect good {a}"),
+            String::from("git bisect run sh -c \"test ! -f c.txt\""),
+        ]
+    );
+    assert_eq!(state.timeline.selected, Some(views::graph::Selected::Commit(c)));
+}
+
+#[test]
+fn bisect_banner__it_is_drawn_with_run_a_test_and_while_a_test_runs_in_each_theme() {
+    let (repository, hashes) = five_commits();
+    bisect(
+        &repository,
+        &["start", at(&hashes, 'E').as_str(), at(&hashes, 'A').as_str()],
+    );
+    let mut state = showing(repository.path().to_path_buf());
+    for (theme, name) in [
+        (ThemeName::Dark, "dark"),
+        (ThemeName::Light, "light"),
+        (ThemeName::HighContrastDark, "high-contrast-dark"),
+        (ThemeName::HighContrastLight, "high-contrast-light"),
+    ] {
+        state.operations.running = None;
+        state.is_operation_running = false;
+        let mut window = Window::new(theme, WIDE);
+        let (_, tree) = window.draw(&state, &[]);
+        let banner = super::pointer::bounds(&tree, Role::Group, words::BANNER);
+        let run = super::pointer::bounds(&tree, Role::Button, words::RUN_TEST);
+        let good = super::pointer::bounds(&tree, Role::Button, words::GOOD);
+        assert!(run.right() <= good.x, "Run a test… is before Good: {run:?} {good:?}");
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a few pixels")]
+        let height = banner.bottom().ceil() as u32;
+        window.assert_top_snapshot(&format!("bisect-banner-test-{name}"), height);
+        state.operations.running = Some(app::store::feature::Running {
+            feature: FeatureId("bisect.run"),
+            asking: None,
+            title: Some(String::from("Bisect with `make test`")),
+            then: None,
+        });
+        state.is_operation_running = true;
+        let (_, tree) = window.draw(&state, &[]);
+        assert!(has(&tree, Role::Button, words::STOP));
+        window.assert_top_snapshot(&format!("bisect-banner-testing-{name}"), height);
+    }
+}

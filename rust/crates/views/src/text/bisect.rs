@@ -29,6 +29,21 @@ pub const BAD_TOOLTIP: &str = "git bisect bad";
 pub const SKIP: &str = "Skip";
 /// The tooltip of **Skip**.
 pub const SKIP_TOOLTIP: &str = "git bisect skip: this commit cannot be tested";
+/// **Run a test…** in the banner (`bisect.run`).
+pub const RUN_TEST: &str = "Run a test\u{2026}";
+/// The tooltip of **Run a test…**.
+pub const RUN_TEST_TOOLTIP: &str = "git bisect run";
+/// **Bisect with a test…** in the menu of a commit while no bisect is under way (`bisect.run`).
+pub const BISECT_WITH_TEST: &str = "Bisect with a test\u{2026}";
+/// The banner while a test of `bisect.run` runs.
+pub const TESTING: &str = "Bisect: the test is running on each commit \u{b7} its output is in the log";
+/// **Stop** in the banner while a test runs.
+pub const STOP: &str = "Stop";
+/// The tooltip of **Stop**.
+pub const STOP_TOOLTIP: &str = "Ends the test. The bisect stays where it is.";
+/// What is said once a test was stopped.
+pub const TEST_STOPPED: &str =
+    "The test was stopped. The bisect is where it stopped: answer for the commit checked out, or run a test again.";
 /// **Show** in the banner once the first bad commit is found.
 pub const SHOW: &str = "Show";
 /// **End** in the banner (`bisect.end`).

@@ -184,6 +184,18 @@ pub struct TaskList {
     pub running: usize,
     /// How many tasks run, while closing a tab or the window asks about them.
     pub closing: Option<usize>,
+    /// Whether a bisect waits for an answer, so that a task can be its test (`bisect.run`).
+    pub bisect: BisectOffer,
+}
+
+/// Whether the menu of a task offers it as the test of a bisect (`bisect.run`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum BisectOffer {
+    /// No bisect waits for an answer.
+    #[default]
+    NotOffered,
+    /// A bisect has a good and a bad commit, and waits for an answer.
+    Offered,
 }
 
 /// What the Tasks tab of the bottom panel shows.
@@ -206,6 +218,8 @@ pub enum TasksIntent {
     Restart(TaskReference),
     /// **Stop** on a row or in its menu.
     Stop(TaskReference),
+    /// **Bisect with this task** in the menu of a task: the task is the test of the bisect under way (`bisect.run`).
+    Bisect(TaskReference),
     /// A change of the groups: one made, renamed, deleted or moved, a task put in one, moved in it or taken out.
     Groups(GroupsAction),
     /// **Run all** on a group, by its name.

@@ -2513,6 +2513,14 @@ show: show where
 Goes back to where the bisect started.
 Entry points: **End** in the banner (tooltip `git bisect reset`); **End bisect** in the message that names the first bad commit.
 Offered when: a bisect is under way.
+@card desktop bisect.run
+title: Run a test at each commit of a bisect
+place: the Files page
+show: show where
+Has git test each commit by itself with a command, until it names the first bad one: `git bisect run`.
+Entry points: **Run a test…** in the banner of `bisect.banner`; **Bisect with a test…** in the context menu of a commit; **Bisect with this task** in the context menu of a task of the Tasks tab (`tasks.view`).
+Offered when: **Run a test…** and **Bisect with this task**, while a bisect is under way with a good and a bad commit marked, the first bad one not found yet, and no operation runs; **Bisect with a test…**, while no bisect and no merge, rebase, cherry-pick, revert or patch is under way, beside the entries of `bisect.start`.
+Refuses: with no bisect under way and no commit to start from, *No bisect is in progress.*; during a bisect without a good and a bad commit, *Mark a good and a bad commit first.*; once one commit is left, *The bisect found the first bad commit already.*; while another operation is under way, as `bisect.start`; with changes of tracked files not committed, *Commit or stash your changes first: the test judges each commit as git checks it out.*; a name git knows no commit by, *Git knows no commit named `<name>`.*; a good commit that is not an ancestor of the bad one, *`<name>` is not before `<short>`: the good commit has to be an ancestor of the bad one.*; a task that cannot be a test, with what `bisect.test-of-task` says; a task in a folder not trusted, *Tasks run commands of the repository: trust this folder to run them.*
 @card desktop bisect.test-of-task
 title: The test a task is
 place: the Files page

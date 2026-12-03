@@ -310,6 +310,9 @@ pub enum Message {
     FeatureAsks(Box<model::contract::Question>),
     /// The operation running shows its plan before it runs it (`preview.confirm`).
     FeatureConfirms(Box<model::contract::Plan>),
+    /// The operation running wrote lines to the Command log while a step of it runs, as that step prints
+    /// (`log.record`).
+    FeaturePrinted(Vec<engine::LogEntry>),
     /// The operation running ended, with the lines its engine logged.
     FeatureEnded {
         /// How it ended.

@@ -25,7 +25,7 @@ mod shown;
 pub use after_read::after_read;
 use carry_out::carry_out;
 pub use said::Said;
-pub use shown::{plan_shown, question_state, said_state};
+pub use shown::{bisect_banner, plan_shown, question_state, said_state};
 
 /// What is answered to the operation running.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,6 +57,11 @@ pub enum Ended {
     Refused(Text, Option<(FeatureId, Text)>),
     /// The user backed out of a question, or did not run the plan shown: nothing ran.
     BackedOut,
+    /// It was stopped while a step of its plan ran: the step was ended, and no step after it ran.
+    Stopped {
+        /// The title of the plan.
+        title: String,
+    },
     /// A step failed, or a read it needed: what it was, and what git or the system said.
     Failed {
         /// What was being done: the title of the plan, or the operation.
@@ -115,6 +120,8 @@ pub struct Operations {
     pub autostash_before: Option<Vec<model::state::Stash>>,
     /// Whether to tell, once the repository is read again after an answer to a bisect, the first bad commit it found.
     pub check_bisect: bool,
+    /// Whether the first bad commit told is also selected in the timeline: after a test of `bisect.run`.
+    pub show_first_bad: bool,
     /// The local branches with an upstream before a fetch, each with how many commits it has that its upstream has not,
     /// to tell once the repository is read again which upstream was force pushed (`range-diff.compare`).
     pub ahead_before: Option<Vec<(String, String, u32)>>,
@@ -153,6 +160,7 @@ pub fn reduce(state: &mut State, intent: FeatureIntent) -> Vec<Effect> {
             }
             reply(state, Reply::Confirm(false))
         }
+        FeatureIntent::Stop => stop(state),
         FeatureIntent::Dismiss => {
             state.operations.said = None;
             Vec::new()
@@ -275,6 +283,20 @@ pub fn run_in(
     }]
 }
 
+/// Stops the operation running, once it runs its plan: one that asks or shows its plan is answered instead.
+fn stop(state: &State) -> Vec<Effect> {
+    let is_running_plan = state
+        .operations
+        .running
+        .as_ref()
+        .is_some_and(|running| running.asking.is_none());
+    if is_running_plan {
+        vec![Effect::StopFeature]
+    } else {
+        Vec::new()
+    }
+}
+
 /// What the operation running shows, when it shows something.
 fn asking(state: &mut State) -> Option<&mut Asking> {
     state.operations.running.as_mut()?.asking.as_mut()
@@ -347,6 +369,7 @@ pub fn ended(state: &mut State, ended: Ended, log: Vec<LogEntry>) -> Vec<Effect>
     let then = running.as_ref().and_then(|running| running.then.clone());
     let feature = running.map(|running| running.feature);
     state.is_operation_running = false;
+    state.operations.show_first_bad = feature == Some(FeatureId("bisect.run"));
     let log_at = said::append_log(state, log);
     super::tasks_tab::operation_ended(state, feature);
     let mut effects = super::review::ended(state, feature, matches!(ended, Ended::Ran { .. }));
@@ -401,18 +424,12 @@ pub(super) fn ended_as_said(state: &mut State, (ended, feature): (Ended, Option<
             state.compares.changing = None;
             effects
         }
-        Ended::Refused(reason, offer) => {
-            state.compares.changing = None;
-            state.operations.said = Some(Said {
-                offer: offer.map(|(feature, label)| (feature, label.as_str().to_owned())),
-                ..Said::new(reason.as_str().to_owned(), true)
-            });
-            Vec::new()
-        }
+        Ended::Refused(reason, offer) => refused(state, &reason, offer),
         Ended::BackedOut => {
             state.compares.changing = None;
             Vec::new()
         }
+        Ended::Stopped { title } => stopped(state, &title, feature),
         Ended::Failed {
             title,
             said,
@@ -429,6 +446,28 @@ pub(super) fn ended_as_said(state: &mut State, (ended, feature): (Ended, Option<
             effects
         }
     }
+}
+
+/// An operation that refused to run says why, with what it offers to do instead.
+fn refused(state: &mut State, reason: &Text, offer: Option<(FeatureId, Text)>) -> Vec<Effect> {
+    state.compares.changing = None;
+    state.operations.said = Some(Said {
+        offer: offer.map(|(feature, label)| (feature, label.as_str().to_owned())),
+        ..Said::new(reason.as_str().to_owned(), true)
+    });
+    Vec::new()
+}
+
+/// An operation stopped while it ran says so, a test of `bisect.run` in its own words, and the repository is read
+/// again, since the steps before the one stopped ran.
+fn stopped(state: &mut State, title: &str, feature: Option<FeatureId>) -> Vec<Effect> {
+    let said = if feature == Some(FeatureId("bisect.run")) {
+        views::text::bisect::TEST_STOPPED.to_owned()
+    } else {
+        words::stopped(title)
+    };
+    state.operations.said = Some(Said::new(said, false));
+    reads::asked(state, ReadCause::OperationEnded)
 }
 
 /// What the last offer among the follow-ups of an operation that ran offers, with the words of its button.

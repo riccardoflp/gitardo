@@ -68,6 +68,8 @@ pub enum Effect {
     },
     /// Gives the operation running what the user answered.
     ReplyToFeature(super::feature::Reply),
+    /// Stops the operation running: the step it runs is ended with what it started (`bisect.run`).
+    StopFeature,
     /// Puts text on the clipboard of the system: the URL of a remote (`remote.manage`).
     CopyText(String),
     /// Opens a folder in a new window of Gitardo Desktop, as a repository of its own

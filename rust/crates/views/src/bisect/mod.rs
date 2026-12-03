@@ -29,6 +29,8 @@ pub struct BisectBanner<'a> {
     pub head: Option<&'a CommitId>,
     /// Whether an operation runs: the answers wait for it.
     pub is_running: bool,
+    /// Whether the operation running is a test of `bisect.run`, which **Stop** ends.
+    pub is_testing: bool,
 }
 
 /// What the banner says the bisect needs next.
@@ -42,6 +44,8 @@ pub enum BannerSays {
     Test(String),
     /// The first bad commit is found.
     Found(CommitId),
+    /// A test of `bisect.run` is running.
+    Testing,
 }
 
 impl BisectBanner<'_> {
@@ -49,6 +53,9 @@ impl BisectBanner<'_> {
     #[must_use]
     pub fn says(&self) -> BannerSays {
         let bisect = self.bisect;
+        if self.is_testing {
+            return BannerSays::Testing;
+        }
         match (&bisect.bad, bisect.good.is_empty(), bisect.remaining) {
             (None, _, _) => BannerSays::MarkBad,
             (Some(_), true, _) => BannerSays::MarkGood,
@@ -62,8 +69,8 @@ impl BisectBanner<'_> {
 }
 
 /// The banner of a bisect, over the rectangle its caller clipped it to, above the commits: after a search icon, what
-/// the bisect needs next; **Good**, **Bad** and **Skip** while commits are left to test; **Show** once the first bad
-/// commit is found; and **End**, always.
+/// the bisect needs next; **Run a test…**, **Good**, **Bad** and **Skip** while commits are left to test; **Show**
+/// once the first bad commit is found; and **End**. While a test runs it says so, and has **Stop** alone.
 ///
 /// Feature: bisect.banner
 pub fn banner_view(state: &BisectBanner<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
@@ -104,15 +111,21 @@ pub fn banner_view(state: &BisectBanner<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
             BannerSays::MarkGood => words::MARK_GOOD_TO_BEGIN.to_owned(),
             BannerSays::Test(said) => said.clone(),
             BannerSays::Found(commit) => words::found(commit.short()),
+            BannerSays::Testing => words::TESTING.to_owned(),
         };
         let _ = ui.label(parts.rest(), &Label::new(&said));
     });
     intents
 }
 
-/// The buttons of the banner, from the right: **End**, then **Good**, **Bad** and **Skip** while commits are left to
-/// test and no operation runs, or **Show** once the first bad commit is found.
+/// The buttons of the banner, from the right: **End**, then **Skip**, **Bad**, **Good** and **Run a test…** while
+/// commits are left to test and no operation runs, or **Show** once the first bad commit is found; **Stop** alone
+/// while a test runs.
 fn buttons(says: &BannerSays, is_running: bool) -> Vec<(&'static str, Option<&'static str>, Intent)> {
+    if *says == BannerSays::Testing {
+        let stop = Intent::Feature(FeatureIntent::Stop);
+        return vec![(words::STOP, Some(words::STOP_TOOLTIP), stop)];
+    }
     let mut buttons = vec![(
         words::END,
         Some(words::END_TOOLTIP),
@@ -128,11 +141,13 @@ fn buttons(says: &BannerSays, is_running: bool) -> Vec<(&'static str, Option<&'s
                 let answers = Answers::new().with(ANSWER, Answer::Choice(word.to_owned()));
                 buttons.push((label, Some(tooltip), run(FeatureId("bisect.answer"), answers)));
             }
+            let test = run(FeatureId("bisect.run"), Answers::new());
+            buttons.push((words::RUN_TEST, Some(words::RUN_TEST_TOOLTIP), test));
         }
         BannerSays::Found(commit) => {
             buttons.push((words::SHOW, None, Intent::Graph(GraphIntent::GoTo(commit.clone()))));
         }
-        BannerSays::Test(_) | BannerSays::MarkBad | BannerSays::MarkGood => {}
+        BannerSays::Test(_) | BannerSays::MarkBad | BannerSays::MarkGood | BannerSays::Testing => {}
     }
     buttons
 }

@@ -34,6 +34,9 @@ pub enum FeatureIntent {
     Answer(Option<Answer>),
     /// The plan shown is to run, or not.
     Confirm(bool),
+    /// Stop the operation running: the step it runs is ended with what it started, and no step after it starts
+    /// (`bisect.run`).
+    Stop,
     /// Put away what was said once the operation ended.
     Dismiss,
     /// What was said was drawn, or the pointer was on it, at this moment counted from when the window opened: what

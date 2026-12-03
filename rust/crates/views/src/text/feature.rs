@@ -23,6 +23,12 @@ pub fn failed(title: &str, said: &str) -> String {
     }
 }
 
+/// What is said once an operation was stopped while it ran.
+#[must_use]
+pub fn stopped(title: &str) -> String {
+    format!("{title} was stopped.")
+}
+
 /// What is said once an operation ran and said nothing of its own.
 #[must_use]
 pub fn done(title: &str) -> String {

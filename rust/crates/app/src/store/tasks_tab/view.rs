@@ -359,6 +359,13 @@ pub fn task_list(state: &State) -> TaskList {
         return list;
     };
     list.is_read = tab.read.is_some();
+    let waits = state
+        .shown_read()
+        .and_then(|read| read.state.bisect.as_ref())
+        .is_some_and(|bisect| bisect.bad.is_some() && !bisect.good.is_empty() && bisect.remaining != Some(1));
+    if waits && !state.is_operation_running {
+        list.bisect = views::tasks::BisectOffer::Offered;
+    }
     list.rows = rows(tab);
     list.search.clone_from(&tab.search);
     list.width = tab.width;

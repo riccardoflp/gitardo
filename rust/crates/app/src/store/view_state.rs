@@ -312,11 +312,7 @@ impl ViewData {
                 }),
                 search: Box::new((search_view::search_box(state), search_view::list_mode(state))),
                 conflicts: super::conflicts::banner_state(state, read).map(Box::new),
-                bisect: read.state.bisect.as_ref().map(|bisect| views::bisect::BisectBanner {
-                    bisect,
-                    head: read.state.head.commit.as_ref(),
-                    is_running: state.is_operation_running,
-                }),
+                bisect: super::feature::bisect_banner(state, read),
                 worktree: super::worktrees::banner_state(state, read),
                 beside: None,
             },

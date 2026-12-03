@@ -50,3 +50,37 @@ pub fn said_state(state: &State) -> Option<SaidState<'_>> {
         shown_at: said.shown_at,
     })
 }
+
+/// The bisect a run that starts it shows until the repository is read with it: nothing marked yet.
+static NOT_READ_YET: model::bisect::Bisect = model::bisect::Bisect {
+    bad: None,
+    good: Vec::new(),
+    skipped: Vec::new(),
+    remaining: None,
+};
+
+/// Whether the operation running is a test of `bisect.run` that runs: its plan was shown and agreed to.
+fn is_testing(state: &State) -> bool {
+    state.operations.running.as_ref().is_some_and(|running| {
+        running.feature == model::contract::FeatureId("bisect.run")
+            && running.asking.is_none()
+            && running.title.is_some()
+    })
+}
+
+/// The banner of the bisect of the repository shown (`bisect.banner`): while a bisect is under way, and while a test of
+/// `bisect.run` runs, also one that starts the bisect, so that **Stop** is there from its first commit.
+#[must_use]
+pub fn bisect_banner<'a>(
+    state: &'a State,
+    read: &'a crate::store::RepositoryRead,
+) -> Option<views::bisect::BisectBanner<'a>> {
+    let is_testing = is_testing(state);
+    let bisect = read.state.bisect.as_ref().or(is_testing.then_some(&NOT_READ_YET))?;
+    Some(views::bisect::BisectBanner {
+        bisect,
+        head: read.state.head.commit.as_ref(),
+        is_running: state.is_operation_running,
+        is_testing,
+    })
+}

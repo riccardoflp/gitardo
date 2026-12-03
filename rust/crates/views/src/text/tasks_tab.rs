@@ -58,6 +58,8 @@ pub const REMOVE_FROM_GROUP: &str = "Remove from group";
 pub const OPEN_IN_TASKS_FILE: &str = "Open in tasks.json";
 /// Copies the command of a task.
 pub const COPY_COMMAND: &str = "Copy command";
+/// **Bisect with this task** in the menu of a task, while a bisect waits for an answer (`bisect.run`).
+pub const BISECT_WITH_TASK: &str = "Bisect with this task";
 /// What a row says of a task that was stopped.
 pub const STOPPED: &str = "stopped";
 /// What a row says of a task that waits for those it depends on.
