@@ -58,14 +58,18 @@ and its result after: what git printed once it succeeded, or what went wrong.
   succeeded is followed by what git printed, on its output then on its error output, a line each, as a terminal leaves
   it (of its progress, the last line), at `info` like the step: the hint of a push and the link to open a pull request,
   what a pull or an autostash did ([D11](../transition/04-differences.md#d11-the-log-keeps-no-output-of-commands-that-succeeded-nor-what-was-given-on-standard-input)).
-  A failed step is followed by what git or the system said.
+  A failed step is followed by what git or the system said. A step that is told as it prints, `git bisect run`
+  (`bisect.run`), has each line git and the command it runs write, on either output, under it as it comes, and whoever
+  follows the log gets the lines written so far and then each of them at once, not once the plan ended
+  ([D102](../08-decisions.md#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed)).
 - **Danger**: None
 - **Undo**: Not applicable.
 - **Settings**: `log.level` (`info` or `debug`): at `debug`, the reads are logged too, with how long each took.
 - **Extension**: the engine sends each line in `log/line` (protocol 1.13 for the kinds `input` and `output`), and the
   extension writes it in the **Gitardo** output channel (`EngineClient.logLine` in `src/engine/client.ts`): a step as
   `> <command>`, then what it was given and what git printed as they are, at info; a failure as an error and a warning
-  as a warning. The desktop's Command log draws what a step was given and printed muted, under it.
+  as a warning. The desktop's Command log draws what a step was given and printed muted, under it. The lines of a
+  step told as it prints are sent as they are written, before the answer of its `feature/run` (protocol 1.23).
 
 Acceptance:
 
@@ -79,6 +83,8 @@ Acceptance:
 - [ ] A step that fails and that the plan gets past, as a cherry-pick that changes nothing is skipped, has what git said
   under it as a warning, not as an error.
 - [ ] A token or a key never appears in the log, also when a request to GitHub or to the AI provider fails.
+- [ ] The lines a step told as it prints writes are in the log under it in their order, a line cut between two
+  reads of its output written whole, and whoever follows the log is given the step and each line before the step ends.
 
 ### `log.show` — Show the command log
 

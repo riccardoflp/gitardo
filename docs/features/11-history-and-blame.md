@@ -814,19 +814,22 @@ Says what the bisect needs next, and takes the answer for the commit checked out
 - **Function**: `views::bisect::banner_view(state, ui) -> Vec<Intent>`
 - **Entry points**: above the commits of the timeline, while a bisect is under way.
 - **Offered when**: `bisect.read` gives a bisect.
-- **Uses**: `bisect.read`, `bisect.answer`, `bisect.end`.
+- **Uses**: `bisect.read`, `bisect.answer`, `bisect.end`, `bisect.run`.
 - **Extension**: `BisectBanner` (`src/webview/BisectBanner.tsx`), in the Graph view, in the panel or an editor tab, and
-  in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only.
+  in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only. While a test
+  runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**.
 
 What it says, after a search icon:
 
 - no bad commit marked: *Bisect: mark a bad commit to begin*;
 - a bad one and no good one: *Bisect: mark a good commit to begin*;
 - both, more than one commit left: *Bisect: test `<short hash of HEAD>` · N commits can still be the first bad one*,
-  with **Good**, **Bad** and **Skip**;
-- one commit left: *Bisect: the first bad commit is `<short>`*, with **Show**, which selects it in the timeline.
+  with **Good**, **Bad** and **Skip**, and **Run a test…** (tooltip `git bisect run`), which runs `bisect.run`;
+- one commit left: *Bisect: the first bad commit is `<short>`*, with **Show**, which selects it in the timeline;
+- while a test of `bisect.run` runs, whatever is marked: *Bisect: the test is running on each commit · its output is
+  in the log*, with **Stop** (tooltip *Ends the test. The bisect stays where it is.*) and no other button.
 
-**End** is always there.
+**End** is always there, but while a test runs.
 
 Acceptance:
 
@@ -836,6 +839,8 @@ Acceptance:
 - [ ] Without a bisect, there is no banner.
 - [ ] Extension: with only a bad commit marked, the banner says *Bisect: mark a good commit to begin* and has **End**
       only.
+- [ ] Extension: while `bisect.run` runs, the banner says that the test is running and has **Show the log** and
+      **Stop**, and neither **Good** nor **End**.
 
 ### `bisect.marks` — The marks of a bisect in the timeline
 
@@ -886,3 +891,117 @@ Acceptance:
 - [ ] After **End**, **Start bisect: …** is offered again in the context menu of a commit.
 - [ ] Extension: **Gitardo: End Bisect** in the Command Palette does what **End** does; with no bisect under way it says
       *No bisect is in progress.*
+
+### `bisect.run` — Run a test at each commit of a bisect
+
+Has git test each commit by itself with a command, until it names the first bad one: `git bisect run`
+([D102](../08-decisions.md#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed)).
+
+- **Kind**: Operation
+- **Function**: `features::bisect::run(context, answers) -> Outcome`
+- **Entry points**: **Run a test…** in the banner of `bisect.banner`; **Bisect with a test…** in the context menu of a
+  commit; **Bisect with this task** in the context menu of a task of the Tasks tab (`tasks.view`).
+- **Offered when**: **Run a test…** and **Bisect with this task**, while a bisect is under way with a good and a bad
+  commit marked, the first bad one not found yet, and no operation runs; **Bisect with a test…**, while no bisect and
+  no merge, rebase, cherry-pick, revert or patch is under way, beside the entries of `bisect.start`.
+- **Asks**: on a commit with no bisect under way, **The last commit known to be good**, a tag, a branch or a hash
+  (`v1.2.0` in the empty box), with *`<short>` is the bad one: git tests the commits between the two.* Then, unless a
+  task is the test, **The test to run at each commit** (`npm test` in the empty box), with *A command for `sh`, run
+  in `<folder>`. Exit code 0 marks a commit good, 125 skips it, any other from 1 to 127 marks it bad.* Neither takes
+  an empty answer.
+- **Reads**: with the name of a good commit, the commit it stands for (`search.read-revision`), and whether it is an
+  ancestor of the bad one (`git merge-base --is-ancestor`).
+- **Plan**: `git bisect run sh -c <command>`, in the folder of the worktree; started on a commit, after `git bisect
+  start`, `git bisect bad <hash>` and `git bisect good <hash of the good one>`. The title is *Bisect with
+  `<command>`*. The engine runs the step as it prints (`log.record`): every line git and the test write is in the log
+  as it comes.
+- **Danger**: Confirm, because it runs `<command>` at every commit git checks out: the plan is shown before it runs
+  whatever `commandPreview` says, with *It runs `<command>` at every commit git checks out.*
+- **Undo**: not by Undo (*End the bisect first.*); **End** (`bisect.end`) goes back to where the bisect started.
+- **After**: the message of `bisect.mark` that names the first bad commit, which is selected in the timeline.
+- **Refuses**: with no bisect under way and no commit to start from, *No bisect is in progress.*; during a bisect
+  without a good and a bad commit, *Mark a good and a bad commit first.*; once one commit is left, *The bisect found
+  the first bad commit already.*; while another operation is under way, as `bisect.start`; with changes of tracked
+  files not committed, *Commit or stash your changes first: the test judges each commit as git checks it out.*; a
+  name git knows no commit by, *Git knows no commit named `<name>`.*; a good commit that is not an ancestor of the
+  bad one, *`<name>` is not before `<short>`: the good commit has to be an ancestor of the bad one.*; a task that
+  cannot be a test, with what `bisect.test-of-task` says; a task in a folder not trusted, *Tasks run commands of the
+  repository: trust this folder to run them.*
+- **Uses**: `bisect.read`, `bisect.banner`, `bisect.test-of-task`, `bisect.end`, `log.record`, `trust.is-trusted`,
+  `search.read-revision`.
+- **Extension**: **Run a test…** in the banner posts `bisectRun`, and **Bisect with a test…** in the context menu of
+  a commit of the graph posts it with the commit. Before the engine is asked, when VS Code has tasks that are a
+  command of a shell, a pick **The test to run at each commit** lists **Type a command…** and those tasks, each with
+  its command (`testsOfTasks` in `src/extension/bisectTests.ts`): a task chosen is given as the answer `command`.
+  **Stop** in the banner posts `bisectStop`, which cancels the `feature/run` (`$/cancel`, protocol 1.23); the
+  extension then says *Bisect: the test was stopped. Answer for the commit checked out, or run a test again.* The
+  lines come in `log/line` as they are written. At the end `RunFollowUps.reportBisect` says the first bad commit and
+  selects it in the graph.
+
+Stopping it. **Stop** in the banner ends git, the shell and every process the test started, at once: its process
+group, or its job object on Windows. The step ends as one cancelled; the bisect stays under way with the commit being
+tested checked out and not marked, and what was marked before stays marked. Gitardo Desktop says *The test was
+stopped. The bisect is where it stopped: answer for the commit checked out, or run a test again.*
+
+What git decides. A run that cannot go on, with only skipped commits left or an exit code of 128 or more, fails as
+any step does, with what git said last (Q1872).
+
+Acceptance:
+
+- [ ] On a bisect with `A` good and `E` bad, `make test` as the test gives the plan *Bisect with `make test`* with
+      the one step `git bisect run sh -c "make test"`, to confirm whatever `commandPreview` says.
+- [ ] On `E` with no bisect under way, the good commit named `v1` and the test `make test` give `git bisect start`,
+      `git bisect bad <E>`, `git bisect good <hash of v1>` and `git bisect run sh -c "make test"`.
+- [ ] A name git knows no commit by, and a good commit that is not an ancestor of the bad one, are refused, each
+      saying so, and nothing runs.
+- [ ] With a file modified and not committed it is refused, saying to commit or stash the changes first; an
+      untracked file refuses nothing.
+- [ ] Without a good and a bad commit, once the first bad commit is found, and while a rebase is stopped, it is
+      refused with the words of each.
+- [ ] A task of the Tasks tab is the test with the command of `bisect.test-of-task` and is not asked for; in a
+      folder not trusted it is refused, and so is a task that cannot be a test, with its reason.
+- [ ] With `A→B→C→D→E`, a file that has `bad` from `C` on and the test `! grep -q bad file`, the run ends with
+      `refs/bisect/bad` at `C` and one commit left.
+- [ ] A test that exits with 125 at `C` leaves `C` skipped, and the run goes on with the others.
+- [ ] The lines the test prints are told to whoever follows the log before the step ends, and are in the log under
+      the step, in their order.
+- [ ] A run stopped while the test sleeps ends within a second, the test with it; `BISECT_START` is still there and
+      the commit being tested is not marked.
+- [ ] In the window, **Run a test…** asks the test, shows the plan, and at the end the first bad commit is said and
+      selected in the timeline.
+- [ ] In the window, **Stop** while the test runs says that the test was stopped, and the banner asks again for an
+      answer for the commit checked out.
+- [ ] Extension: `bisectRun` without a commit runs `bisect.run` on what is checked out, and with one on that commit;
+      a task chosen in the pick is the answer `command`, and **Type a command…** gives none.
+- [ ] Extension: a run of five commits with a command ends with the first bad commit said and selected in the
+      graph, and its lines in the **Gitardo** output channel.
+- [ ] Extension: `bisectStop` while it runs cancels the request, and the bisect is still under way.
+
+### `bisect.test-of-task` — The test a task is
+
+The command a task of the repository runs as the test of a bisect, and the tasks that cannot be one.
+
+- **Kind**: Derivation
+- **Function**: `model::bisect::test_of_task(task: &Task, worktree: &Path) -> Result<String, NotATest>`
+- **Uses**: `tasks.read`; by `bisect.run`.
+- **Extension**: the tasks are VS Code's (`tasks.read` is *Host only*): `testsOfTasks` (`src/extension/bisectTests.ts`)
+  gives the command line of those VS Code runs in a shell, and `bisect.run` is given it as a command.
+
+Rules:
+
+- A `shell` task is its command line as its terminal would get it from a POSIX shell; a `process` task is its
+  command and its arguments, each in single quotes when it holds anything but letters, digits and `-_./=:@%+,`.
+- A task whose folder (`options.cwd`) is not the top folder of the worktree runs from it: `cd '<folder>' && <command>`.
+- Not a test, each with its reason: a task Gitardo does not run (`tasks.read`), with the reason the Tasks tab gives;
+  a background task, *A background task never ends, so it cannot be a test.*; a task with `dependsOn`, *It runs other
+  tasks first, which the test of a bisect does not.*; a task with `options.env` or `options.shell`, *It sets an
+  environment or a shell of its own, which the test of a bisect does not get.*; a task with no command, *It has no
+  command to run.* (Q1867).
+
+Acceptance:
+
+- [ ] The shell task `npm run build` is `npm run build`; the process task `cargo` with `test` and `--name=a b` is
+      `cargo test '--name=a b'`.
+- [ ] A task with `options.cwd` `app` in the worktree `/work/repo` is `cd '/work/repo/app' && npm test`.
+- [ ] A background task, a task with `dependsOn`, one with `options.env`, one with no command and one of `type`
+      `cargo` are each not a test, with the reason of each.

@@ -5978,7 +5978,7 @@ title: The banner of a bisect
 place: the Files page
 show: none
 Says what the bisect needs next, and takes the answer for the commit checked out.
-In VS Code: `BisectBanner`, in the Graph view, in the panel or an editor tab, and in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only.
+In VS Code: `BisectBanner`, in the Graph view, in the panel or an editor tab, and in the Changes view, not in the Gitardo Graph; **Show** selects the commit in the Graph view only. While a test runs it has **Show the log**, which shows the **Gitardo** output channel, before **Stop**.
 @card extension bisect.marks
 title: The marks of a bisect in the timeline
 place: the Files page
@@ -5991,6 +5991,11 @@ place: the Files page
 show: show where
 Goes back to where the bisect started.
 In VS Code: **End** in the banner, **End bisect** in the message that names the first bad commit, and **Gitardo: End Bisect** in the Command Palette (`gitardo.bisectReset`) post `bisectReset`, which runs it. When the engine's binary is missing, it says so.
+@card extension bisect.test-of-task
+title: The test a task is
+place: the Files page
+show: none
+Done by VS Code itself.
 @card extension worktree.read-list
 title: Read the worktrees and how they stand
 place: Kept aside, in the branch rail
@@ -6540,7 +6545,7 @@ title: Log every command that changes something
 place: the header and the bottom panel
 show: none
 Every step of every plan is written to the command log before it starts, with what it is given on its standard input, and its result after: what git printed once it succeeded, or what went wrong.
-In VS Code: the engine sends each line in `log/line` (protocol 1.13 for the kinds `input` and `output`), and the extension writes it in the **Gitardo** output channel (in): a step as `> <command>`, then what it was given and what git printed as they are, at info; a failure as an error and a warning as a warning. The desktop's Command log draws what a step was given and printed muted, under it.
+In VS Code: the engine sends each line in `log/line` (protocol 1.13 for the kinds `input` and `output`), and the extension writes it in the **Gitardo** output channel (in): a step as `> <command>`, then what it was given and what git printed as they are, at info; a failure as an error and a warning as a warning. The desktop's Command log draws what a step was given and printed muted, under it. The lines of a step told as it prints are sent as they are written, before the answer of its `feature/run` (protocol 1.23).
 @card extension log.show
 title: Show the command log
 place: the header and the bottom panel

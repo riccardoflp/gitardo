@@ -2463,9 +2463,55 @@ Decision D101, questions from Q1856, version 1.22.
 
 ## M60 — A bisect that tests each commit by itself
 
-`git bisect run` with a command, or with a task of the repository (`19-tasks.md`), as the test: started from the
-banner of a bisect or with the bisect itself, its output in the log as it runs, stopped when asked, and the first
-bad commit shown in the timeline at the end. Decision D102, questions from Q1866, version 1.23.
+Asked by the maintainer on 2026-12-03. A bisect asks the same question at every commit it checks out, and the answer
+is often a command: the tests pass or they do not. `git bisect run` asks it of every commit by itself; Gitardo runs
+it with a command typed, or with a task of the repository, as the test: from the banner of a bisect once it has a
+good and a bad commit, or together with the start of the bisect. What the test prints is in the log as it runs, the
+run is stopped when asked, with the bisect left where it stopped, and the first bad commit is selected in the
+timeline at the end
+([D102](../08-decisions.md#d102--a-bisect-runs-a-test-by-git-bisect-run-shown-first-logged-as-it-prints-and-stopped-when-asked-proposed), Q1866–Q1875).
+
+Built in five phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **The test and its plan.** `model::bisect::test_of_task`: the command a task of the repository is as a test, run
+   from its folder, and the tasks that cannot be one. `features::bisect::run`: on a bisect with a good and a bad
+   commit, `git bisect run sh -c <command>`; on a commit while no bisect is under way, `git bisect start`,
+   `git bisect bad`, `git bisect good` and the run, in one plan, shown before it runs whatever `commandPreview` says;
+   refused with changes not committed, for a task in a folder not trusted, and where a bisect is refused. Unit
+   tests as tables, no process of git. Cards: `bisect.test-of-task`, `bisect.run` as a function.
+2. **The engine runs it as it prints, and stops it.** `Git::run_step_as_printed` in the crate `git`: a step whose
+   output and error output are given as they come, started at the head of the processes it starts. In the crate
+   `engine`, a step `git bisect run` is run so: the lines it prints go to the log as they come, and to whoever follows
+   the log at once; cancelled, git and everything the test started are ended, and the bisect stays. Tests of the
+   engine on a throwaway repository: a test that fails from one commit on finds it, exit code 125 skips, a run stopped
+   leaves the bisect under way at the commit it was on, the lines are told before the step ends. Cards: `bisect.run`,
+   its plan run; `log.record`, what a step prints as it runs.
+3. **The test, in Gitardo Desktop.** **Run a test…** in the banner of a bisect, **Bisect with a test…** in the menu
+   of a commit, **Bisect with this task** in the menu of a task of the Tasks tab; while the test runs the banner says
+   so and has **Stop** alone; the Command log grows as the test prints; at the end the first bad commit is said and
+   selected in the timeline. View snapshots of the banner with the button and while a test runs; application tests of
+   the three entries, of the log that grows, of **Stop** and of the selection. Cards: `bisect.run` Built in the
+   desktop; `bisect.banner` and `tasks.view`, what they gain. `rust/CHANGELOG.md`.
+4. **The engine answers, under the extension.** In the crate `server`, the lines of a `feature/run` whose step is
+   told as it prints are sent in `log/line` as they are written, and `$/cancel` of that `feature/run` ends the step
+   and what it started; version 1.23 of [the protocol](../transition/02-protocol.md). Tests of the server: the lines
+   of a run come before its answer, and a run cancelled answers `cancelled` with the bisect still under way. Cards:
+   `bisect.run` and `log.record`, their **Extension** lines.
+5. **The test, in the extension.** **Run a test…** in `BisectBanner`, **Bisect with a test…** in the menu of a commit
+   of the graph; before the engine asks, a pick of the tasks of VS Code that are a command of a shell, with **Type a
+   command…** first; while the test runs the banner says so, with **Show the log** and **Stop**, which cancels the
+   request; at the end the first bad commit is said and selected in the graph. Unit tests of the tasks turned into
+   tests, of the actions and of the banner, and a step of
+   `test/e2e/suite.ts` that bisects five commits with a command and reads the first bad one. Cards: `bisect.run`
+   Built in the extension. `extension/README.md` and `extension/CHANGELOG.md`.
+
+Exit: in both apps, a bisect with a good and a bad commit, or a commit known to be bad and the name of a good one,
+is carried to its first bad commit by a command or a task, with no answer given by hand; the exact command is shown
+before anything runs; what git and the test print is in the log while they run; **Stop** ends the test and what it
+started within a second and leaves the bisect where it was, to answer by hand or to run again; the first bad commit
+is said and selected at the end; nothing runs with changes not committed, and no task in a folder not trusted;
+every card of the milestone passes its tests.
 
 ## M61 — The numbers of a repository
 
