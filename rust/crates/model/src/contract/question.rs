@@ -3,6 +3,10 @@
 use super::{Answer, AnswerKey, Text};
 use crate::branch::validate_name;
 
+/// The line of the detail of a confirmation after which each line is a command it runs: the window shows them as it
+/// shows the commands of a plan (`fixup.absorb`).
+pub const RUNS: &str = "Runs:";
+
 /// A question, and where its answer goes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Question {

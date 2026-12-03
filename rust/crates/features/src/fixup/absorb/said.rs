@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use model::contract::Step;
+use model::contract::{RUNS, Step};
 use model::fixup::{AbsorbTarget, Absorption, ChangeLines, StagedContent, StagedLines, Staying};
 
 /// How many of the changes that stay are listed, before the rest is counted.
@@ -97,7 +97,7 @@ pub(super) fn detail(staged: &StagedLines, absorption: &Absorption, (steps, put_
     lines.push(String::from(
         "Each is committed as a fixup of its commit. No commit is rewritten until the fixups are squashed in.",
     ));
-    lines.push(String::from("Runs:"));
+    lines.push(String::from(RUNS));
     lines.extend(steps.iter().chain([put_back]).map(Step::log_line));
     lines.join("\n")
 }

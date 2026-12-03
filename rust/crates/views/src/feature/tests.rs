@@ -47,3 +47,19 @@ fn a_reason_is_said_as_a_sentence_before_the_commands() {
         "It moves main. These commands will run:"
     );
 }
+
+#[test]
+fn fixup_absorb__the_commands_of_its_question_are_shown_as_those_of_a_plan() {
+    let detail = "abc1234 Add a: a.txt line 2\nEach is committed as a fixup of its commit.\nRuns:\ngit reset --quiet\ngit \
+                  commit --fixup=abc1234";
+    let (said, commands) = super::said_and_commands(detail);
+    assert_eq!(
+        said,
+        "abc1234 Add a: a.txt line 2\nEach is committed as a fixup of its commit."
+    );
+    assert_eq!(commands, ["git reset --quiet", "git commit --fixup=abc1234"]);
+    assert_eq!(
+        super::said_and_commands("Nothing is run."),
+        ("Nothing is run.", Vec::new())
+    );
+}

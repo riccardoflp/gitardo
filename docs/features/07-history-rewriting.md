@@ -1311,6 +1311,7 @@ For each staged change, the one commit not pushed that last changed its lines, o
 - **Kind**: Derivation
 - **Function**: `model::fixup::absorb_targets(staged: &StagedLines) -> Absorption`
 - **Uses**: by `fixup.absorb`; what `fixup.read-staged-lines` read.
+- **Extension**: the engine's, for `fixup.absorb`, which the extension runs on the engine.
 
 Rules, for a change, the **line** being the commits of `fixup.read-unpushed-line`:
 
@@ -1350,6 +1351,7 @@ onto the index the patches before it left.
 - **Kind**: Derivation
 - **Function**: `model::fixup::absorb_patches(staged: &StagedLines, absorption: &Absorption) -> Vec<Vec<u8>>`
 - **Uses**: by `fixup.absorb`; `fixup.absorb-targets`.
+- **Extension**: the engine's, for `fixup.absorb`, which the extension runs on the engine.
 
 Rules:
 
@@ -1391,7 +1393,8 @@ lines it touches; what has no one commit to go to stays staged. Nothing is rewri
   lines 30–31; `<file>` line 4*, the lines as the staged file numbers them, and *a removal at line 12* for lines only
   removed; then **Stay staged:** with a line for each change or file that stays and why (`fixup.absorb-targets`), the
   first ten of them and *and `<n>` more*; then *Each is committed as a fixup of its commit. No commit is rewritten
-  until the fixups are squashed in.*; then **Runs:** and the commands, as the log writes them.
+  until the fixups are squashed in.*; then **Runs:** and the commands, as the log writes them, which the window
+  shows in the box where the commands of a plan are (`preview.confirm`).
 - **Plan**: `git reset --quiet`; then, for each target, oldest first,
   `git apply --cached --unidiff-zero --whitespace=nowarn -` with its patch on standard input
   (`fixup.absorb-patches`) and `git commit --fixup=<hash>`; and last `git reset --quiet <tree> -- :/`, which gives
@@ -1415,9 +1418,10 @@ lines it touches; what has no one commit to go to stays staged. Nothing is rewri
   again.*
 - **Uses**: `fixup.read-staged-lines`, `fixup.absorb-targets`, `fixup.absorb-patches`, `fixup.autosquash`,
   `undo.journal`, `undo.last`.
-- **Extension**: **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph and in
-  the **…** menu of the **Gitardo Changes** view, and **Gitardo: Absorb Staged Changes…** in the Command Palette;
-  each sends `feature/run` of `fixup.absorb`, and the question is a modal message of VS Code with **Absorb**.
+- **Extension**: **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph
+  (`changesMenu` in `src/webview/menus.ts`), offered as in the window, and **Gitardo: Absorb Staged Changes…** in the
+  Command Palette; each sends `feature/run` of `fixup.absorb` at `HEAD`, and the question is a modal message of
+  VS Code with **Absorb**. What it says after is a message with the button **Squash the fixups in**.
 
 A file marked to be added later (`git add -N`) is untracked again after an absorb (Q1865). A hook of the repository
 runs for each fixup commit, as for any commit; when it refuses one, the plan stops there.
@@ -1476,8 +1480,9 @@ what fixup commits made in a terminal wait for.
   *A squash! or amend! commit is among them, which wants a message typed: use the interactive rebase.* (Q1863).
 - **Uses**: `fixup.read-unpushed-line`, `rebase.update-refs`, `conflicts.continue-operation`, `undo.last`.
 - **Extension**: **Squash the fixups into their commits…** in the context menu of a commit of the graph whose
-  subject starts with `fixup! `, **Squash the Fixups In** on the message after an absorb, and **Gitardo: Squash the
-  Fixups into Their Commits…** in the Command Palette; each sends `feature/run` of `fixup.autosquash`.
+  subject starts with `fixup! ` and that an interactive rebase can reach (`commitMenu` in `src/webview/menus.ts`),
+  **Squash the fixups in** on the message after an absorb, and **Gitardo: Squash the Fixups into Their Commits…** in
+  the Command Palette; each sends `feature/run` of `fixup.autosquash` at `HEAD`.
 
 Rules:
 
