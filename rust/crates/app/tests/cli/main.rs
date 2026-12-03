@@ -13,6 +13,7 @@ mod commit;
 mod commits;
 mod compare;
 mod conflicts;
+mod explain;
 mod hidden;
 mod ignore;
 mod locked;

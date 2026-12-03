@@ -19,6 +19,7 @@ mod conflicts;
 mod diff_page;
 mod draft;
 mod effect;
+pub mod explain;
 pub mod feature;
 pub mod file_page;
 pub mod file_search;
@@ -192,7 +193,9 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         message @ (Message::SummariesRead(_) | Message::ReadTook { .. }) => reads::noted(state, message),
         Message::Minimized(is_minimized) => reads::minimized(state, is_minimized),
         Message::Caption(caption) => workspace::caption_changed(state, caption),
-        message @ (Message::AiPiece { .. } | Message::AiAnswered { .. }) => review::ai::reduce(state, message),
+        message @ (Message::AiSent { .. } | Message::AiPiece { .. } | Message::AiAnswered { .. }) => {
+            review::ai::reduce(state, message)
+        }
         Message::GitHub(message) => github::reduce(state, message),
         Message::Commands(message) => tasks_tab::reduce_commands(state, message),
         Message::Terminal(message) => terminals::reduce_message(state, message),
@@ -408,6 +411,7 @@ fn reduce_intent(state: &mut State, intent: Intent) -> Vec<Effect> {
         }
         Intent::Compare(intent) => compare::reduce(state, intent),
         Intent::Help(intent) => help::reduce(state, intent),
+        Intent::Explain(intent) => explain::reduce(state, intent),
         Intent::Review(intent) => review::reduce(state, intent),
         Intent::Feature(intent) => feature::reduce(state, intent),
         Intent::Changes(intent) => changes::reduce(state, intent),

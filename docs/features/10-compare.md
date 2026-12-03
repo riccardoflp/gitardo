@@ -303,9 +303,9 @@ What it shows, from the top:
 - what `compare.summary` says of how far apart they are and where they diverged, and what merging would do;
 - the box that narrows the comparison to a file or a folder (`compare.narrow-to-path`);
 - **Since they diverged** and **Everything that differs** (`compare.set-mode`), then, when files differ, **Open in the
-  Diff page**, which opens all of them one after the other, **Copy as patch** (`compare.copy-patch`), and, when the
-  repository is on GitHub, neither side is the working tree and the two are not the same commit, **Open on GitHub**
-  (`compare.open-on-github`);
+  Diff page**, which opens all of them one after the other, **Copy as patch** (`compare.copy-patch`), when neither
+  side is the working tree and the two are not the same commit, **Explain with AI** (`explain.changes`), and, when
+  the repository is also on GitHub, **Open on GitHub** (`compare.open-on-github`);
 - **Commits** (`compare.commits`);
 - the files that differ and their changes, as the page of a commit has them (`commit-page.view`): tree or list, lines
   gained and lost, **Show the changes**, folds, the cap of 20,000 lines and the click that opens a file in the Diff

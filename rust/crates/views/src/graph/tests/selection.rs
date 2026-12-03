@@ -254,7 +254,9 @@ fn selection_menu__copy_hashes_with_three_selected_copies_them_newest_first() {
             "Cherry-pick 3 commits onto main",
             "Copy hashes",
             "Copy as patch",
-            "Save as patch\u{2026}"
+            "Save as patch\u{2026}",
+            "Explain with AI",
+            "Draft release notes with AI"
         ]
     );
     assert_eq!(separator, 1);

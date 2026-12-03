@@ -66,6 +66,13 @@ opened from Quick search, where a question that finds no command is asked by the
 Under an answer, a button for each feature it named runs the operation as Quick search would, opens the page, or shows
 where the feature is and says what to choose there. Nothing of the repository is sent with a question.
 
+**Explain with AI**, in the menu of a commit, of commits selected and of a branch and on the comparison page, asks the
+same provider what they do and why, from their messages and their diff: the answer comes on a page of its own, which
+says in a line what was sent, the messages of at most 100 commits and 40,000 characters of diff, never a name of an
+author. A branch is explained since it left another one, which is asked. **Draft release notes with AI** asks the
+same commits for a draft of release notes, to copy. Nothing is sent until one of the two is chosen, and nothing is
+written to the repository.
+
 Gitardo runs on Windows, on macOS and on Linux; on Linux both on X11 and on Wayland, where the window, its title bar
 and its menu, and the clipboard speak to the compositor itself, with no XWayland, wherever the compositor offers a
 clipboard to programs (`ext-data-control` or `wlr-data-control`, as KDE Plasma and Sway do; on GNOME, through

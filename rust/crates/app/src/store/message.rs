@@ -317,6 +317,14 @@ pub enum Message {
         /// The lines of the Command log.
         log: Vec<engine::LogEntry>,
     },
+    /// What a question to the AI provider carries of the repository, once it is written and before it is sent
+    /// (`explain.page`).
+    AiSent {
+        /// The question.
+        ask: crate::work::ai::AskId,
+        /// What it carries.
+        sent: model::explain::Sent,
+    },
     /// The text of the answer of a question to the AI provider, so far (`ai.resolve-conflicts`).
     AiPiece {
         /// The question.

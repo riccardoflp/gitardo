@@ -101,14 +101,18 @@ pub fn next_page(state: &mut State) -> Vec<Effect> {
 }
 
 /// Closes the page shown; the timeline shows in its place. Closing the Ask Gitardo page forgets its conversation
-/// (`help.page`).
+/// (`help.page`), and closing the page of an explanation forgets it (`explain.page`).
 pub fn close_page(state: &mut State) -> Vec<Effect> {
     let mut effects = Vec::new();
     if let Some(index) = state.pages.shown.take()
         && index < state.pages.open.len()
-        && state.pages.open.remove(index) == Page::Help
     {
-        effects.extend(super::help::forget(state));
+        match state.pages.open.remove(index) {
+            Page::Help => effects.extend(super::help::forget(state)),
+            Page::Explain => effects.extend(super::explain::forget(state)),
+            // Every other page keeps what it showed, or has nothing to forget.
+            _ => {}
+        }
     }
     effects.extend(tick_timeline(state));
     effects

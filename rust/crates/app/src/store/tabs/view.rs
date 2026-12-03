@@ -118,7 +118,9 @@ impl Answered {
                 super::super::github::GitHubMessage::Detected { job, .. }
                 | super::super::github::GitHubMessage::Read { job, .. },
             ) => *job,
-            Message::AiPiece { ask, .. } | Message::AiAnswered { ask, .. } => return Some(Answered::Ask(*ask)),
+            Message::AiSent { ask, .. } | Message::AiPiece { ask, .. } | Message::AiAnswered { ask, .. } => {
+                return Some(Answered::Ask(*ask));
+            }
             _ => return None,
         };
         Some(Answered::Job(job))

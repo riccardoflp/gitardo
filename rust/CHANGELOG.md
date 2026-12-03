@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Explain with AI** in the menu of a commit, of commits selected, of a branch and of a remote branch, and on the
+  comparison page: the AI provider of `ai.provider` says what they do and why, in a few lines, from their messages
+  and their diff, on a page where the answer shows as it comes, with **Stop**, **Copy** and **Ask again**. A branch
+  is explained since it left another one, which is asked, `main` first. The page says what was sent: the messages of
+  at most 100 commits and at most 40,000 characters of diff, shared among the commits, with no name of an author;
+  nothing is sent until the entry is chosen, and nothing is written to the repository.
+- **Draft release notes with AI** in the menu of commits selected and of a branch, and on the page of an
+  explanation: a draft of release notes of the same commits, to copy.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

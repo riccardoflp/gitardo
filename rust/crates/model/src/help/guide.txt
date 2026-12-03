@@ -3640,6 +3640,44 @@ show: show where
 Takes a lock away: one's own, or, after a warning, someone else's.
 Entry points: **Unlock** in the menu of a locked file of the **Large files** page.
 Offered when: the file is locked.
+@card desktop explain.changes
+title: Explain with AI
+place: the timeline, the branch rail and the Compare page
+show: show where
+Asks the AI provider what a commit, the commits selected, a branch since it left another or a comparison does, and opens the page where its answer comes.
+Entry points: **Explain with AI** in the context menu of a commit of the timeline, at the end of the menu of a selection of commits, and among the buttons of `compare.page`, with the tooltip *Send the messages and the diff of the two to the AI provider, to say what the second side does*; **Explain with AI…** in the context menu of a local branch and of a remote branch, in the timeline and in the branch rail, after the entries that compare it.
+Offered when: for a comparison, both sides are commits and are not the same one: the working tree is not explained.
+Refuses: with `ai.provider` empty, and not under a host that has its own models: *No AI provider is set up.* with **Open settings**; a branch when there is no other branch: *`<branch>` is the only branch: select the commits to explain in the timeline.*; a branch at the commit of the one chosen, or a comparison of one commit with itself: *`<a>` and `<b>` are at the same commit.*; a comparison with the working tree: *Choose two commits, branches or tags: the changes not committed are not explained.*; with no branch checked out and nothing chosen: *Choose a commit, a branch or a comparison to explain.*
+@card desktop explain.release-notes
+title: Draft release notes with AI
+place: the timeline, the branch rail and the Compare page
+show: show where
+Asks the AI provider for a draft of release notes of the commits selected, of a branch since it left another or of a comparison, to copy.
+Entry points: **Draft release notes with AI** at the end of the menu of a selection of commits; **Draft release notes with AI…** in the context menu of a local branch and of a remote branch; **Draft release notes** on `explain.page`, for what the page explains when it is more than one commit.
+Offered when: as `explain.changes`, and not for one commit.
+Refuses: as `explain.changes`; on one commit: *Select more than one commit, or choose a branch, to draft release notes.*
+@card desktop explain.read-material
+title: Read what is explained
+place: the timeline, the branch rail and the Compare page
+show: none
+The messages of the commits and the diff an explanation is written from, as git has them.
+@card desktop explain.question
+title: What is sent to explain
+place: the timeline, the branch rail and the Compare page
+show: none
+The text of the question: the task, what is explained, the messages, and the diff cut to what a model takes.
+@card desktop explain.ask
+title: Ask what the commits do
+place: the timeline, the branch rail and the Compare page
+show: none
+Sends the question to the AI provider and gives the answer as it comes.
+Refuses: with no `ai.provider`: *No AI provider is set up.*; an answer cut at its length, with *The answer of the model was cut at its length. Ask again with a lower effort.*; a provider that fails or refuses: what it said, as `ai.ask-conflict` says it.
+@card desktop explain.page
+title: The page of an explanation
+place: the timeline, the branch rail and the Compare page
+show: page
+Where the answer shows as it comes, under what was asked and what was sent for it.
+Entry points: `explain.changes` and `explain.release-notes` open it.
 @card extension repo.read-repositories
 title: Find the repositories of a workspace
 place: Repositories, in the side column

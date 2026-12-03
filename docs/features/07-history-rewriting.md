@@ -88,6 +88,8 @@ Entries, in order, each shown only when it applies:
 - a separator;
 - **Copy hashes**: the full hashes, newest first as in the timeline, one per line, to the clipboard.
 - **Copy as patch** and **Save as patch…**, when none of them is a merge (`patch.copy`, `patch.save`).
+- **Explain with AI** and **Draft release notes with AI**, which leave the commits selected (`explain.changes`,
+  `explain.release-notes`).
 
 Acceptance:
 

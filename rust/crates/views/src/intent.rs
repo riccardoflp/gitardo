@@ -140,6 +140,8 @@ pub enum Intent {
     FileSearch(crate::file_search::FileSearchIntent),
     /// Something asked of the Ask Gitardo page (`help.page`).
     Help(crate::help::HelpIntent),
+    /// Something asked of the page of an explanation (`explain.page`).
+    Explain(crate::explain::ExplainIntent),
     /// An operation of the blame or of the history run on a File page, or the hover of its blame (`blame.file`,
     /// `blame.current-line`).
     Blame(crate::blame::BlameIntent),

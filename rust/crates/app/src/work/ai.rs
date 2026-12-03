@@ -1,4 +1,4 @@
-//! The questions to the AI provider of a window (`ai.resolve-conflicts`, `commit.draft-message`, `help.ask`): each on a
+//! The questions to the AI provider of a window (`ai.resolve-conflicts`, `commit.draft-message`, `help.ask`, `explain.ask`): each on a
 //! thread of its own, its key taken from the credential store, the text of its answer passed on as it comes, at most every
 //! 120 ms, and cancelled when it is not wanted any more.
 
@@ -28,6 +28,10 @@ pub type AskId = u64;
 const DRAFTING: &str = "drafting commit message";
 /// Why.
 const DRAFTING_CAUSE: &str = "The sparkle of the commit box asked the AI provider for a message";
+/// What the Activity tab and the status bar say while commits are explained (`explain.page`).
+pub const EXPLAINING: &str = "explaining with AI";
+/// Why.
+const EXPLAINING_CAUSE: &str = "Explain with AI asked the AI provider what some commits do";
 /// What the Activity tab and the status bar say while Ask Gitardo is answered (`help.ask`).
 pub const ASKING_GITARDO: &str = "asking Gitardo";
 /// Why.
@@ -45,6 +49,17 @@ pub enum AiWork {
     Draft(DraftJob),
     /// How to do something with Gitardo (`help.ask`).
     Help(engine::help::HelpRequest),
+    /// What some commits do, or a draft of their release notes (`explain.ask`).
+    Explain(ExplainJob),
+}
+
+/// What an explanation is asked of: the commits are read on the thread of the question.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExplainJob {
+    /// The repository.
+    pub folder: PathBuf,
+    /// What is explained, and what is asked about it.
+    pub target: model::explain::ExplainTarget,
 }
 
 /// What the message of a commit is drafted from: the diff is read on the thread of the question.
@@ -85,6 +100,8 @@ pub enum AiReply {
         /// The answer as the model wrote it, sent with the questions after it.
         text: String,
     },
+    /// What some commits do, or a draft of their release notes, with the model that wrote it (`explain.ask`).
+    Explain(model::explain::Explanation),
 }
 
 /// Why a question has no answer.
@@ -231,6 +248,7 @@ fn activity_words(work: &AiWork) -> Option<(&'static str, &'static str)> {
     match work {
         AiWork::Draft(_) => Some((DRAFTING, DRAFTING_CAUSE)),
         AiWork::Help(_) => Some((ASKING_GITARDO, ASKING_GITARDO_CAUSE)),
+        AiWork::Explain(_) => Some((EXPLAINING, EXPLAINING_CAUSE)),
         AiWork::Conflict(_) => None,
     }
 }
@@ -273,6 +291,22 @@ fn answer(question: &AiQuestion, asked: Asked<'_>, cancel: &Cancel, deliver: &De
     let Some(kind) = question.settings.provider else {
         return Err(engine::ai::AiError::NotSetUp.into());
     };
+    let explained = match &question.work {
+        AiWork::Explain(job) => {
+            let written = explain_question(job, cancel)?;
+            deliver(Message::AiSent {
+                ask: question.id,
+                sent: written.sent,
+            });
+            Some(written)
+        }
+        _ => None,
+    };
+    let asked_of = Work {
+        work: &question.work,
+        explained: explained.as_ref(),
+        cancel,
+    };
     let mut so_far = String::new();
     let mut told: Option<Instant> = None;
     let id = question.id;
@@ -288,7 +322,7 @@ fn answer(question: &AiQuestion, asked: Asked<'_>, cancel: &Cancel, deliver: &De
     };
     if kind == AiProvider::Copilot {
         let mut model = engine::ai::copilot_model(copilot, &question.settings, cancel);
-        return work(&question.work, &mut model, cancel, &mut pieces);
+        return work(asked_of, &mut model, &mut pieces);
     }
     // A store that cannot be read keeps no key: the provider may need none, and says so when it does.
     let key = lock(secrets).read(&kind.key_name()).ok().flatten().map(Key);
@@ -309,12 +343,51 @@ fn answer(question: &AiQuestion, asked: Asked<'_>, cancel: &Cancel, deliver: &De
         sending,
         provider: &provider,
     };
-    work(&question.work, &mut model, cancel, &mut pieces)
+    work(asked_of, &mut model, &mut pieces)
 }
 
-/// Asks a language model what a question is: how to resolve a conflict, or the message of a commit.
-fn work(work: &AiWork, model: &mut dyn LanguageModel, cancel: &Cancel, pieces: &mut dyn FnMut(&str)) -> AiResult {
+/// What is asked of a language model, with what was made ready for it before the model is asked.
+#[derive(Clone, Copy)]
+struct Work<'a> {
+    /// What is asked.
+    work: &'a AiWork,
+    /// The question of an explanation, written from the commits read.
+    explained: Option<&'a model::explain::ExplainQuestion>,
+    /// What cancels the question.
+    cancel: &'a Cancel,
+}
+
+/// The question of an explanation (`explain.question`), from the commits read now (`explain.read-material`); with no
+/// commit and no change there is none, and nothing is sent.
+fn explain_question(job: &ExplainJob, cancel: &Cancel) -> Result<model::explain::ExplainQuestion, AiFailed> {
+    let request = git::read::explain::MaterialRequest {
+        subject: job.target.subject.clone(),
+    };
+    let material = git::read::explain::read_material(&git::Git::new(&job.folder), &request)
+        .map_err(|error| AiFailed::saying(error.to_string()))?;
+    if cancel.is_cancelled() {
+        return Err(engine::ai::AiError::Cancelled.into());
+    }
+    let input = model::explain::ExplainInput {
+        target: &job.target,
+        material: &material,
+    };
+    model::explain::question(&input).ok_or_else(|| AiFailed::saying(model::explain::NOTHING_TO_EXPLAIN.to_owned()))
+}
+
+/// Asks a language model what a question is: how to resolve a conflict, the message of a commit, how to do something
+/// with Gitardo, or what some commits do.
+fn work(asked: Work<'_>, model: &mut dyn LanguageModel, pieces: &mut dyn FnMut(&str)) -> AiResult {
+    let Work {
+        work,
+        explained,
+        cancel,
+    } = asked;
     let result = match work {
+        AiWork::Explain(_) => match explained {
+            Some(question) => engine::explain::ask(model, question, pieces).map(AiReply::Explain),
+            None => Err(engine::ai::AiError::Cancelled),
+        },
         AiWork::Conflict(request) => engine::ai::ask_conflict(model, request, pieces).map(AiReply::Conflict),
         AiWork::Draft(job) => {
             let diff = draft_diff(job, cancel)?;

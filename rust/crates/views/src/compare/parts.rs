@@ -72,8 +72,8 @@ pub fn set_mode(state: &CompareState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     intents
 }
 
-/// At the right of the modes: **Open in the Diff page** and **Copy as patch** when files differ, then **Open on
-/// GitHub** while it is offered.
+/// At the right of the modes: **Open in the Diff page** and **Copy as patch** when files differ, **Explain with AI**
+/// for two commits, then **Open on GitHub** while it is offered.
 fn actions(state: &CompareState<'_>, view: &CompareView, ui: &mut Ui<'_>, parts: &mut Area, intents: &mut Vec<Intent>) {
     let mut buttons = Vec::new();
     if is_on_github(state) {
@@ -87,6 +87,13 @@ fn actions(state: &CompareState<'_>, view: &CompareView, ui: &mut Ui<'_>, parts:
     if let Some((label, tooltip)) = &label {
         let service = Button::secondary(label).kind(ButtonKind::Outline).with_tooltip(tooltip);
         buttons.push(("open on service", service, CompareIntent::OpenOnService(state.id)));
+    }
+    if is_explained(state) {
+        let explain = Button::secondary(crate::text::explain::EXPLAIN)
+            .kind(ButtonKind::Outline)
+            .with_icon(crate::icons::DRAFTED)
+            .with_tooltip(crate::text::explain::COMPARISON_TOOLTIP);
+        buttons.push(("explain", explain, CompareIntent::Explain(state.id)));
     }
     if !view.files.is_empty() {
         let copy = Button::secondary(words::COPY_AS_PATCH)
@@ -103,6 +110,14 @@ fn actions(state: &CompareState<'_>, view: &CompareView, ui: &mut Ui<'_>, parts:
             intents.push(Intent::Compare(intent));
         }
     }
+}
+
+/// Whether **Explain with AI** is offered: neither side is the working tree, and the two are not the same commit
+/// (`explain.changes`).
+#[must_use]
+pub(crate) fn is_explained(state: &CompareState<'_>) -> bool {
+    let (first, second) = (&state.target.first.side, &state.target.second.side);
+    matches!((first, second), (Side::Commit(first), Side::Commit(second)) if first != second)
 }
 
 /// Whether **Open on GitHub** is offered: the repository is on GitHub, neither side is the working tree, and the two

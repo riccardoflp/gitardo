@@ -6,6 +6,7 @@ mod conversation;
 mod foot;
 mod show_me;
 
+pub(crate) use conversation::draw_failure;
 pub use show_me::{ShowMeButton, button_label, page_of};
 
 use model::contract::FeatureId;

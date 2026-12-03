@@ -105,6 +105,8 @@ pub enum CompareIntent {
     TakeFile(ComparePageId, usize),
     /// **Copy as patch** (`compare.copy-patch`).
     CopyPatch(ComparePageId),
+    /// **Explain with AI** (`explain.changes`).
+    Explain(ComparePageId),
     /// **Open on GitHub** (`compare.open-on-github`).
     OpenOnGitHub(ComparePageId),
     /// **Open on GitLab**, or on the hosting service of the main remote (`compare.open-on-service`).

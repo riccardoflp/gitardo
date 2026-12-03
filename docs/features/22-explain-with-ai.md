@@ -13,10 +13,10 @@ opens the page where its answer comes.
 
 - **Kind**: Operation
 - **Function**: `features::explain::changes(context, answers) -> Outcome`
-- **Entry points**: **Explain with AI** in the context menu of a commit of the timeline, in the menu of a selection of
-  commits, and among the buttons of `compare.page`, with the tooltip *Send the messages and the diff of the two to the
+- **Entry points**: **Explain with AI** in the context menu of a commit of the timeline, at the end of the menu of a
+  selection of commits, and among the buttons of `compare.page`, with the tooltip *Send the messages and the diff of the two to the
   AI provider, to say what the second side does*; **Explain with AI…** in the context menu of a local branch and of a
-  remote branch.
+  remote branch, in the timeline and in the branch rail, after the entries that compare it.
 - **Extension**: the same entries in the menus of the graph and of the references (`commitMenu`, `selectionMenu`,
   `branchMenu` and `remoteBranchMenu` in `src/webview/menus.ts`) and a button of the comparison tab; each sends
   `feature/run` of `explain.changes` to Gitardo's engine, whose question is a pick of VS Code and whose follow-up
@@ -68,6 +68,8 @@ Acceptance:
 - [ ] On a comparison with the working tree it refuses with the message.
 - [ ] With `ai.provider` empty it refuses with *No AI provider is set up.* and offers **Open settings**; under a host
       that has its own models it does not refuse.
+- [ ] The menu of a commit has **Explain with AI**; the menu of a branch has **Explain with AI…** and **Draft release
+      notes with AI…**; the menu of a tag has neither.
 - [ ] Extension: **Explain with AI** on a commit of the graph opens the tab titled with its short hash, and the
       repository is as it was.
 
@@ -78,7 +80,7 @@ comparison, to copy.
 
 - **Kind**: Operation
 - **Function**: `features::explain::release_notes(context, answers) -> Outcome`
-- **Entry points**: **Draft release notes with AI** in the menu of a selection of commits; **Draft release notes with
+- **Entry points**: **Draft release notes with AI** at the end of the menu of a selection of commits; **Draft release notes with
   AI…** in the context menu of a local branch and of a remote branch; **Draft release notes** on `explain.page`, for
   what the page explains when it is more than one commit.
 - **Extension**: the same entries of the menus and the same button of the tab; `feature/run` of

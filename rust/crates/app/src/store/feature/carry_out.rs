@@ -24,6 +24,9 @@ pub(super) fn carry_out(state: &mut State, after: Vec<FollowUp>) -> Vec<Effect> 
             (FollowUp::OpenRangeDiff(target), Some(folder)) => {
                 effects.extend(crate::store::range_diff::open(state, folder, *target));
             }
+            (FollowUp::Explain(target), Some(folder)) => {
+                effects.extend(crate::store::explain::open(state, folder, *target));
+            }
             (FollowUp::OpenFileDiff(sides), _) => {
                 effects.extend(crate::store::diff_page::open(state, views::diff::file_sides(&sides)));
             }
