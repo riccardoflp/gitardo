@@ -32,7 +32,8 @@ hundred commits, so that the page shows them while git still reads.
 - **Uses**: `insights.count`, `insights.week-bars`; by `insights.page`.
 - **Extension**: `read/insights.read-numbers` (protocol 1.24): `{ revision, span, path }` beside `repository`; the
   numbers so far come in the notification `read/insights.numbers`, `{ read, numbers }`, and the request is answered
-  with the last ones when git ends. `$/cancel` stops git.
+  with the last ones when git ends. `$/cancel` stops git. Answered by the engine (`server::reads::insights`), the
+  span counted back from the engine's clock.
 
 - The read is `git log` as the timeline reads it ([D54](../08-decisions.md#d54--the-timeline-is-read-by-one-git-log-as-it-prints)):
   what git prints is taken a part at a time, the commits whose record is whole are counted, and the numbers are given

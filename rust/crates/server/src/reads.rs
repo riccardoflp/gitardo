@@ -10,6 +10,7 @@ mod conflicts;
 mod files;
 mod graph;
 mod hosting;
+mod insights;
 mod lfs;
 mod repository;
 mod tags;
@@ -128,6 +129,7 @@ fn read(reading: &Reading<'_>, method: &str, params: Value) -> Result<Value, Res
         methods::LFS_FILES => lfs::files(reading, parameters(params)?),
         methods::LFS_LOCKS => lfs::locks(reading, parameters(params)?),
         methods::LFS_CONTENT => lfs::content(reading, &parameters(params)?),
+        methods::INSIGHTS_NUMBERS_READ => insights::numbers(reading, parameters(params)?),
         _ => Err(ResponseError::new(
             codes::METHOD_NOT_FOUND,
             format!("Gitardo's engine has no method named {method}."),

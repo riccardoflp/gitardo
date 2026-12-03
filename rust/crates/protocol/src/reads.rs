@@ -14,6 +14,7 @@ mod conflicts;
 mod files;
 mod graph;
 mod hosting;
+mod insights;
 mod lfs;
 mod repository;
 mod tags;
@@ -44,6 +45,10 @@ pub use graph::{
     ParentsJson, PositionParams, PositionResult, RowJson, SearchModeJson, TimelineJson,
 };
 pub use hosting::{HostingJson, HostingPageJson, HostingServiceJson, WebLinkParams, WebLinkResult};
+pub use insights::{
+    FileNumbersJson, InsightsNumbersParams, InsightsParams, InsightsSpanJson, LinesJson, NumbersJson,
+    PersonNumbersJson, WeekBarJson,
+};
 pub use lfs::{
     LfsContentJson, LfsContentParams, LfsFileJson, LfsFilesJson, LfsFilesParams, LfsLockJson, LfsLocksJson,
     LfsLocksParams, LfsPatternJson, LfsStatusJson, StoredPointerJson,
@@ -154,11 +159,15 @@ pub mod methods {
     pub const LFS_LOCKS: &str = "read/lfs.read-locks";
     /// `lfs.read-content`: a file of a commit or of the index with the content in place of its pointer (version 1.13).
     pub const LFS_CONTENT: &str = "read/lfs.read-content";
+    /// `insights.read-numbers`: the numbers of a history over a span, sent as they are counted (version 1.24).
+    pub const INSIGHTS_NUMBERS_READ: &str = "read/insights.read-numbers";
+    /// The notification of the numbers so far of `read/insights.read-numbers` (version 1.24).
+    pub const INSIGHTS_NUMBERS: &str = "read/insights.numbers";
     /// The notification of a page of `read/graph.read-commits` asked with `stream`, as it is read (version 1.8).
     pub const GRAPH_ROWS: &str = "read/graph.rows";
 
     /// Every read of version 1.13, in the order of the table of the protocol.
-    pub const ALL: [&str; 45] = [
+    pub const ALL: [&str; 46] = [
         GRAPH_COMMITS,
         GRAPH_POSITION,
         SEARCH_MATCHES,
@@ -204,6 +213,7 @@ pub mod methods {
         LFS_FILES,
         LFS_LOCKS,
         LFS_CONTENT,
+        INSIGHTS_NUMBERS_READ,
     ];
 
     /// The host question `read/github.read-pull-requests` asks: the token of GitHub that VS Code keeps.

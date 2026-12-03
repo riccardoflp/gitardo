@@ -42,8 +42,8 @@ fn summaries() -> Vec<WorktreeSummary> {
 #[test]
 fn version_1_10_is_spoken_by_an_engine_of_version_1_and_is_not_read_as_1_1() {
     assert_eq!(
-        VERSION, "1.15",
-        "1.15 added the git folders the engine watches: `repository/gitFolderChanged` and `repository/shown` (milestone M52)"
+        VERSION, "1.24",
+        "1.24 added the numbers of a history: `read/insights.read-numbers` and `read/insights.numbers` (milestone M61)"
     );
     assert!(is_compatible("1.14"));
     assert!(is_compatible("1.13"));
