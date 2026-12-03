@@ -115,6 +115,7 @@ impl Fixture {
 
     pub(super) fn history(&self) -> HistoryState<'_> {
         HistoryState {
+            checks: None,
             rows: &self.rows,
             layout: &self.layout,
             folds: Folds {

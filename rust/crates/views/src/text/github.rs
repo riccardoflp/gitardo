@@ -95,3 +95,66 @@ pub fn badge_tooltip(service: HostingService, pull_request: &model::github::Pull
 pub fn badge_text(service: HostingService, number: u64) -> String {
     service.number(number)
 }
+
+/// What the Activity tab says while the checks of commits are read (`github.read-commit-checks`).
+pub const READING_CHECKS: &str = "Reading the checks from GitHub";
+/// The name of the line of the checks of a commit in the inspector (`github.checks-in-details`).
+pub const CHECKS: &str = "Checks";
+/// The tooltip of a check that has a page.
+pub const OPEN_CHECK: &str = "Open it on GitHub";
+
+/// What is logged when the checks could not be read: `Could not read the checks. GitHub answered 403 Forbidden`.
+#[must_use]
+pub fn could_not_read_checks(said: &str) -> String {
+    format!("Could not read the checks. {said}")
+}
+
+/// The count of each state that has some, those that failed first: `1 failed, 1 running, 3 passed`; with no check
+/// listed, what they say together.
+#[must_use]
+pub fn checks_summary(checks: &model::github::ChecksOfCommit) -> String {
+    let counts = checks.counts();
+    let parts: Vec<String> = [
+        (counts.failed, "failed"),
+        (counts.running, "running"),
+        (counts.passed, "passed"),
+        (counts.skipped, "skipped"),
+    ]
+    .iter()
+    .filter(|(count, _)| *count > 0)
+    .map(|(count, state)| format!("{count} {state}"))
+    .collect();
+    if !parts.is_empty() {
+        return parts.join(", ");
+    }
+    match checks.state {
+        Some(model::github::Checks::Passed) => String::from("passed"),
+        Some(model::github::Checks::Failed) => String::from("failed"),
+        Some(model::github::Checks::Running) => String::from("running"),
+        None => String::from("none"),
+    }
+}
+
+/// The hint of the mark of a commit: `Checks on GitHub: 1 failed, 3 passed`.
+#[must_use]
+pub fn checks_hint(checks: &model::github::ChecksOfCommit) -> String {
+    format!("Checks on GitHub: {}", checks_summary(checks))
+}
+
+/// A check as a screen reader says it: `build: failed`.
+#[must_use]
+pub fn check_line(run: &model::github::CheckRun) -> String {
+    let state = match run.state {
+        model::github::CheckState::Failed => "failed",
+        model::github::CheckState::Running => "running",
+        model::github::CheckState::Passed => "passed",
+        model::github::CheckState::Skipped => "skipped",
+    };
+    format!("{}: {state}", run.name)
+}
+
+/// The last line of the checks when not all are listed: `and 2 more`.
+#[must_use]
+pub fn and_more_checks(count: usize) -> String {
+    format!("and {count} more")
+}

@@ -426,6 +426,7 @@ pub fn reduce_graph(state: &mut State, intent: GraphIntent) -> Vec<Effect> {
             None => Vec::new(),
         },
         GraphIntent::LoadMore { loaded } => paging::load_more(state, loaded),
+        GraphIntent::AskChecks(commits) => super::checks::ask(state, commits),
         GraphIntent::Fold(merge) => folds::fold(state, merge),
         GraphIntent::Unfold(merge) => folds::unfold(state, &merge),
         GraphIntent::FoldAll => folds::fold_all(state),

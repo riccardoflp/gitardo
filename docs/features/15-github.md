@@ -677,9 +677,9 @@ A commit that has checks on GitHub says how they went on its row of the timeline
   (`CommitRows.tsx`); the graph asks with `getChecks` for the rows it draws, and the extension answers each graph
   with what the engine read.
 
-- After the message of the commit, an icon in the color of the state of its checks: a check for passed, a cross for
-  failed, a clock for running, in the colors `graph.pull-request-badge` has for the same states. A commit with no
-  checks, or not asked yet, has none.
+- After the message of the commit, an icon in the color of the state of its checks: a check for passed, a cross in
+  a circle for failed, an hourglass for running, in the colors `graph.pull-request-badge` has for the same states. A
+  commit with no checks, or not asked yet, has none.
 - Its hint is **Checks on GitHub:** and the count of each state that has some, failed first: `Checks on GitHub: 1
   failed, 1 running, 3 passed`; skipped checks are counted last.
 - It takes no click: a click on it selects its row, whose details list the checks (`github.checks-in-details`).

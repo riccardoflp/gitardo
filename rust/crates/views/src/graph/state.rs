@@ -87,6 +87,9 @@ pub struct HistoryState<'a> {
     /// The rows listed before the same history was read again, drawn dimmed under those read until the read reaches
     /// them (D72).
     pub awaited: Option<Awaited<'a>>,
+    /// What GitHub said of the checks of the commits, for their marks (`github.check-mark`); none while the pull
+    /// requests are not loaded, and then nothing is asked.
+    pub checks: Option<&'a model::github::ChecksKept>,
 }
 
 /// The rows a timeline listed before the commits of the same history were read again, after a commit, a fetch or

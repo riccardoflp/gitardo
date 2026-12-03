@@ -8,6 +8,7 @@ pub mod blame;
 mod changed_files;
 mod changes;
 mod changes_beside;
+pub mod checks;
 mod co_authors;
 mod code_workspace;
 mod commit_graph;

@@ -65,6 +65,8 @@ fn answer(state: &mut State, effects: Vec<Effect>, read_at: i64) -> usize {
                         result: PullsRead::Read(PullRequests::default()),
                     }
                 }
+                // No timeline is drawn in these tests, so the checks of no commit are asked.
+                GitHubWork::ReadChecks { .. } => continue,
             }),
             _ => continue,
         };

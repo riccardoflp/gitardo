@@ -3090,6 +3090,23 @@ title: Read the checks of commits
 place: the branch rail
 show: none
 How the checks of some commits went on GitHub, each check by its name.
+@card desktop github.checks-to-ask
+title: Which commits to ask the checks of
+place: the branch rail
+show: none
+Says which commits GitHub is asked about now, so that it is asked little: those in sight that are not known yet.
+@card desktop github.check-mark
+title: The checks of a commit, on its row
+place: the branch rail
+show: none
+A commit that has checks on GitHub says how they went on its row of the timeline.
+Entry points: the rows of the timeline, on two lines and on one (`graph.compact-rows`).
+@card desktop github.checks-in-details
+title: The checks of a commit, by name
+place: the branch rail
+show: none
+The details of a commit that has checks on GitHub list them by name, each with how it went.
+Entry points: selecting a commit in the timeline.
 @card desktop preview.confirm
 title: Show the commands before they run
 place: the header and the bottom panel

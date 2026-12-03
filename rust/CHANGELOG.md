@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-- The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
-  **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
-  and up again at every commit that is not signed.
+- In a repository on GitHub whose pull requests are loaded, a commit that has checks says how they went: after its
+  message, a check, a cross in a circle or an hourglass, in the colors the label of a pull request has for checks that
+  passed, failed or run, with a hint that counts them, `Checks on GitHub: 1 failed, 3 passed`. The inspector lists
+  them under **Checks**, each by its name, those that failed first, and a click on one opens its page on GitHub. Only
+  the commits in sight are asked for, up to 50 in one request and one request at a time, never a commit not pushed,
+  and nothing is asked before **Load pull requests from GitHub** kept a token; a request that fails is a warning line
+  in the Command log.
 
 ## 1.4.0 - 2026-11-26
 

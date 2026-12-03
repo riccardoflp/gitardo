@@ -41,6 +41,8 @@ pub(crate) struct Head<'a> {
     pub(crate) signature: Option<super::SignatureRead<'a>>,
     /// Whether the parents of the commit were not fetched, in a shallow clone (`graph.shallow-end`).
     pub(crate) is_shallow_end: bool,
+    /// The checks of the commit on GitHub, when it has some (`github.checks-in-details`).
+    pub(crate) checks: Option<&'a model::github::ChecksOfCommit>,
 }
 
 /// The heights of the parts of the head at a width.
@@ -70,7 +72,9 @@ impl Heights {
             .as_ref()
             .map_or(0.0, |note| super::note::note_height(ui, note, width));
         let meta = head.detail.map_or(0.0, |detail| {
-            let lines = meta_lines(detail, head.is_shallow_end) + usize::from(head.signature.is_some());
+            let lines = meta_lines(detail, head.is_shallow_end)
+                + usize::from(head.signature.is_some())
+                + head.checks.map_or(0, crate::github::checks_in_details_lines);
             crate::number::float_of_count(lines) * theme.sizes.row_height
         });
         Heights {
@@ -201,6 +205,13 @@ fn meta(ui: &mut Ui<'_>, rect: Rect, (detail, head): (&CommitDetail, &Head<'_>),
     } else if head.is_shallow_end {
         let value = key_line(ui, area.top(line), words::PARENTS);
         not_fetched(ui, value, intents);
+    }
+    if let Some(checks) = head.checks {
+        let state = crate::github::ChecksInDetails {
+            checks,
+            key_width: KEY_WIDTH,
+        };
+        intents.extend(ui.clip(area.rest(), |ui| crate::github::checks_in_details_view(&state, ui)));
     }
 }
 

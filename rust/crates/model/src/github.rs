@@ -3,11 +3,15 @@
 //! request of a branch (`github.open-pull-request`), and the offer to create one after the first push of a branch
 //! (`github.offer-after-push`).
 
+mod ask;
 mod checks;
 pub(crate) mod link;
 mod offer;
 mod pulls;
 
+pub use ask::{
+    ChecksKept, ChecksWanted, KeptChecks, NONE_AGAIN_AFTER, QUIET_AFTER_FAILURE, RUNNING_AGAIN_AFTER, checks_to_ask,
+};
 pub use checks::{CHECKS_PER_REQUEST, CheckCounts, CheckRun, CheckState, ChecksOfCommit, CommitChecks};
 pub use link::{BranchOf, ComparedOnGitHub, PullLink, PullLinkInput, PullLinkKind, comparison_url, pull_request_link};
 pub use offer::{Notice, PushOutcome, offer_after_push};

@@ -50,6 +50,10 @@ pub struct GitHub {
     pub detecting: Option<JobId>,
     /// The job that reads the pull requests, and who asked for it.
     pub reading: Option<(JobId, Origin)>,
+    /// What GitHub said of the checks of the commits of the repository (`github.read-commit-checks`).
+    pub checks: model::github::ChecksKept,
+    /// The job that reads the checks of some commits.
+    pub checks_job: Option<JobId>,
 }
 
 /// Whether a token is kept for `github.com`.
@@ -109,6 +113,14 @@ pub enum GitHubWork {
         /// The token just found or given.
         token: Option<Token>,
     },
+    /// Reads how the checks of some commits went on GitHub, with the token kept; with none, nothing is sent
+    /// (`github.read-commit-checks`).
+    ReadChecks {
+        /// The repository on GitHub.
+        repository: GitHubRepo,
+        /// The commits.
+        commits: Vec<model::CommitId>,
+    },
 }
 
 /// What a job of the pull requests answers.
@@ -130,13 +142,25 @@ pub enum GitHubMessage {
         /// What came of it.
         result: PullsRead,
     },
+    /// The checks of some commits were read, or not.
+    ChecksRead {
+        /// The job.
+        job: JobId,
+        /// What came of it.
+        result: Fetched<model::github::CommitChecks>,
+        /// When it was answered, in seconds since 1970.
+        at: i64,
+    },
 }
 
 /// What came of a read of the pull requests.
+pub type PullsRead = Fetched<PullRequests>;
+
+/// What came of a read of GitHub, or of a GitLab.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum PullsRead {
-    /// They were read.
-    Read(PullRequests),
+pub enum Fetched<T> {
+    /// It was read.
+    Read(T),
     /// No token is kept, and none was given: nothing was sent.
     NoToken,
     /// The request failed: what was said, and whether GitHub refused the token, which was then taken out of the
@@ -190,6 +214,7 @@ pub fn reduce(state: &mut State, message: GitHubMessage) -> Vec<Effect> {
             hosting,
         } => detected(state, job, (repository, hosting)),
         GitHubMessage::Read { job, result } => pulls_read(state, job, result),
+        GitHubMessage::ChecksRead { job, result, at } => super::checks::checks_read(state, job, result, at),
     }
 }
 
@@ -208,6 +233,8 @@ pub fn after_operation(state: &mut State, after: &[FollowUp]) -> Vec<Effect> {
         return schedule(state);
     }
     if after.contains(&FollowUp::ReadPullRequests) {
+        // What ran may have pushed commits, or brought those of a run that ended: only what is over is kept.
+        state.github.checks.forget_open();
         state.github.detect_again = true;
         if state.github.wanted.is_none() {
             state.github.wanted = Some(Origin::OnItsOwn);

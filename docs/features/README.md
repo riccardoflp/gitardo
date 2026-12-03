@@ -609,9 +609,9 @@ earns it.
 | [`hosting.read-pull-request-list`](15-github.md#hostingread-pull-request-list--read-the-open-pull-requests-to-pick-from) | Read the open pull requests to pick from | Read | Built | Built |
 | [`hosting.checkout-pull-request`](15-github.md#hostingcheckout-pull-request--check-out-a-pull-request) | Check out a pull request | Operation | Built | Built |
 | [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Built | Planned |
-| [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Specified | Planned |
-| [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Specified | Planned |
-| [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Specified | Planned |
+| [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Built | Planned |
+| [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Built | Planned |
+| [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Built | Planned |
 | [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Specified | Planned |
 | [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Specified | Planned |
 | [`github.review-comments`](15-github.md#githubreview-comments--the-review-comments-on-the-lines) | The review comments on the lines | View | Specified | Planned |

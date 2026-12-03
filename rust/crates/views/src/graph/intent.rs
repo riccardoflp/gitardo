@@ -26,6 +26,8 @@ pub enum GraphIntent {
         /// How many commits were loaded.
         loaded: usize,
     },
+    /// Ask GitHub the checks of these commits, those of the rows drawn that are not known (`github.check-mark`).
+    AskChecks(Vec<CommitId>),
     /// Fold the commits a merge brought in (`graph.fold-merge`).
     Fold(CommitId),
     /// Show the commits of a folded merge again.

@@ -255,6 +255,7 @@ fn head_of<'a>(state: &DetailsState<'a>, (read, is_stash): (&'a ReadDetails, boo
         is_stash,
         signature: state.signature.filter(|read| read.is_shown()),
         is_shallow_end: detail.id.as_ref().is_some_and(|id| state.shallow_ends.contains(id)),
+        checks: state.checks.filter(|_| !is_stash),
     }
 }
 
