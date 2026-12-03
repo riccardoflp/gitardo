@@ -1,16 +1,20 @@
-//! Who last changed the lines of a file: one line, for the line under the cursor, or every line, beside the file.
+//! Who last changed the lines of a file: one line, for the line under the cursor, every line, beside the file, or
+//! some lines of the file as a commit has it, for the lines of a conflict.
 
 mod groups;
+mod lines;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-use model::blame::BlameLine;
+use model::blame::{BlameLine, BlamedLine};
 
 use crate::read::fields::arguments;
 use crate::{Git, GitError, Output};
 
 use groups::parse_groups;
+
+pub use lines::parse_lines;
 
 /// Whether the blame leaves a line to who wrote it when all that was changed since is its whitespace or its place.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -139,7 +143,53 @@ pub fn parse_file(output: &[u8]) -> Result<Vec<Option<BlameLine>>, GitError> {
     Ok(lines)
 }
 
-/// The options both reads share: `-w -M` when whitespace and moves do not count, and `--contents -` with the text on
+/// The lines of a file to blame as a commit has it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlameLinesRequest {
+    /// The file, from the folder git runs in, by the name it has in the commit.
+    pub path: PathBuf,
+    /// The first line, from 1.
+    pub first: usize,
+    /// The last line, from 1; git brings it back to the last line the file has in the commit.
+    pub last: usize,
+    /// Whether whitespace and moves count.
+    pub whitespace: Whitespace,
+    /// The commit to blame the file as of.
+    pub revision: String,
+}
+
+/// Who last changed some lines of a file as a commit has it: one entry for each line, in order, with its text there.
+/// When git fails, as for a file the commit does not have, a revision that names no commit or a first line past the
+/// end of the file, no line has a blame.
+///
+/// Feature: blame.read-lines
+///
+/// # Errors
+///
+/// When git cannot be started, or prints what this does not understand.
+pub fn read_lines(git: &Git, request: &BlameLinesRequest) -> Result<Vec<BlamedLine>, GitError> {
+    let output = run(git, &lines_arguments(request), None)?;
+    if !output.is_success() {
+        // Git fails for a file the commit does not have: its lines have no blame, which is not an error the user
+        // needs to see.
+        return Ok(Vec::new());
+    }
+    parse_lines(&output.stdout)
+}
+
+/// `git blame --porcelain -L <first>,<last> [-w -M] <revision> -- <file>`.
+#[must_use]
+pub fn lines_arguments(request: &BlameLinesRequest) -> Vec<OsString> {
+    let range = format!("{},{}", request.first, request.last);
+    let mut words = arguments(&["blame", "--porcelain", "-L", &range]);
+    words.extend(options(request.whitespace, None));
+    words.push(OsString::from(&request.revision));
+    words.push(OsString::from("--"));
+    words.push(request.path.clone().into_os_string());
+    words
+}
+
+/// The options the reads share: `-w -M` when whitespace and moves do not count, and `--contents -` with the text on
 /// standard input.
 fn options(whitespace: Whitespace, contents: Option<&[u8]>) -> Vec<OsString> {
     let mut words = Vec::new();

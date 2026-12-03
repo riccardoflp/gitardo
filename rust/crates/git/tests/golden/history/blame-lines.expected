@@ -1,0 +1,63 @@
+[
+    BlamedLine {
+        text: "one",
+        blame: Some(
+            Committed(
+                BlameCommit {
+                    id: CommitId(
+                        "bbf7bfcf21c67404e0119133283c5b62a96608df",
+                    ),
+                    author: "Test Author",
+                    author_time: Timestamp(
+                        1735689600,
+                    ),
+                    summary: "Add the parser",
+                    previous: None,
+                },
+            ),
+        ),
+    },
+    BlamedLine {
+        text: "\tTWO",
+        blame: Some(
+            Committed(
+                BlameCommit {
+                    id: CommitId(
+                        "da7f648ea552a894d448418e77da6ebf735f2521",
+                    ),
+                    author: "Test Author",
+                    author_time: Timestamp(
+                        1735689660,
+                    ),
+                    summary: "Fix [the] parser",
+                    previous: Some(
+                        PreviousVersion {
+                            commit: CommitId(
+                                "bbf7bfcf21c67404e0119133283c5b62a96608df",
+                            ),
+                            path: "src/parsé.rs",
+                        },
+                    ),
+                },
+            ),
+        ),
+    },
+    BlamedLine {
+        text: "three é",
+        blame: Some(
+            Committed(
+                BlameCommit {
+                    id: CommitId(
+                        "bbf7bfcf21c67404e0119133283c5b62a96608df",
+                    ),
+                    author: "Test Author",
+                    author_time: Timestamp(
+                        1735689600,
+                    ),
+                    summary: "Add the parser",
+                    previous: None,
+                },
+            ),
+        ),
+    },
+]

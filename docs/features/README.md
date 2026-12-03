@@ -473,7 +473,7 @@ earns it.
 | [`file-history.lines`](11-history-and-blame.md#file-historylines--show-the-history-of-some-lines) | Show the history of some lines | Operation | Built | Built |
 | [`file-history.folder`](11-history-and-blame.md#file-historyfolder--show-the-history-of-a-folder) | Show the history of a folder | Operation | Built | Built |
 | [`blame.read-line`](11-history-and-blame.md#blameread-line--who-last-changed-one-line) | Who last changed one line | Read | Built | Built |
-| [`blame.read-lines`](11-history-and-blame.md#blameread-lines--who-last-changed-some-lines-of-a-file-as-a-commit-has-it) | Who last changed some lines of a file as a commit has it | Read | Specified | Planned |
+| [`blame.read-lines`](11-history-and-blame.md#blameread-lines--who-last-changed-some-lines-of-a-file-as-a-commit-has-it) | Who last changed some lines of a file as a commit has it | Read | Built | Planned |
 | [`blame.current-line`](11-history-and-blame.md#blamecurrent-line--the-blame-of-the-line-under-the-cursor) | The blame of the line under the cursor | View | Built | Built |
 | [`blame.toggle-current-line`](11-history-and-blame.md#blametoggle-current-line--toggle-the-blame-of-the-line-under-the-cursor) | Toggle the blame of the line under the cursor | Operation | Built | Built |
 | [`blame.open-line-commit`](11-history-and-blame.md#blameopen-line-commit--open-the-commit-of-the-current-line) | Open the commit of the current line | Operation | Built | Built |

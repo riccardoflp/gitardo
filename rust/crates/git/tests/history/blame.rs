@@ -1,10 +1,13 @@
-//! `blame.read-line` and `blame.read-file` against throwaway repositories.
+//! `blame.read-line`, `blame.read-file` and `blame.read-lines` against throwaway repositories.
 
 use std::path::PathBuf;
 
-use git::read::blame::{BlameFileRequest, BlameLineRequest, Whitespace, read_file, read_line};
+use git::read::blame::{
+    BlameFileRequest, BlameLineRequest, BlameLinesRequest, Whitespace, lines_arguments, read_file, read_line,
+    read_lines,
+};
 use model::Timestamp;
-use model::blame::{BlameCommit, BlameLine};
+use model::blame::{BlameCommit, BlameLine, BlamedLine};
 use testkit::{FIRST_COMMIT_TIME, Repository};
 
 use crate::{git, write};
@@ -135,4 +138,115 @@ fn blame_read_file__leaves_a_line_reindented_to_who_wrote_it_when_whitespace_is_
     assert_eq!(commit(counted[1].as_ref()).id.as_str(), second);
     let ignored = file(&repository, "parser.rs", Whitespace::IgnoredWithMoves, None).unwrap();
     assert_eq!(commit(ignored[1].as_ref()).id.as_str(), first);
+}
+
+/// A request for some lines of a file as `HEAD` has it.
+fn lines_request(path: &str, (first, last): (usize, usize)) -> BlameLinesRequest {
+    BlameLinesRequest {
+        path: PathBuf::from(path),
+        first,
+        last,
+        whitespace: Whitespace::Counted,
+        revision: String::from("HEAD"),
+    }
+}
+
+/// The blame of some lines of a file as `HEAD` has it.
+fn lines(repository: &Repository, path: &str, range: (usize, usize)) -> Vec<BlamedLine> {
+    read_lines(&git(repository), &lines_request(path, range)).unwrap()
+}
+
+/// A file of ten lines added by a first commit, its fifth line changed by a second.
+fn ten_lines() -> (Repository, String, String) {
+    let mut repository = Repository::new();
+    let numbered = |fifth: &str| -> String {
+        (1..=10)
+            .map(|number| {
+                if number == 5 {
+                    format!("{fifth}\n")
+                } else {
+                    format!("line {number}\n")
+                }
+            })
+            .collect()
+    };
+    let first = repository.commit("Add the parser", &[("parser.rs", &numbered("line 5"))]);
+    let second = repository.commit("Fix the parser", &[("parser.rs", &numbered("LINE 5"))]);
+    (repository, first, second)
+}
+
+#[test]
+fn blame_read_lines__gives_each_line_asked_its_commit_and_its_text() {
+    let (repository, first, second) = ten_lines();
+    let blamed = lines(&repository, "parser.rs", (4, 6));
+    let texts: Vec<&str> = blamed.iter().map(|line| line.text.as_str()).collect();
+    assert_eq!(texts, ["line 4", "LINE 5", "line 6"]);
+    let ids: Vec<&str> = blamed
+        .iter()
+        .map(|line| commit(line.blame.as_ref()).id.as_str())
+        .collect();
+    assert_eq!(ids, [first.as_str(), second.as_str(), first.as_str()]);
+    let fixed = commit(blamed[1].blame.as_ref());
+    assert_eq!(
+        (fixed.author.as_str(), fixed.summary.as_str()),
+        ("Test Author", "Fix the parser")
+    );
+    assert_eq!(
+        fixed.author_time,
+        Timestamp(i64::try_from(FIRST_COMMIT_TIME).unwrap() + 60)
+    );
+    assert_eq!(commit(blamed[2].blame.as_ref()).summary, "Add the parser");
+}
+
+#[test]
+fn blame_read_lines__brings_a_range_past_the_end_back_to_the_last_line() {
+    let (repository, _, _) = ten_lines();
+    let blamed = lines(&repository, "parser.rs", (4, 60));
+    assert_eq!(blamed.len(), 7);
+    assert_eq!(blamed.last().map(|line| line.text.as_str()), Some("line 10"));
+    assert_eq!(lines(&repository, "parser.rs", (11, 12)), Vec::new());
+}
+
+#[test]
+fn blame_read_lines__gives_no_blame_for_a_file_the_commit_does_not_have() {
+    let (repository, _, _) = ten_lines();
+    write(&repository, "untracked.rs", "one\n");
+    assert_eq!(lines(&repository, "untracked.rs", (1, 1)), Vec::new());
+    let gone = BlameLinesRequest {
+        revision: String::from("no-such-commit"),
+        ..lines_request("parser.rs", (1, 2))
+    };
+    assert_eq!(read_lines(&git(&repository), &gone).unwrap(), Vec::new());
+}
+
+#[test]
+fn blame_read_lines__ignores_whitespace_and_moves_when_the_setting_is_on() {
+    let words = |whitespace| -> Vec<String> {
+        let request = BlameLinesRequest {
+            whitespace,
+            ..lines_request("src/parser.rs", (4, 6))
+        };
+        lines_arguments(&request)
+            .iter()
+            .map(|word| word.to_string_lossy().into_owned())
+            .collect()
+    };
+    assert_eq!(
+        words(Whitespace::IgnoredWithMoves),
+        [
+            "blame",
+            "--porcelain",
+            "-L",
+            "4,6",
+            "-w",
+            "-M",
+            "HEAD",
+            "--",
+            "src/parser.rs"
+        ]
+    );
+    assert_eq!(
+        words(Whitespace::Counted),
+        ["blame", "--porcelain", "-L", "4,6", "HEAD", "--", "src/parser.rs"]
+    );
 }

@@ -1,0 +1,28 @@
+bbf7bfcf21c67404e0119133283c5b62a96608df 1 1 1
+author Test Author
+author-mail <author@example.com>
+author-time 1735689600
+author-tz +0000
+committer Test Author
+committer-mail <author@example.com>
+committer-time 1735689600
+committer-tz +0000
+summary Add the parser
+boundary
+filename src/parsé.rs
+	one
+da7f648ea552a894d448418e77da6ebf735f2521 2 2 1
+author Test Author
+author-mail <author@example.com>
+author-time 1735689660
+author-tz +0000
+committer Test Author
+committer-mail <author@example.com>
+committer-time 1735689660
+committer-tz +0000
+summary Fix [the] parser
+previous bbf7bfcf21c67404e0119133283c5b62a96608df src/parsé.rs
+filename src/parsé.rs
+		TWO
+bbf7bfcf21c67404e0119133283c5b62a96608df 3 3 1
+	three é

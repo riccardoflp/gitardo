@@ -2367,6 +2367,11 @@ title: Who last changed one line
 place: the Files page
 show: none
 Entry points: none: used by `blame.current-line`.
+@card desktop blame.read-lines
+title: Who last changed some lines of a file as a commit has it
+place: the Files page
+show: none
+Entry points: none: used by `review.line-blame`.
 @card desktop blame.current-line
 title: The blame of the line under the cursor
 place: the Files page

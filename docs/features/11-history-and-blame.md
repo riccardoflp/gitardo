@@ -205,7 +205,7 @@ Acceptance:
 ### `blame.read-lines` — Who last changed some lines of a file as a commit has it
 
 - **Kind**: Read
-- **Function**: `git::read::blame::read_lines(git, request) -> Result<Vec<Option<BlameLine>>, GitError>`
+- **Function**: `git::read::blame::read_lines(git, request) -> Result<Vec<BlamedLine>, GitError>`
 - **Entry points**: none: used by `review.line-blame`.
 - **Reads**: `git blame --porcelain -L <first>,<last> [-w -M] <revision> -- <file>`: the file as the commit has it,
   by the name it has there; `-w -M` when `blame.ignoreWhitespaceAndMoves` is on.

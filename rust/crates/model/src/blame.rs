@@ -23,6 +23,15 @@ pub enum BlameLine {
     Committed(Arc<BlameCommit>),
 }
 
+/// A line of a file as a commit has it, with who last changed it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlamedLine {
+    /// Its text in the commit, without what ends it.
+    pub text: String,
+    /// Who last changed it; none when git said nothing of it.
+    pub blame: Option<BlameLine>,
+}
+
 /// A commit that last changed some lines, as the blame describes it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlameCommit {

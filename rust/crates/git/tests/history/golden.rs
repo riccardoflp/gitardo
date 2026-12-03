@@ -11,7 +11,10 @@ use std::path::PathBuf;
 
 use git::GitError;
 use git::read::bisect::{marks_arguments, parse_marks};
-use git::read::blame::{BlameFileRequest, BlameLineRequest, Whitespace, file_arguments, line_arguments, parse_file};
+use git::read::blame::{
+    BlameFileRequest, BlameLineRequest, BlameLinesRequest, Whitespace, file_arguments, line_arguments, lines_arguments,
+    parse_file, parse_lines,
+};
 use git::read::file_history::{NamesRequest, names_arguments, parse_name_changes};
 use git::read::rebase::{PushedRequest, parse_pushed, pushed_arguments};
 use git::read::reflog::{ReflogRequest, parse_positions, positions_arguments};
@@ -128,6 +131,31 @@ fn blame_read_line__golden_blame_of_a_line_with_a_commit_before() {
     };
     record("blame-line", || (blame_repository(), line_arguments(&request)), b"");
     check("blame-line", git::read::blame::parse_line);
+}
+
+/// A file whose first and third lines are of one commit and whose second is of another, with a tab and an accent.
+fn blame_lines_repository() -> Repository {
+    let mut repository = Repository::new();
+    let _ = repository.commit("Add the parser", &[("src/parsé.rs", "one\n\ttwo\nthree é\nfour\n")]);
+    let _ = repository.commit("Fix [the] parser", &[("src/parsé.rs", "one\n\tTWO\nthree é\nfour\n")]);
+    repository
+}
+
+#[test]
+fn blame_read_lines__golden_blame_of_a_range_with_a_commit_named_twice() {
+    let request = BlameLinesRequest {
+        path: PathBuf::from("src/parsé.rs"),
+        first: 1,
+        last: 3,
+        whitespace: Whitespace::Counted,
+        revision: String::from("HEAD"),
+    };
+    record(
+        "blame-lines",
+        || (blame_lines_repository(), lines_arguments(&request)),
+        b"",
+    );
+    check("blame-lines", parse_lines);
 }
 
 #[test]

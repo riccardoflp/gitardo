@@ -6404,3 +6404,6 @@ maintainer answers otherwise.
   the summary and the date of the commit that last changed them, so that it can weigh a recent fix against an old
   line? Not built: it sends the names of authors and the words of commits to the provider, and wants a decision of
   its own.
+- **Q1890** — `blame.read-lines`: its card gave the answer as `Vec<Option<BlameLine>>`, which has no room for the
+  text of each line that its rules ask for. Built as `Vec<BlamedLine>`, each with the text of the line and its blame,
+  and the card says so.
