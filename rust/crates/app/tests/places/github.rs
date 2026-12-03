@@ -22,7 +22,9 @@ use views::search::{QuickChoice, QuickCommand, SearchIntent};
 use super::support::{OperationsDriver, Window, has, run};
 use super::window;
 
+mod checks;
 mod remotes;
+mod review;
 
 /// What the helper of the test prints for `get`, after writing a line in a file of the test, which tells it ran.
 const HELPER: &str =
@@ -185,6 +187,12 @@ fn pull_request_12() -> Answer {
 /// GitHub refusing the token.
 fn unauthorized() -> Answer {
     Answer::Bytes(answer("401 Unauthorized", &[], b"{\"message\": \"Bad credentials\"}"))
+}
+
+/// What a frame asked, without the checks the timeline asks of the commits it drew (`github.check-mark`).
+fn without_checks(intents: Vec<Intent>) -> Vec<Intent> {
+    let asks_checks = |intent: &Intent| matches!(intent, Intent::Graph(views::graph::GraphIntent::AskChecks(_)));
+    intents.into_iter().filter(|intent| !asks_checks(intent)).collect()
 }
 
 /// The number of the pull request of `feature`, as the window knows it.
@@ -376,7 +384,7 @@ fn graph_pull_request_badge__clicking_the_badge_opens_the_pull_request_and_leave
     let (_place, mut state) = loaded();
     let selected = state.timeline.selected.clone();
     let mut window = Window::new(ThemeName::Dark, BADGES);
-    let intents = window.click(&state, Role::Button, BADGE_12);
+    let intents = without_checks(window.click(&state, Role::Button, BADGE_12));
     let url = String::from("https://github.com/owner/app/pull/12");
     assert_eq!(intents, [Intent::OpenUrl(url.clone())]);
     let effects = run(&mut state, Message::Intent(Intent::OpenUrl(url.clone())));
@@ -423,7 +431,7 @@ fn github_open_pull_request__the_menu_of_a_branch_opens_its_pull_request_in_the_
         ui::InputEvent::PointerReleased(button),
     ];
     let _ = window.draw(&state, &pressed);
-    let chosen = window.click(&state, Role::MenuItem, "Open pull request #12");
+    let chosen = without_checks(window.click(&state, Role::MenuItem, "Open pull request #12"));
     assert_eq!(
         chosen,
         [Intent::OpenUrl(String::from("https://github.com/owner/app/pull/12"))]

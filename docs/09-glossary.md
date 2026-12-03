@@ -90,6 +90,8 @@ titles of the commands in `package.json`, the words of the webviews, and the typ
 | bisect | Finding the commit that broke something with `git bisect`. | | | `Bisect` |
 | identity | A name and email to commit with, from `gitardo.identities`. | | | `Identity` |
 | pull request | A pull request of GitHub, shown on the label of its branch. | | | `PullRequest` |
+| checks (of a commit) | What GitHub ran on a commit, check runs and commit statuses, each with a name and how it went: passed, failed, running or skipped. | the checks of the repository (`cargo xtask check`) | | `CommitChecks`, `github.read-commit-checks` |
+| review comment | A comment a reviewer wrote on a line of a pull request on GitHub; those on one line, with their replies, are a **thread**. | review (of the resolutions of conflicts) | | `ReviewThread`, `github.read-review-comments` |
 
 ## What Gitardo does around git
 

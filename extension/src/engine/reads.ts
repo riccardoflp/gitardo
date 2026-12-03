@@ -51,7 +51,9 @@ import {
   type WorkingTree,
 } from '../shared/protocol';
 import { notDownloadedText } from '../shared/lfs';
+import type { ChecksOfCommit } from '../shared/checks';
 import type { MermaidAnswer, MermaidTheme } from '../shared/mermaid';
+import type { ReviewComments } from '../shared/reviewComments';
 import { MARKED } from '../shared/rerere';
 import type { ResolvedAsBefore } from '../shared/state';
 import type { RangeDiffPairs, RangeDiffRanges } from '../shared/rangeDiff';
@@ -504,6 +506,23 @@ export class Reads {
     // What the service answered is the answer: it is not asked twice.
     if (read.kind === 'failed') throw Object.assign(new Error(read.message), { isUnauthorized: read.isUnauthorized });
     return read.kind === 'read' ? pullRequests(read.byBranch, service) : {};
+  }
+
+  /**
+   * How the checks of some commits went on GitHub, by the full id of each (`github.read-commit-checks`); the engine
+   * asks VS Code for the token. Null when nothing was read: the main remote is elsewhere, or VS Code has no session.
+   */
+  async commitChecks(root: string, commits: string[]): Promise<Record<string, ChecksOfCommit> | null> {
+    const read = await this.client().commitChecks(root, commits);
+    if (read.kind === 'failed') throw new Error(read.message);
+    return read.kind === 'read' ? read.byCommit : null;
+  }
+
+  /** The review comments of a pull request of GitHub, in threads, with its commits (`github.read-review-comments`). */
+  async reviewComments(root: string, number: number): Promise<ReviewComments | null> {
+    const read = await this.client().reviewComments(root, number);
+    if (read.kind === 'failed') throw new Error(read.message);
+    return read.kind === 'read' ? { commits: read.commits, threads: read.threads } : null;
   }
 
   /** The hosting service of the main remote, as the engine finds it (`hosting.detect-remote`); null on none it knows. */

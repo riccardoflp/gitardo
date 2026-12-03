@@ -130,6 +130,7 @@ fn timeline(state: &HistoryState<'_>, ui: &mut Ui<'_>, rect: Rect) -> Vec<Intent
     };
     intents.extend(hover_history_view(&hover, ui));
     intents.extend(load_more_view(&load_more_state(state, visible.end), ui));
+    intents.extend(crate::github::ask_checks(state, &visible));
     intents.extend(keyboard_view(state, ui));
     intents.extend(marks(state, ui, rect));
     intents.extend(ui.clip(rect, |ui| resize_graph_view(&edge, ui)));

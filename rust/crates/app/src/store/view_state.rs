@@ -382,6 +382,7 @@ impl ViewData {
                 rows: &awaited.rows,
                 layout: &awaited.layout,
             }),
+            checks: super::checks::shown(state),
         }
     }
 }

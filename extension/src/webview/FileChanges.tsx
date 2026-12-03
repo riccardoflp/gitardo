@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { DiffSource, FileChange, FilePatch, FilesLayout, Hunk } from '../shared/protocol';
+import { type PlacedThread, type ReviewShown, type ThreadSide, placedInHunks } from '../shared/reviewComments';
 import { fileTree } from '../shared/tree';
 import { FILES_LIMIT, useCapped } from './Capped';
 import { useMenu, type MenuEntry } from './ContextMenu';
@@ -8,6 +9,7 @@ import { ActionButtons, FileRow, Status, fileTitle, type FileAction } from './Fi
 import { FileTree, toggled } from './FileTree';
 import { Icon } from './Icon';
 import { ImagePair } from './ImagePair';
+import { ReviewMark } from './ReviewComments';
 import { isImageName, isSvgName } from '../shared/images';
 import { useColors, type Colors, type Token } from './syntax';
 import { post } from './vscode';
@@ -59,7 +61,12 @@ export function Piece({ token }: { token: Token }) {
 }
 
 /** The lines of a diff, with the number each has in the file before and after, and their code in color once it is known. */
-const Lines = memo(function Lines({ hunks, colors }: { hunks: Hunk[]; colors?: Colors }) {
+const Lines = memo(function Lines({ hunks, colors, placed }: { hunks: Hunk[]; colors?: Colors; placed?: PlacedThread[] }) {
+  // The mark of the review comments on a line of a side, beside its number (`github.review-comments`).
+  const mark = (side: ThreadSide, line: number | '') => {
+    const threads = placed?.filter((each) => each.side === side && each.line === line).map((each) => each.thread);
+    return threads?.length ? <ReviewMark threads={threads} /> : null;
+  };
   let last = 0;
   const rows = hunks.map((hunk, at) => {
     const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(hunk.header);
@@ -82,8 +89,14 @@ const Lines = memo(function Lines({ hunks, colors }: { hunks: Hunk[]; colors?: C
       const pieces = colors?.[at]?.[index];
       return (
         <div key={index} className={sign === '+' ? 'line added' : sign === '-' ? 'line removed' : 'line'}>
-          <span className="number">{old}</span>
-          <span className="number">{now}</span>
+          <span className="number">
+            {mark('old', old)}
+            {old}
+          </span>
+          <span className="number">
+            {mark('new', now)}
+            {now}
+          </span>
           <span className="code">
             {sign}
             {pieces ? pieces.map((token, piece) => <Piece key={piece} token={token} />) : line.slice(1).replace(/\r$/, '')}
@@ -120,10 +133,15 @@ interface DiffProps {
   onOpen(): void;
   actions?: FileAction[];
   onMenu?(event: MouseEvent): void;
+  /** The review comments of the pull request of the branch checked out, and the versions the diffs are between. */
+  review?: ReviewShown;
 }
 
-function FileDiff({ entry, source, open, onToggle, onOpen, actions, onMenu }: DiffProps) {
+function FileDiff({ entry, source, open, onToggle, onOpen, actions, onMenu, review }: DiffProps) {
   const { file, patch } = entry;
+  // The threads of review comments that are on its lines, once it is unfolded (`github.place-review-comments`).
+  const hunks = patch?.hunks;
+  const placed = useMemo(() => (open && review && hunks ? placedInHunks(review, [file.originalPath ?? file.path, file.path], hunks) : undefined), [open, review, hunks, file]);
   // An SVG shows its lines, and its two pictures once asked for (`commit-page.images`).
   const isSvg = isSvgName(file.path);
   const [svgPictures, setSvgPictures] = useState(false);
@@ -142,7 +160,7 @@ function FileDiff({ entry, source, open, onToggle, onOpen, actions, onMenu }: Di
     else if (patch.binary) body = binaryNote;
     else if (!patch.hunks) body = <p className="muted diff-note">Too long to show with the others. {inEditor}</p>;
     else if (!patch.hunks.length) body = <p className="muted diff-note">{file.kind === 'renamed' ? 'Renamed, with no change to its text.' : 'No change to its text.'}</p>;
-    else body = <Lines hunks={patch.hunks} colors={colors} />;
+    else body = <Lines hunks={patch.hunks} colors={colors} placed={placed} />;
   }
   return (
     <section className="file-diff" id={entry.id} aria-label={file.path}>
@@ -192,13 +210,15 @@ interface Props {
   /** Whether the changes are in the page: they are only once asked for, with a button. */
   shown: boolean;
   onShown(shown: boolean): void;
+  /** The review comments of the pull request of the branch checked out, for the marks on the lines of the diffs (`github.review-comments`). */
+  review?: ReviewShown;
 }
 
 /**
  * The files that changed, as a tree or as a list, and under them, once asked for, what changed in each, file after
  * file: the page of a commit, or of a comparison. A file listed opens in the diff editor.
  */
-export function FileChanges({ files, patch, source, title, layout, onLayout, note, children, fileActions, fileMenu, shown, onShown }: Props) {
+export function FileChanges({ files, patch, source, title, layout, onLayout, note, children, fileActions, fileMenu, shown, onShown, review }: Props) {
   const openMenu = useMenu();
   const [folded, setFolded] = useState(NONE);
   // The diffs unfolded or folded by hand: the others are as their length says.
@@ -314,6 +334,7 @@ export function FileChanges({ files, patch, source, title, layout, onLayout, not
                 onOpen={() => openDiff(entry)}
                 actions={fileActions?.(entry.file)}
                 onMenu={menu(entry)}
+                review={review}
               />
             ))}
         </section>

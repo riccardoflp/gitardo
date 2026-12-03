@@ -2682,6 +2682,62 @@ Rejected:
 - *Writing the notes into `CHANGELOG.md`.* The file, its form and its place are the project's; a draft is copied.
 - *The names of the authors, for the credits of release notes.* They are people's names sent to a provider (Q1843).
 
+## D100 — Checks and review comments are read from GitHub and shown as marks with hints, read only (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M58: the state of the checks of a commit that has them, as a
+mark on its row and by name in its details, and the review comments of the pull request of the branch checked out, on
+the lines of the Diff page and of the page of a commit they are about, read only; GitLab where its API gives the
+same. The details proposed while planning. Both apps.*
+
+The label of a branch says how the checks of its pull request went, and nothing else of GitHub is in Gitardo: which
+check failed is on GitHub's page, and so is what a reviewer wrote about a line one is looking at here.
+
+- **Only after the pull requests are loaded.** Nothing of this is asked before **Load pull requests from GitHub**
+  kept a token, nor with none kept, nor of any host but `api.github.com`, with the token of `github.token`
+  ([D11](#d11--github-through-gits-credentials)): two more reads behind the same sign-in. There is no setting of
+  its own.
+- **The checks of the commits in sight** (`github.read-commit-checks`, `github.checks-to-ask`): the rows the
+  timeline draws and the commit selected, never a commit known not to be pushed; up to 50 commits in one request,
+  one request at a time. What GitHub said of a commit whose checks ended is kept while the repository is shown and
+  not asked again; checks that run are asked again after 60 seconds, a commit with none after 300; after a request
+  that failed, nothing is asked for 120 seconds.
+- **A mark on the row, the names in the details** (`github.check-mark`, `github.checks-in-details`): after the
+  message of the commit, an icon in the color the label of a pull request has for the same state, with a hint that
+  counts the checks; in the inspector, a line **Checks** and under it each check by name, those that failed first,
+  each opening its page on GitHub. A commit with no checks has neither.
+- **The review comments of one pull request** (`github.read-review-comments`): that of the branch checked out, when
+  it has an open one among those read, asked once a Diff page or the page of a commit is shown and again when that is
+  120 seconds old; the first 100 threads, with the first 30 comments of each.
+- **On the line a thread is about, when it is that line** (`github.place-review-comments`): a page shows the threads
+  when it shows the working tree, the index, what is checked out or a commit of the pull request; a thread is on the
+  line of its file that has its number on its side and the text the comment was written on. A line changed or moved
+  since has no mark: a comment is not shown beside code it was not written about.
+- **A mark with a hint, not a block between the lines** (`github.review-comments`): an icon beside the number of
+  the line, whose hint says each comment with its author and its date, and whether the thread is resolved or
+  outdated; a click opens the thread on GitHub. The rows of the pages stay of one height, as
+  [D95](#d95--the-blame-of-a-line-of-a-conflict-is-a-hint-asked-when-the-pointer-rests-proposed) keeps those of the
+  review.
+- **Read only.** Gitardo posts no comment, resolves no thread and runs no check again: each of these is done on
+  GitHub's page, which the mark and the lines of the inspector open.
+- **Failures are quiet.** A request that fails is a warning line in the Command log, as a read of the pull requests
+  made on its own is; a token GitHub refuses is taken out as `github.read-pull-requests` takes it out.
+- **GitLab after GitHub** (`hosting.read-pipelines`, `hosting.read-discussions`): the pipelines of a commit and the
+  discussions of a merge request are the same things under other names, read by the same views once they are built.
+
+Rejected:
+
+- *The checks of every commit read.* A history has thousands of commits and most are never scrolled to; GitHub
+  counts every request against the token.
+- *The comments as blocks between the lines, as GitHub's page draws them.* The Diff page and the page of a commit
+  are lists of rows of one height, which is what lets them show a diff of 100,000 lines; and a block of someone
+  else's words between two lines of the working tree side would have to move with every edit.
+- *Placing a thread by its line number alone.* The working tree and the commits after the comment move the lines:
+  the mark would stand beside code the reviewer never saw.
+- *Replying, resolving and running a check again.* They write to GitHub with the user's token: a token that reads
+  the pull requests may not be allowed to, and the maintainer asked for a read.
+- *A request for the checks with every read of the repository, as the pull requests have.* What is asked depends on
+  what is in sight, and most reads of the repository change nothing of it.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6491,3 +6547,40 @@ planned; each is built as it says until the maintainer answers otherwise.
 - **Q1845** — `explain.read-material`: the diff of a range is read whole from git before it is cut, which for a range
   of years is many megabytes read to send 40,000 characters. Should git be stopped once enough is read? Built reading
   it whole.
+
+
+### Of the checks and the review comments of a pull request, from Q1846
+
+Questions of milestone M58 ([D100](#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed)),
+asked while it is planned; each is built as it says until the maintainer answers otherwise.
+
+- **Q1846** — `github.checks-in-details`: the checks are listed in the inspector, and in the details of the
+  extension. Should the page of a commit, and the tab of a commit of the extension, list them too, under
+  **Signature**? Not built.
+- **Q1847** — D100: nothing is asked without a token kept, and there is no setting. Should a setting turn the checks
+  and the review comments off for whoever wants the pull requests on the labels and nothing more asked of GitHub?
+  Not built.
+- **Q1848** — `github.review-comments`: a thread is a mark with a hint. Should a click open it in a card that stays,
+  with its text to select and its Markdown drawn, in place of opening GitHub? Built with the hint, in plain text,
+  and the click that opens GitHub.
+- **Q1849** — `github.place-review-comments`: a thread whose line was changed or moved since has no mark anywhere.
+  Should the header of its file count them, "2 review comments on lines changed since", with a click that opens the
+  pull request? Not built.
+- **Q1850** — `github.review-comments`: in the extension the Diff page is VS Code's diff editor, where Gitardo draws
+  nothing on the lines. Should the threads be given to VS Code as comments of the file (its Comments API, with no
+  reply), which the extension GitHub Pull Requests also does when it is installed? Not built: the tab of a commit
+  has the marks.
+- **Q1851** — `hosting.read-pipelines`, `hosting.read-discussions`: GitLab numbers the lines of a discussion by the
+  three commits of its position, and gives no text of the line. Is the text read from the commit of the position
+  with git, when it is in the repository, the right way to place it? Specified so; not built.
+- **Q1852** — `github.read-review-comments`: a pull request from a fork checked out by
+  `hosting.checkout-pull-request` is not among those read by the name of a branch, and has no comments shown. Should
+  the branch remember the number it was checked out from? Not built.
+- **Q1853** — `github.read-commit-checks`: the first 50 checks of a commit, the first 100 threads of a pull request
+  and the first 30 comments of a thread are read, and what is beyond is not said. Should the lines say "and more on
+  GitHub"? Not built.
+- **Q1854** — `github.checks-to-ask`: checks that run are asked again after 60 seconds, only while the timeline is
+  drawn again for another reason. Should a timer ask while a mark says they run? Not built: the window draws when
+  something happens.
+- **Q1855** — `github.check-mark`: the mark is after the message. Should it be on the dot of the commit, or a column
+  of its own in the rows on one line? Built after the message.

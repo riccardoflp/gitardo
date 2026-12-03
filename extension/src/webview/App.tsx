@@ -9,6 +9,8 @@ import type { Label, SelectMode } from './CommitLabels';
 import { buildLabels, labelParts, unpushedOf } from './labels';
 import { Compare } from './Compare';
 import { useMenu } from './ContextMenu';
+import { checksOf } from '../shared/checks';
+import { useChecks } from './Checks';
 import { Detail } from './Detail';
 import { workingMarks } from './FileRow';
 import { FilterBar } from './FilterBar';
@@ -264,6 +266,9 @@ export function App({ compact = false }: { compact?: boolean }) {
   const branches = state?.branches;
   const remoteBranches = state?.remoteBranches;
   const unpushed = useMemo(() => (state ? unpushedOf(state) : new Map<string, string>()), [branches, remoteBranches, stateRows]);
+  // How the checks of the commits in sight went on GitHub, asked as the list draws them (`github.check-mark`).
+  const checks = useChecks(state?.root ?? null, state?.hosting?.service === 'gitHub', state?.pulls);
+  const askChecks = useCallback((hashes: string[]) => checks.ask(hashes, selected, unpushed), [checks.ask, selected, unpushed]);
   // The merges folded, those loaded later too while all of them are, and whether some of them are among the commits loaded.
   const folded = useMemo(() => foldedAmong(folds, stateRows ?? []), [folds, stateRows]);
   const someFolded = useMemo(() => !!stateRows?.some((row) => folded.has(row.hash)), [folded, stateRows]);
@@ -536,6 +541,8 @@ export function App({ compact = false }: { compact?: boolean }) {
           traced={traced}
           onTrace={trace}
           unpushed={unpushed}
+          checks={checks.kept}
+          onInSight={askChecks}
           traceSelected={state.traceSelected}
           columns={state.graphColumns}
           head={state.head.commit}
@@ -577,6 +584,7 @@ export function App({ compact = false }: { compact?: boolean }) {
               onEditing={(on) => setEditing(on ? selected : null)}
               onJump={jump}
               onClose={() => select(null)}
+              checks={checksOf(checks.kept, selected)}
             />
           )
         )}

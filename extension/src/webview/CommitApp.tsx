@@ -11,6 +11,8 @@ import { NoteBlock } from './NoteBlock';
 import { fileMenu } from './menus';
 import { fullDate, shortHash } from './util';
 import { SignatureLine, useSignature } from './Signature';
+import type { ReviewShown } from '../shared/reviewComments';
+import { useReviewComments } from './ReviewComments';
 import { receive } from './received';
 import { onMessage, post } from './vscode';
 
@@ -56,6 +58,12 @@ export function CommitApp({ hash, root, layout: remembered }: Props) {
   const signature = useSignature(hash, Boolean(detail));
   // The labels are those of the repository the other views show, which may be another by now; made again only with a new state.
   const labelsHere = useMemo(() => (state?.root === root ? buildLabels(state) : null), [state, root]);
+
+  // The review comments of the pull request of the branch checked out, asked once the changes are shown, for a commit of
+  // the repository the views show (`github.review-comments`).
+  const review = useReviewComments(diffs && state?.root === root);
+  const parent = detail?.parents[0] ?? null;
+  const shownReview = useMemo<ReviewShown | undefined>(() => (review ? { comments: review, versions: [parent, detail?.id ?? hash] } : undefined), [review, parent, detail?.id, hash]);
 
   if (detail === undefined) return <div className="empty">Loading the commit…</div>;
   if (!detail) return <div className="empty">This commit is not in the repository any more.</div>;
@@ -159,6 +167,7 @@ export function CommitApp({ hash, root, layout: remembered }: Props) {
           fileMenu={(file) => fileMenu(file, source)}
           shown={diffs}
           onShown={setDiffs}
+          review={shownReview}
         >
           {untracked && (
             <>

@@ -130,6 +130,7 @@ fn awaited_row(ui: &mut Ui<'_>, context: &RowContext<'_>, awaited: super::state:
         dims_others: false,
         dropped: None,
         awaited: None,
+        checks: None,
         ..context.state.clone()
     };
     let shown = RowContext {
@@ -364,7 +365,11 @@ fn subject_line(
     } else {
         0.0
     };
-    let available = (lines.width - arrow).max(0.0);
+    let checks = crate::github::of_commit(context.state, &commit.id);
+    let mark = checks.map_or(0.0, |_| {
+        crate::github::check_mark_width(ui) + theme.sizes.spacing.medium
+    });
+    let available = (lines.width - arrow - mark).max(0.0);
     let start = match where_labels {
         Labels::First => {
             let kept = ui
@@ -387,7 +392,15 @@ fn subject_line(
         origin: Point::new(start, top),
         max_width: Some((lines.x + available - start).max(0.0)),
     };
-    let x = start + ui.text(&subject) + theme.sizes.spacing.medium;
+    let mut x = start + ui.text(&subject) + theme.sizes.spacing.medium;
+    if let Some(checks) = checks {
+        let cell = Rect::new(x, top, mark, first);
+        let state = crate::github::CheckMark { checks, row: row.index };
+        report
+            .intents
+            .extend(ui.clip(cell, |ui| crate::github::check_mark_view(&state, ui)));
+        x += mark;
+    }
     if folds.is_foldable {
         let cell = Rect::new(x, top, first, first);
         report.intents.extend(ui.clip(cell, |ui| fold_merge_view(&folds, ui)));

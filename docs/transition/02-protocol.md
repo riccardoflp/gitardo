@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.20** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.21** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -192,6 +192,14 @@ needed for Explain with AI: the follow-up `explain`, which opens the tab of an e
 and the purpose `explain` of `host/languageModel`. An older engine has neither `explain.changes` nor the read; an
 older extension is never sent the follow-up, since it never runs the two operations. The versions 1.16 to 1.19 are
 kept for the milestones M53 to M56.
+
+Version 1.21 adds what milestone M58
+([D100](../08-decisions.md#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed))
+needed to read more of GitHub: the reads `read/github.read-commit-checks`, how the checks of up to 50 commits went,
+each check by its name, and `read/github.read-review-comments`, the threads of review comments of one pull request
+with its commits. Each asks the extension `host/githubToken` with `ask` false, as `read/github.read-pull-requests`
+does. An older engine answers either with the error of a method it does not have, which the extension takes as
+nothing read; the versions 1.16 to 1.20 are kept for the milestones M53 to M57.
 
 ## Transport
 
@@ -577,6 +585,8 @@ change the repository and run at the same time as each other and as an operation
 | `read/worktree-setup.propose-commands` | — | `{ commands: { command, file }[] }` | `worktree-setup.propose-commands` |
 | `read/worktree-setup.explain-change` | `{ paths: string[] }` | `PathStatus[]` | `worktree-setup.explain-change` |
 | `read/github.read-pull-requests` | `{ remote: string \| null }` | `PullRequests` | `github.read-pull-requests`, and `hosting.read-merge-requests` on a GitLab (1.11) |
+| `read/github.read-commit-checks` | `{ commits: CommitId[] }`, the first 50 asked | `{ kind: "read", byCommit: Record<CommitId, { state: "passed" \| "failed" \| "running" \| null, runs: { name, state: "failed" \| "running" \| "passed" \| "skipped", url: string \| null }[] }> }`, or `{ kind: "notOnGitHub" }`, `{ kind: "noToken" }`, `{ kind: "failed", message, isUnauthorized }` | `github.read-commit-checks` (1.21) |
+| `read/github.read-review-comments` | `{ number }`, the number of the pull request | `{ kind: "read", commits: CommitId[], threads: { path, side: "old" \| "new", line, lineText, isResolved, isOutdated, comments: { author, body, createdAt, url }[] }[] }`, `createdAt` in seconds since 1970, or the three other kinds of `read/github.read-commit-checks` | `github.read-review-comments` (1.21) |
 | `read/hosting.detect-remote` | — | `{ kind: "none" } \| { kind: "found", service, web, host, path, remote, defaultBranch, canCheckOut, comparesSinceDiverged }` | `hosting.detect-remote` (1.11) |
 | `read/hosting.web-link` | `{ page: { kind: "create", branch } \| { kind: "pullRequest", number } }` | `{ url: string \| null }` | `hosting.web-links` (1.11) |
 | `read/branch.read-log` | `{ count: number }` | `{ commits: Commit[], hasMore, unpushed: CommitId[] \| null, upstream: string \| null }` | `branch.read-log` |

@@ -98,7 +98,7 @@ pub enum PageState<'a> {
     /// (`changes.beside-file`).
     ChangesBeside(Box<crate::changes::BesideFileState<'a>>),
     /// A Diff page.
-    Diff(DiffPageState<'a>),
+    Diff(Box<DiffPageState<'a>>),
     /// The interactive rebase page.
     Rebase(crate::rebase::TodoPageState<'a>),
     /// A comparison page.

@@ -114,7 +114,7 @@ impl ViewData {
         };
         let host = PageHostState {
             side: None,
-            ..self.host(state, PageState::Diff(page))
+            ..self.host(state, PageState::Diff(Box::new(page)))
         };
         let mut timeline = self.timeline(state);
         if let TimelineState::Repository { beside, .. } = &mut timeline {
@@ -129,7 +129,7 @@ impl ViewData {
 fn opened_page(state: &State, page: Page) -> Option<PageState<'_>> {
     match page {
         Page::Commit(id) => crate::store::commit_page::page_state(state, id).map(PageState::Commit),
-        Page::Diff(id) => crate::store::diff_page::page_state(state, id).map(PageState::Diff),
+        Page::Diff(id) => crate::store::diff_page::page_state(state, id).map(|page| PageState::Diff(Box::new(page))),
         Page::Merge(id) => {
             crate::store::merge_page::page_state(state, id).map(|(page, title)| PageState::Merge(page, title))
         }

@@ -6,6 +6,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { reads } from '../engine/reads';
+import { CHECKS_PER_REQUEST } from '../shared/checks';
 import { GRAPH_COLUMNS, WORKTREE, type WebviewMessage } from '../shared/protocol';
 import { FILES_KEY } from './commitTabs';
 import type { ControllerHost, ControllerParts } from './controllerHost';
@@ -174,6 +175,20 @@ export class ViewMessages {
         this.signatureReads.delete(webview);
         return this.host.post({ type: 'signature', hash: message.hash, signature }, webview);
       }
+      case 'getChecks': {
+        const session = repo && this.host.sessions.find(repo.root);
+        const hashes = Array.isArray(message.hashes) ? message.hashes.filter((hash: unknown) => typeof hash === 'string').slice(0, CHECKS_PER_REQUEST) : [];
+        const checks = (await session?.readChecks(hashes)) ?? null;
+        return repo && this.host.post({ type: 'checks', root: repo.root, checks }, webview);
+      }
+      case 'getReviewComments': {
+        const session = repo && this.host.sessions.find(repo.root);
+        return this.host.post({ type: 'reviewComments', review: (await session?.readReviewComments()) ?? null }, webview);
+      }
+      case 'openUrl':
+        // Only an address of the web, which VS Code asks about before it leaves for a host the user has not trusted.
+        if (typeof message.url === 'string' && message.url.startsWith('https://')) await vscode.env.openExternal(vscode.Uri.parse(message.url));
+        return;
       case 'pickCoAuthors':
         return repo && this.parts.commands.pickCoAuthors(repo, message.chosen, webview);
       case 'getPatch': {

@@ -67,4 +67,24 @@ describe.skipIf(!built)('Hosting services through the engine', { timeout: 60_000
     const refused = await engine.runFeature({ repository: root, feature: 'hosting.checkout-pull-request', target: { kind: 'head' } }, answering({}));
     expect(refused.finished).toMatchObject({ kind: 'refused' });
   });
+
+  it('asks the extension for the token of GitHub without asking the user, and reads nothing with none (github.read-commit-checks, github.read-review-comments)', async () => {
+    const root = await repository();
+    await git(root, ['remote', 'add', 'origin', 'https://github.com/owner/app.git']);
+    const asked: [boolean, string][] = [];
+    const engine = client(memoryLog(), undefined, {
+      githubToken: async (ask, host) => {
+        asked.push([ask, host]);
+        return null;
+      },
+    });
+    expect(await engine.commitChecks(root, ['a'.repeat(40)])).toEqual({ kind: 'noToken' });
+    expect(await engine.reviewComments(root, 3)).toEqual({ kind: 'noToken' });
+    expect(asked).toEqual([
+      [false, 'github.com'],
+      [false, 'github.com'],
+    ]);
+    await git(root, ['remote', 'set-url', 'origin', 'https://example.test/owner/app.git']);
+    expect(await engine.commitChecks(root, ['a'.repeat(40)])).toEqual({ kind: 'notOnGitHub' });
+  });
 });

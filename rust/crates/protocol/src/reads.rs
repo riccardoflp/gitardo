@@ -13,6 +13,7 @@ mod commits;
 mod compare;
 mod conflicts;
 mod files;
+mod github;
 mod graph;
 mod hosting;
 mod lfs;
@@ -40,6 +41,10 @@ pub use files::{
     BlameCommitJson, BlameFileParams, BlameLineJson, BlameLineParams, CommittedLinesJson, CommittedLinesParams,
     DiffSidesJson, DiffSidesParams, FileRevisionParams, FileVersionJson, IgnoredParams, IgnoredResult, LineRangeJson,
     NamesParams, NamesResult, PreviousVersionJson, VersionJson,
+};
+pub use github::{
+    CheckRunJson, CheckStateJson, ChecksOfCommitJson, CommitChecksJson, CommitChecksParams, ReviewCommentJson,
+    ReviewCommentsJson, ReviewCommentsParams, ReviewThreadJson, ThreadSideJson,
 };
 pub use graph::{
     BranchesShownJson, CommitPageJson, CommitsParams, GraphRowsParams, MatchesJson, MatchesParams, NarrowingJson,
@@ -159,11 +164,15 @@ pub mod methods {
     pub const LFS_LOCKS: &str = "read/lfs.read-locks";
     /// `lfs.read-content`: a file of a commit or of the index with the content in place of its pointer (version 1.13).
     pub const LFS_CONTENT: &str = "read/lfs.read-content";
+    /// `github.read-commit-checks`: how the checks of some commits went on GitHub (version 1.21).
+    pub const COMMIT_CHECKS: &str = "read/github.read-commit-checks";
+    /// `github.read-review-comments`: the review comments of a pull request, in threads (version 1.21).
+    pub const REVIEW_COMMENTS: &str = "read/github.read-review-comments";
     /// The notification of a page of `read/graph.read-commits` asked with `stream`, as it is read (version 1.8).
     pub const GRAPH_ROWS: &str = "read/graph.rows";
 
     /// Every read of version 1.13, in the order of the table of the protocol.
-    pub const ALL: [&str; 46] = [
+    pub const ALL: [&str; 48] = [
         GRAPH_COMMITS,
         GRAPH_POSITION,
         SEARCH_MATCHES,
@@ -210,6 +219,8 @@ pub mod methods {
         LFS_LOCKS,
         LFS_CONTENT,
         REVIEW_LINE_BLAME,
+        COMMIT_CHECKS,
+        REVIEW_COMMENTS,
     ];
 
     /// The host question `read/github.read-pull-requests` asks: the token of GitHub that VS Code keeps.

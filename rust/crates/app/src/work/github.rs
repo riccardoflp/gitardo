@@ -14,14 +14,14 @@ use git::read::hosting::read_default_branch;
 use git::read::remote::{RemotesRequest, read_remotes};
 use http::{Cancel, Http, Proxies, ProxySettings, Trust};
 use model::contract::Text;
-use model::github::{GitHubRepo, PullRequests, Token, detect_remote};
+use model::github::{GitHubRepo, Token, detect_remote};
 use model::hosting::{HostingRepo, KnownHosts};
 use model::remote::Remote;
 use views::text::github as words;
 
 use super::Deliver;
 use crate::store::Message;
-use crate::store::github::{GitHubJob, GitHubMessage, GitHubWork, PullsRead};
+use crate::store::github::{Fetched, GitHubJob, GitHubMessage, GitHubWork, PullsRead};
 
 /// What makes the store the secrets are kept in, on each thread that needs it.
 pub type MakeSecrets = Arc<dyn Fn() -> Box<dyn SecretStore> + Send + Sync>;
@@ -106,6 +106,8 @@ impl GitHubReader {
                 let reading = match job.work {
                     GitHubWork::Read { .. } => Some(words::READING_PULL_REQUESTS),
                     GitHubWork::ReadMergeRequests { .. } => Some(words::READING_MERGE_REQUESTS),
+                    GitHubWork::ReadChecks { .. } => Some(words::READING_CHECKS),
+                    GitHubWork::ReadReviewComments { .. } => Some(words::READING_REVIEW_COMMENTS),
                     GitHubWork::Detect { .. } => None,
                 };
                 let _activity = reading
@@ -136,6 +138,15 @@ pub fn run(access: &GitHubAccess, job: &GitHubJob) -> Message {
         GitHubWork::ReadMergeRequests { repository, token } => GitHubMessage::Read {
             job: job.id,
             result: read_merge_requests(access, job, (repository, token.clone())),
+        },
+        GitHubWork::ReadChecks { repository, commits } => GitHubMessage::ChecksRead {
+            job: job.id,
+            result: read_checks(access, job, (repository, commits)),
+            at: super::now().0,
+        },
+        GitHubWork::ReadReviewComments { repository, number } => GitHubMessage::ReviewRead {
+            job: job.id,
+            result: read_review_comments(access, job, (repository, *number)),
         },
     };
     Message::GitHub(message)
@@ -193,26 +204,61 @@ fn read_merge_requests(
     })
 }
 
+/// Reads how the checks of some commits went on GitHub, with the token kept; a 401 takes it out of the store.
+fn read_checks(
+    access: &GitHubAccess,
+    job: &GitHubJob,
+    (repository, commits): (&GitHubRepo, &[model::CommitId]),
+) -> Fetched<model::github::CommitChecks> {
+    read_with(access, job, (GITHUB_TOKEN, None), |http, token| {
+        let request = engine::github::ChecksRequest {
+            repository: repository.clone(),
+            commits: commits.to_vec(),
+            token,
+            cancel: Cancel::new(),
+        };
+        engine::github::read_commit_checks(http, &request).map_err(|error| (error.to_string(), error.is_unauthorized()))
+    })
+}
+
+/// Reads the review comments of a pull request of GitHub, with the token kept; a 401 takes it out of the store.
+fn read_review_comments(
+    access: &GitHubAccess,
+    job: &GitHubJob,
+    (repository, number): (&GitHubRepo, u64),
+) -> Fetched<model::github::ReviewComments> {
+    read_with(access, job, (GITHUB_TOKEN, None), |http, token| {
+        let request = engine::github::ReviewRequest {
+            repository: repository.clone(),
+            number,
+            token,
+            cancel: Cancel::new(),
+        };
+        engine::github::read_review_comments(http, &request)
+            .map_err(|error| (error.to_string(), error.is_unauthorized()))
+    })
+}
+
 /// Reads with the token given, or the one kept under a name in the credential store, what `send` asks; what it says
 /// went wrong, and whether the service refused the token, which is then taken out of the store.
-fn read_with(
+fn read_with<T>(
     access: &GitHubAccess,
     job: &GitHubJob,
     (name, given): (&str, Option<Token>),
-    send: impl FnOnce(&Http, Token) -> Result<PullRequests, (String, bool)>,
-) -> PullsRead {
+    send: impl FnOnce(&Http, Token) -> Result<T, (String, bool)>,
+) -> Fetched<T> {
     let secrets = (access.secrets)();
     // A store that cannot be read keeps no token Gitardo can use.
     let token = given.or_else(|| secrets.read(name).ok().flatten().map(Token));
     let Some(token) = token else {
-        return PullsRead::NoToken;
+        return Fetched::NoToken;
     };
     let http = match &access.network {
         Network::Given(http) => http.clone(),
         Network::System => match system_http(&access.git(&job.folder)) {
             Ok(http) => http,
             Err(said) => {
-                return PullsRead::Failed {
+                return Fetched::Failed {
                     said,
                     is_unauthorized: false,
                 };
@@ -220,13 +266,13 @@ fn read_with(
         },
     };
     match send(&http, token) {
-        Ok(pull_requests) => PullsRead::Read(pull_requests),
+        Ok(pull_requests) => Fetched::Read(pull_requests),
         Err((said, is_unauthorized)) => {
             if is_unauthorized {
                 // A store that refuses keeps the token, which the service will refuse again: nothing else can be done.
                 let _taken_out = secrets.delete(name);
             }
-            PullsRead::Failed { said, is_unauthorized }
+            Fetched::Failed { said, is_unauthorized }
         }
     }
 }

@@ -19,6 +19,7 @@ use protocol::reads::{
     CompareModeJson, ComparePatchParams, CompareSidesParams, ComparisonSideJson, DiffSidesParams, FileVersionJson,
     MergeOutlookJson, PatchFormJson, PatchJson, PullRequestsJson, VersionJson, methods,
 };
+use protocol::reads::{CommitChecksJson, CommitChecksParams, ReviewCommentsJson, ReviewCommentsParams};
 use protocol::state::{ChangeKindJson, FileChangeJson};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -37,7 +38,7 @@ fn commit(letter: char) -> CommitId {
 
 #[test]
 fn every_read_has_its_method_once_the_graphs_since_version_1_5_and_the_changes_to_read_since_1_8() {
-    assert_eq!(methods::ALL.len(), 46);
+    assert_eq!(methods::ALL.len(), 48);
     assert!(methods::ALL.contains(&"read/repo.watch-changes"));
     // The hosting service of the main remote and the address of one of its pages, since 1.11.
     assert!(methods::ALL.contains(&"read/hosting.detect-remote"));
@@ -329,4 +330,79 @@ fn the_pull_requests_are_read_or_say_why_not() {
         assert_eq!(serde_json::to_value(&answer).unwrap()["kind"], json!(kind));
         round_trip(&answer);
     }
+}
+
+#[test]
+fn the_checks_of_commits_are_read_or_say_why_not() {
+    use model::github::{CheckRun, CheckState, Checks, ChecksOfCommit, CommitChecks};
+    let mut checks = CommitChecks::default();
+    let of_commit = ChecksOfCommit {
+        state: Some(Checks::Failed),
+        runs: vec![CheckRun {
+            name: String::from("lint"),
+            state: CheckState::Failed,
+            url: Some(String::from("https://github.com/owner/app/runs/1")),
+        }],
+    };
+    let _none = checks.by_commit.insert(commit('a'), of_commit);
+    let read = CommitChecksJson::from(&checks);
+    round_trip(&read);
+    let value = serde_json::to_value(&read).unwrap();
+    let of_a = &value["byCommit"]["a".repeat(40)];
+    assert_eq!(value["kind"], json!("read"));
+    assert_eq!(of_a["state"], json!("failed"));
+    assert_eq!(
+        of_a["runs"][0],
+        json!({ "name": "lint", "state": "failed", "url": "https://github.com/owner/app/runs/1" })
+    );
+    assert_eq!(
+        serde_json::to_value(CommitChecksJson::NoToken).unwrap(),
+        json!({ "kind": "noToken" })
+    );
+    round_trip(&CommitChecksParams {
+        repository: String::from("/work/app"),
+        commits: vec!["a".repeat(40)],
+    });
+}
+
+#[test]
+fn the_review_comments_of_a_pull_request_are_read_or_say_why_not() {
+    use model::github::{ReviewComment, ReviewComments, ReviewThread, ThreadSide};
+    let review = ReviewComments {
+        commits: vec![commit('a')],
+        threads: vec![ReviewThread {
+            path: String::from("src/a.rs"),
+            side: ThreadSide::Old,
+            line: 7,
+            line_text: String::from("old();"),
+            is_resolved: true,
+            is_outdated: false,
+            comments: vec![ReviewComment {
+                author: String::from("ada"),
+                body: String::from("Why?"),
+                created_at: Timestamp(9),
+                url: String::from("https://github.com/owner/app/pull/3#discussion_r1"),
+            }],
+        }],
+    };
+    let read = ReviewCommentsJson::from(&review);
+    round_trip(&read);
+    let value = serde_json::to_value(&read).unwrap();
+    assert_eq!(value["commits"], json!(["a".repeat(40)]));
+    let thread = &value["threads"][0];
+    assert_eq!(thread["side"], json!("old"));
+    assert_eq!(
+        (&thread["lineText"], &thread["isResolved"]),
+        (&json!("old();"), &json!(true))
+    );
+    assert_eq!(thread["comments"][0]["createdAt"], json!(9));
+    let failed = ReviewCommentsJson::Failed {
+        message: String::from("GitHub answered 403 Forbidden"),
+        is_unauthorized: false,
+    };
+    assert_eq!(serde_json::to_value(&failed).unwrap()["isUnauthorized"], json!(false));
+    round_trip(&ReviewCommentsParams {
+        repository: String::from("/work/app"),
+        number: 3,
+    });
 }

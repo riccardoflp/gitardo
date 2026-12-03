@@ -63,6 +63,8 @@ pub struct DetailsState<'a> {
     pub signature: Option<SignatureRead<'a>>,
     /// The commits whose parents were not fetched, where the history of a shallow clone ends (`graph.shallow-end`).
     pub shallow_ends: &'a [CommitId],
+    /// What GitHub said of the checks of the commit shown, when it has some (`github.checks-in-details`).
+    pub checks: Option<&'a model::github::ChecksOfCommit>,
 }
 
 /// The file whose diff the Diff page beside the inspector shows.

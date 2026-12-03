@@ -5,7 +5,11 @@ import type { EngineClient } from '../engine/client';
 import { type CommitsReader, EngineGraph, graphState, laidOutOf } from '../engine/graph';
 import { type Repository, reads } from '../engine/reads';
 import { pullWords, readsPullRequests, type Hosting } from '../shared/hosting';
+import type { ChecksOfCommit } from '../shared/checks';
 import { samePath } from '../shared/paths';
+import { pullOf, pushedName } from '../shared/refs';
+import type { ReviewComments } from '../shared/reviewComments';
+import { checkedOutBranch } from '../shared/state';
 import type { Filter, Loading, PullRequest, RepoInfo, RepoParts, RepoState, Scope, ToViews } from '../shared/protocol';
 import type { Activity } from './activity';
 import { Burst } from './burst';
@@ -303,6 +307,8 @@ export class RepositorySession {
   hosting: Hosting | null = null;
   pulls: Record<string, PullRequest> = {};
   pullsAt = 0;
+  /** The review comments of the pull request of the branch checked out, as last read, and when (`github.review-comments`). */
+  private review?: { number: number; at: number; comments: ReviewComments | null };
   /** The read of the repository under way, if any. */
   loading?: Promise<void>;
   /** Who waits for a read that starts after they asked: each is let go once one is done, or when reading stops. */
@@ -739,6 +745,44 @@ export class RepositorySession {
       if (gitLab && (error as { isUnauthorized?: boolean }).isUnauthorized) await this.host.forgetToken?.(hosting.host);
       this.host.log.warn(`Could not read ${words}: ${errorText(error)}`);
     }
+  }
+
+  /**
+   * How the checks of some commits went on GitHub, for a graph that draws them (`github.read-commit-checks`): asked only
+   * once the user signed in to GitHub in VS Code, as the pull requests are. Null when nothing was read; what goes wrong
+   * is a warning in the log.
+   */
+  async readChecks(hashes: string[]): Promise<Record<string, ChecksOfCommit> | null> {
+    if (this.hosting?.service !== 'gitHub' || !hashes.length) return null;
+    try {
+      if (!reads.available || !(await githubSession(false))) return null;
+      return await this.host.activity.track('Reading the checks from GitHub', () => reads.commitChecks(this.root, hashes));
+    } catch (error) {
+      this.host.log.warn(`Could not read the checks: ${errorText(error)}`);
+      return null;
+    }
+  }
+
+  /**
+   * The review comments of the open pull request of the branch checked out, when it has one among those read
+   * (`github.read-review-comments`), kept for two minutes. Null when it has none, or nothing was read.
+   */
+  async readReviewComments(): Promise<ReviewComments | null> {
+    const state = this.state;
+    const name = state && checkedOutBranch(state);
+    const branch = state?.branches.find((each) => each.name === name);
+    const pull = state && branch && pullOf(pushedName(branch, state), { ...state, pulls: this.pulls });
+    if (this.hosting?.service !== 'gitHub' || !pull) return null;
+    if (this.review?.number === pull.number && Date.now() - this.review.at < PULLS_MAX_AGE) return this.review.comments;
+    try {
+      if (!reads.available || !(await githubSession(false))) return null;
+      this.review = { number: pull.number, at: Date.now(), comments: this.review?.number === pull.number ? this.review.comments : null };
+      const what = 'Reading the review comments from GitHub';
+      this.review.comments = await this.host.activity.track(what, () => reads.reviewComments(this.root, pull.number));
+    } catch (error) {
+      this.host.log.warn(`Could not read the review comments: ${errorText(error)}`);
+    }
+    return this.review?.comments ?? null;
   }
 
   /**

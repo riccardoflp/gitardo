@@ -14,6 +14,7 @@ mod edit;
 mod gutter;
 mod image;
 mod question;
+mod review;
 mod rows;
 mod select;
 mod targets;
@@ -96,6 +97,9 @@ pub struct DiffPageState<'a> {
     /// Whether **Download** is offered for a file stored with Git LFS not downloaded: Git LFS is installed
     /// (`lfs.show-in-pages`).
     pub can_download_lfs: bool,
+    /// The review comments of the pull request of the branch checked out, for the marks on the lines they are about
+    /// (`github.review-comments`); none when it has none, or the page is of another repository.
+    pub review: Option<&'a model::github::ReviewComments>,
 }
 
 /// Something asked of the Diff pages.

@@ -10,6 +10,8 @@ import type { TagMarks } from './tagMarks';
 import type { BlameVersion, VersionLines } from './lineBlame';
 import type { Choice, ConflictRef, ConflictReview } from './resolution';
 import type { CommitOptions } from './commitOptions';
+import type { ChecksOfCommit } from './checks';
+import type { ReviewComments } from './reviewComments';
 import type { CommitDetail, CommitSignature, FileChange, RepositoryState } from './state';
 import type { SetupPatterns, SetupPreview, SetupTarget, WorktreeSetupInfo } from './worktreeSetup';
 
@@ -632,6 +634,16 @@ export type HostMessage =
   | { type: 'detail'; hash: string; detail: CommitDetail | null }
   /** What git says of the signature of a commit shown, read after its details; null when it could not be read. */
   | { type: 'signature'; hash: string; signature: CommitSignature | null }
+  /**
+   * How the checks of the commits a graph asked for went on GitHub, by the hash of each (`github.check-mark`); null when
+   * nothing was read: the repository is not on GitHub, VS Code has no session for it, or the request failed.
+   */
+  | { type: 'checks'; root: string; checks: Record<string, ChecksOfCommit> | null }
+  /**
+   * The review comments of the pull request of the branch checked out, for the tab of a commit that asked
+   * (`github.review-comments`); null when the branch has none, or nothing was read.
+   */
+  | { type: 'reviewComments'; review: ReviewComments | null }
   /** The co-authors chosen in the quick pick of **Co-authors…**, each `Name <email>`. */
   | { type: 'coAuthors'; coAuthors: string[] }
   /** What a commit changed, file by file in the order of its details. Null when git and the list of files disagree. */
@@ -745,6 +757,12 @@ export type WebviewMessage =
   | { type: 'getPatch'; hash: string }
   /** Asks what git says of the signature of a commit shown; a read asked before it is cancelled. */
   | { type: 'getSignature'; hash: string }
+  /** Asks GitHub how the checks of these commits went, those of the rows drawn that are not known (`github.check-mark`). */
+  | { type: 'getChecks'; hashes: string[] }
+  /** Asks for the review comments of the pull request of the branch checked out (`github.review-comments`). */
+  | { type: 'getReviewComments' }
+  /** Opens the page of a check, or a thread of review comments, in the browser: an `https` address GitHub gave. */
+  | { type: 'openUrl'; url: string }
   /** Opens the quick pick of the co-authors of the next commit, those chosen already ticked. */
   | { type: 'pickCoAuthors'; chosen: string[] }
   /** Opens a commit in an editor tab of its own, or shows the tab it already has. */

@@ -477,6 +477,7 @@ pub fn page_state(state: &State, id: DiffPageId) -> Option<DiffPageState<'_>> {
         svg_text: images::svg_text(page),
         selection: page.selection.as_ref().map(|selection| selection.rows),
         can_download_lfs: state.shown_read().is_some_and(|read| read.state.lfs.version.is_some()),
+        review: super::review_comments::shown_for(state, &page.folder),
     })
 }
 

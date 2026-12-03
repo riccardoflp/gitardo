@@ -8,6 +8,7 @@
 mod diff;
 mod head;
 mod images;
+mod review;
 mod rows;
 
 pub use images::{ImagesState, PICTURE_HEIGHT, PageImage, PageImages, images_view, is_image_name, is_svg_name};
@@ -65,6 +66,9 @@ pub struct CommitPageState<'a> {
     pub version: u64,
     /// The signature of its commit (`details.signature`); none for a stash, or before it is asked.
     pub signature: Option<crate::details::SignatureRead<'a>>,
+    /// The review comments of the pull request of the branch checked out, for the marks on the lines they are about
+    /// (`github.review-comments`); none when it has none, or the page is of another repository.
+    pub review: Option<&'a model::github::ReviewComments>,
 }
 
 /// How far the commit of a page is read.

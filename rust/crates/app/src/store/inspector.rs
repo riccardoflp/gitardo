@@ -266,5 +266,9 @@ pub fn details_state<'a>(state: &'a State, selected: Option<SelectedDetails<'a>>
         shallow_ends: state
             .shown_read()
             .map_or(&[], |read| read.state.shallow.ends.as_slice()),
+        checks: match selected {
+            Some(SelectedDetails::Commit(commit)) => super::checks::of_commit(state, &commit.id),
+            Some(SelectedDetails::Draft(_) | SelectedDetails::Stash { .. }) | None => None,
+        },
     }
 }

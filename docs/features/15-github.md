@@ -584,3 +584,315 @@ Acceptance:
 - [ ] On Bitbucket, neither entry is offered.
 - [ ] Extension: **Gitardo: Check Out Pull Request…**, `4` typed, runs the same fetch and checkout in the engine, and
       the log has them.
+
+## The checks of a commit and the review comments of a pull request
+
+Once the pull requests are loaded, Gitardo also reads, of the same repository and with the same token, how the checks
+of the commits in sight went, and what the reviewers wrote on the lines of the pull request of the branch checked
+out. It shows both and writes nothing to GitHub
+([D100](../08-decisions.md#d100--checks-and-review-comments-are-read-from-github-and-shown-as-marks-with-hints-read-only-proposed)).
+
+### `github.read-commit-checks` — Read the checks of commits
+
+How the checks of some commits went on GitHub, each check by its name.
+
+- **Kind**: Read
+- **Function**: `engine::github::read_commit_checks(http: &Http, request: &ChecksRequest) -> Result<CommitChecks, GitHubError>`,
+  with `engine::github::parse_commit_checks(body: &[u8], commits: &[CommitId]) -> Result<CommitChecks, GitHubError>`
+- **Reads**: one `POST https://api.github.com/graphql`, with the headers of `github.read-pull-requests`. The query
+  asks, of `repository(owner: $owner, name: $repo)`, for each of the first 50 commits of the request,
+  `c<i>: object(oid: "<hash>")`, and of each, when it is a commit, `statusCheckRollup { state contexts(first: 50) {
+  nodes } }`, each node a check run with its `name`, `status`, `conclusion` and `detailsUrl`, or a commit status with
+  its `context`, `state` and `targetUrl`. A hash that is not 40 or 64 hexadecimal digits is not asked.
+- **Uses**: `github.token`, `github.detect-remote`, `github.checks-to-ask`.
+- **Extension**: the engine's `read/github.read-commit-checks` (since 1.21), asked by `RepositorySession.readChecks`
+  for the commits a graph asks for (`reads.commitChecks` in `src/engine/reads.ts`), with the token of VS Code's
+  sign-in to GitHub, asked without asking the user to sign in (`host/githubToken` with `ask` false); with no session
+  it answers that there is no token, and nothing is sent.
+
+Rules of the result:
+
+- Each commit asked has an answer. Its state is what `statusCheckRollup` says, as `github.read-pull-requests` reads
+  it: **passed**, **failed**, **running**, or none; a commit GitHub does not have, or one with no checks, has none
+  and no check.
+- A check run is **running** while its `status` is not `COMPLETED`; then **passed** for `SUCCESS`, **skipped** for
+  `NEUTRAL` and `SKIPPED`, and **failed** for any other conclusion. A commit status is **passed** for `SUCCESS`,
+  **failed** for `FAILURE` and `ERROR`, **running** for `PENDING` and `EXPECTED`.
+- Each check has its name, and its page on GitHub when GitHub gives one that starts with `https://`.
+- The errors are those of `github.read-pull-requests`: "GitHub answered `<status>` `<reason>`", or the message of the
+  first of `errors` when the answer has no `data`.
+
+Acceptance:
+
+- [ ] A recorded answer with a commit whose two check runs passed, one with a check run that failed, and one GitHub
+      does not have gives passed with both names, failed, and none with no check.
+- [ ] A check run `IN_PROGRESS` is running, `TIMED_OUT` and `CANCELLED` are failed, `SKIPPED` and `NEUTRAL` are
+      skipped.
+- [ ] A commit status is listed by its context, with its target as its page.
+- [ ] The request is one `POST` to `api.github.com` with the token in a header only, names each hash once, and asks
+      for the first 50 of 51 commits.
+- [ ] A 403 answer gives "GitHub answered 403 Forbidden".
+- [ ] Extension: `read/github.read-commit-checks` asks the host for the token of `github.com` with `ask` false, and
+      with none answers `noToken` and sends nothing.
+
+### `github.checks-to-ask` — Which commits to ask the checks of
+
+Says which commits GitHub is asked about now, so that it is asked little: those in sight that are not known yet.
+
+- **Kind**: Derivation
+- **Function**: `model::github::checks_to_ask(input: &ChecksWanted) -> Vec<CommitId>`
+- **Uses**: by `github.check-mark`, with what `github.read-commit-checks` answered before.
+- **Extension**: `checksToAsk` in `src/shared/checks.ts`, the same rules in TypeScript, asked by the graph for the
+  rows it draws (`CommitList.tsx`).
+
+Rules:
+
+- The commits are those of the rows the timeline draws, the commit selected first; a stash, the draft and a fold are
+  not commits to ask.
+- A commit known not to be pushed (`graph.unpushed`) is not asked.
+- A commit whose answer was passed or failed is never asked again while its repository is shown. One whose checks
+  run is asked again when its answer is 60 seconds old, one with none when it is 300 seconds old.
+- At most 50 commits, in the order of the rows.
+- None while a request runs, none for 120 seconds after one that failed, and none while the pull requests are not
+  loaded: the main remote is not on GitHub, or no token is kept.
+
+Acceptance:
+
+- [ ] Of five commits in sight, two answered passed, the other three are asked, the one selected first.
+- [ ] A commit not pushed is not asked.
+- [ ] A commit whose checks ran 59 seconds ago is not asked, and is asked at 60; one with none is asked at 300.
+- [ ] Of 60 commits in sight never asked, the first 50 are asked.
+- [ ] Nothing is asked while a request runs, nor 119 seconds after one that failed.
+
+### `github.check-mark` — The checks of a commit, on its row
+
+A commit that has checks on GitHub says how they went on its row of the timeline.
+
+- **Kind**: View
+- **Function**: `views::github::check_mark_view(state: &CheckMark, ui) -> Vec<Intent>`
+- **Entry points**: the rows of the timeline, on two lines and on one (`graph.compact-rows`).
+- **Reads**: `github.read-commit-checks`, for the commits `github.checks-to-ask` gives, one request at a time.
+- **Uses**: `github.read-commit-checks`, `github.checks-to-ask`, `github.load-pull-requests`, `graph.view`.
+- **Extension**: `CheckMark` of `src/webview/Checks.tsx`, after the message of a row of the graph
+  (`CommitRows.tsx`), with the Codicons `check`, `error` and `clock`; the graph asks with `getChecks` for the rows it
+  draws (`useChecks`), and the extension answers each graph with what the engine read, or that nothing was read. What
+  is not passed or failed is forgotten when the pull requests are read again.
+
+- After the message of the commit, an icon in the color of the state of its checks: a check for passed, a cross in
+  a circle for failed, an hourglass for running, in the colors `graph.pull-request-badge` has for the same states. A
+  commit with no checks, or not asked yet, has none.
+- Its hint is **Checks on GitHub:** and the count of each state that has some, failed first: `Checks on GitHub: 1
+  failed, 1 running, 3 passed`; skipped checks are counted last.
+- It takes no click: a click on it selects its row, whose details list the checks (`github.checks-in-details`).
+- Nothing is asked before **Load pull requests from GitHub** kept a token. A request that fails is a warning line
+  in the Command log, "Could not read the checks. `<what GitHub said>`", and nothing is said; a 401 takes the token
+  out, as in `github.read-pull-requests`.
+- The answers are forgotten when another repository is shown; those that are not passed or failed are forgotten
+  after a fetch, a pull or a push that ran.
+
+Acceptance:
+
+- [ ] After the pull requests are loaded, a commit whose checks failed has the mark of failure after its message,
+      with the hint `Checks on GitHub: 1 failed, 1 passed`, and a commit with none has no mark.
+- [ ] Before the pull requests are loaded, no request for the checks is sent and no row has a mark.
+- [ ] The rows in sight are asked for in one request, and drawing them again sends none.
+- [ ] A request that fails says nothing, leaves a warning line in the Command log, and no row has a mark.
+- [ ] The mark is drawn on a row on one line too.
+- [ ] The mark of each state matches its snapshots in each theme.
+- [ ] Extension: a row whose commit failed its checks has the mark with its hint; with no sign-in to GitHub, the
+      graph sends no request for the checks.
+
+### `github.checks-in-details` — The checks of a commit, by name
+
+The details of a commit that has checks on GitHub list them by name, each with how it went.
+
+- **Kind**: View
+- **Function**: `views::github::checks_in_details_view(state: &ChecksInDetails, ui) -> Vec<Intent>`
+- **Entry points**: selecting a commit in the timeline.
+- **Uses**: `github.read-commit-checks`, `github.checks-to-ask`, `details.show`.
+- **Extension**: `ChecksLines` of `src/webview/Checks.tsx`, in the details beside the graph (`Detail.tsx`), under
+  **Signature**.
+
+- Under the lines about the commit, a line **Checks** with the icon of their state and the count of each state:
+  `1 failed, 3 passed`.
+- Under it, a line for each check: the icon of its state in its color and its name. Those that failed come first,
+  then those that run, those that passed and those skipped, each group in the order GitHub gave. A click on a check
+  that has a page opens it in the browser.
+- The first 10 are listed; when there are more, a last line says **and `<n>` more**.
+- A commit with no checks, a stash and the draft have no line. The commit selected is asked for with the rows in
+  sight (`github.checks-to-ask`), so the lines come a moment after the rest, under what is there already.
+
+Acceptance:
+
+- [ ] A commit with one check failed and two passed shows **Checks** `1 failed, 2 passed`, then the failed check
+      first, each by its name.
+- [ ] A click on a check opens its page on GitHub.
+- [ ] A commit with 12 checks lists 10 and says **and 2 more**.
+- [ ] A commit with no checks has no line **Checks**.
+- [ ] The lines match their snapshots in each theme.
+- [ ] Extension: the details of a commit with checks have the line **Checks** with its count and each check by
+      name, a link when it has a page.
+
+### `github.read-review-comments` — Read the review comments of a pull request
+
+The threads of review comments of one pull request, each with the line it is about, and the commits of the pull
+request.
+
+- **Kind**: Read
+- **Function**: `engine::github::read_review_comments(http: &Http, request: &ReviewRequest) -> Result<ReviewComments, GitHubError>`,
+  with `engine::github::parse_review_comments(body: &[u8]) -> Result<ReviewComments, GitHubError>`
+- **Reads**: one `POST https://api.github.com/graphql`, with the headers of `github.read-pull-requests` and the
+  variables `owner`, `repo` and `number`. The query asks, of `pullRequest(number: $number)`, for
+  `commits(first: 250) { nodes { commit { oid } } }` and `reviewThreads(first: 100)`, and of each thread its
+  `isResolved`, `isOutdated`, `path`, `line`, `originalLine`, `diffSide`, the `diffHunk` of its first comment, and of
+  its first 30 comments the `author { login }`, `body`, `createdAt` and `url`.
+- **Uses**: `github.token`, `github.detect-remote`, `github.read-pull-requests`, `github.place-review-comments`.
+- **Extension**: the engine's `read/github.read-review-comments` (since 1.21), asked by
+  `RepositorySession.readReviewComments` when a tab of a commit shows its changes and the branch checked out has a
+  pull request among those read (`reads.reviewComments` in `src/engine/reads.ts`), with the token of VS Code's
+  sign-in asked without asking the user.
+
+Rules of the result:
+
+- A thread has its file, its side (the old one for `LEFT`, the new one otherwise), the number of its line (`line`,
+  or `originalLine` for a thread GitHub has no line for any more), the text of that line (the last line of the
+  `diffHunk`, without its first character), whether it is resolved, whether it is outdated, and its comments in
+  order, each with the login of its author (**ghost** when GitHub has none), its text, its date and its address.
+- A thread with no comment, no line or no file is left out.
+- The dates are read from `2026-11-30T10:15:00Z` as seconds since 1970.
+- The errors are those of `github.read-pull-requests`.
+
+When it runs, in Gitardo Desktop: when a Diff page or the page of a commit is shown, the branch checked out has an
+open pull request among those read (`github.read-pull-requests`, by the name its upstream has on the main remote),
+and the threads of that pull request were not read yet or the read is 120 seconds old; one request at a time. An
+error is kept quiet, with a warning line in the Command log, "Could not read the review comments. `<what GitHub
+said>`". The threads are forgotten when the pull request of the branch checked out is another, or none.
+
+Acceptance:
+
+- [ ] A recorded answer with a thread of two comments on line 12 of the new side of `src/parser.rs` gives its file,
+      side, line, the text of the line from the hunk, both comments with their authors and dates, and the commits
+      of the pull request.
+- [ ] A thread with `line` null and `originalLine` 7 is at line 7 and outdated; a thread `LEFT` is on the old side;
+      a resolved one is resolved.
+- [ ] The request is one `POST` to `api.github.com` with the number of the pull request among its variables and the
+      token in a header only.
+- [ ] An answer with `errors` gives the message of the first.
+- [ ] Extension: `read/github.read-review-comments` asks the host for the token of `github.com` with `ask` false,
+      and with none answers `noToken` and sends nothing.
+
+### `github.place-review-comments` — The lines the review comments are on
+
+Says, for a file as a page shows it, which threads are on which of its lines.
+
+- **Kind**: Derivation
+- **Function**: `model::github::place_review_comments(input: &CommentPlaces) -> Vec<PlacedThread>`
+- **Uses**: `github.read-review-comments`; by `github.review-comments`.
+- **Extension**: `placeReviewComments` in `src/shared/reviewComments.ts`, the same rules in TypeScript, for the
+  lines of the diffs of the tab of a commit.
+
+Rules:
+
+- A page is about the pull request when one of its two versions is the working tree, the index or what is checked
+  out, or a commit of the pull request. Any other page has no thread.
+- A thread of the new side is on the line of the new version of its file that has its number, and one of the old
+  side on that line of the old version, when the text of that line is the text the comment was written on, compared
+  without the spaces and the carriage return at its end.
+- The file is the one of its path in the version of its side: the new path of a renamed file for the new side, the
+  old one for the old side.
+- A line that is not shown, or whose text differs, has no thread; several threads may be on one line, in the order
+  GitHub gave.
+
+Acceptance:
+
+- [ ] A thread on line 12 of the new side is placed on line 12 of the new version when the line has its text, and
+      nowhere when the line has another text.
+- [ ] A thread of the old side is placed on the old version, never on the new one.
+- [ ] In a renamed file, a thread of the new side is found by the new path and one of the old side by the old path.
+- [ ] A page between two commits that are not of the pull request has no thread, even on a line with the same text.
+- [ ] A line that ends with a carriage return is the line of a comment written on it without one.
+
+### `github.review-comments` — The review comments on the lines
+
+A line a reviewer commented on, in the pull request of the branch checked out, has a mark that says what was written.
+
+- **Kind**: View
+- **Function**: `views::github::review_comments_view(state: &ReviewMarks, ui) -> Vec<Intent>`
+- **Entry points**: the Diff page (`diff.page`), on both sides; the lines of the diffs of the page of a commit
+  (`commit-page.view`).
+- **Reads**: `github.read-review-comments`.
+- **Uses**: `github.read-review-comments`, `github.place-review-comments`, `diff.page`, `commit-page.view`.
+- **Extension**: `ReviewMark` of `src/webview/ReviewComments.tsx`, beside the numbers of the lines of the diffs of
+  the tab of a commit (`FileChanges.tsx`), with the same hint and the same click. The diff editor of VS Code, which
+  is the Diff page of the extension, has none (Q1850).
+
+- Beside the number of a line a thread is on (`github.place-review-comments`), a small speech bubble, in the accent
+  color; muted when every thread of the line is resolved.
+- Its hint says each thread of the line: **Resolved** or **Outdated** when it is, then each comment as
+  `<author> · <date>` and its text under it, in plain text, the first 12 lines of each comment; then **Click to
+  open it on GitHub**.
+- A click opens the first thread of the line on GitHub, at its first comment, in the browser. Nothing else can be
+  done to a thread here.
+- The mark is drawn over the row and moves nothing: the rows keep their height.
+
+Acceptance:
+
+- [ ] With the branch of pull request #3 checked out, the Diff page of a file of the working tree has the mark on
+      the line a thread is on, and its hint says the author and the text of the comment.
+- [ ] The page of a commit of the pull request has the mark on the line of its diff, and the page of a commit that
+      is not of it has none.
+- [ ] A click on the mark opens the address of the thread.
+- [ ] No request for the review comments is sent while no Diff page and no page of a commit is shown, nor when the
+      branch checked out has no pull request.
+- [ ] A resolved thread says **Resolved** in the hint, and its mark is muted.
+- [ ] The mark matches its snapshots in each theme.
+- [ ] Extension: the tab of a commit of the pull request has the mark on the line, with the hint of the thread; a
+      click opens it.
+
+### `hosting.read-pipelines` — Read the pipelines of commits on GitLab
+
+What `github.read-commit-checks` gives for GitHub, on a GitLab: the pipeline of each commit asked and its jobs by
+name, for the same mark and the same lines (`github.check-mark`, `github.checks-in-details`).
+
+- **Kind**: Read
+- **Function**: `engine::hosting::read_pipelines(http: &Http, request: &PipelinesRequest) -> Result<CommitChecks, HostingError>`
+- **Reads**: one `POST https://<host>/api/graphql`, as `hosting.read-merge-requests` sends it, asking of
+  `project(fullPath: $path)`, for each of the first 20 commits, `c<i>: pipelines(sha: "<hash>", first: 1) { nodes {
+  status jobs(first: 50) { nodes { name status webPath } } } }`.
+- **Uses**: `hosting.token`, `hosting.detect-remote`, `hosting.read-merge-requests`, `github.checks-to-ask`.
+
+Rules of the result: the state of a commit is that of its newest pipeline, as `hosting.read-merge-requests` reads
+it; a job is **passed** for `SUCCESS`, **failed** for `FAILED`, **skipped** for `SKIPPED`, `MANUAL` and `CANCELED`,
+**running** for the other states; its page is `https://<host><webPath>`. A commit with no pipeline has none.
+
+Acceptance:
+
+- [ ] A recorded answer with a commit whose pipeline failed in the job `test` gives failed, with `build` passed and
+      `test` failed by name.
+- [ ] A commit with no pipeline has none.
+- [ ] No request goes to any host name but that of the main remote.
+
+### `hosting.read-discussions` — Read the discussions of a merge request on GitLab
+
+What `github.read-review-comments` gives for GitHub, on a GitLab: the discussions of the merge request of the branch
+checked out that are about a line, for the same marks (`github.review-comments`).
+
+- **Kind**: Read
+- **Function**: `engine::hosting::read_discussions(http: &Http, request: &DiscussionsRequest) -> Result<ReviewComments, HostingError>`
+- **Reads**: one `POST https://<host>/api/graphql`, asking of `project(fullPath: $path) { mergeRequest(iid: $iid) }`
+  for `commits(first: 100) { nodes { sha } }` and `discussions(first: 100)`, and of each its `resolved` and its
+  first 30 `notes`, each with `author { username }`, `body`, `createdAt`, `url` and `position { filePath oldPath
+  newLine oldLine diffRefs { headSha baseSha } }`. The text of the line, which GitLab does not give, is read from
+  the commit of the position with `git show <commit>:<path>` when the repository has it (Q1851).
+- **Uses**: `hosting.token`, `hosting.detect-remote`, `hosting.read-merge-requests`, `github.place-review-comments`.
+
+Rules of the result: a discussion whose first note has a position is a thread, on the new side at `newLine`, or on
+the old side at `oldLine` when it has no `newLine`; one with no position, a comment on the whole merge request, is
+left out; a thread whose line cannot be read from the repository is left out.
+
+Acceptance:
+
+- [ ] A recorded answer with a discussion on line 12 of the new side and one on the whole merge request gives one
+      thread, with its notes.
+- [ ] A discussion on a removed line is on the old side.
+- [ ] A position whose commit is not in the repository gives no thread.

@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 598 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 601 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -31,7 +31,7 @@ earns it.
 | [12-worktrees.md](12-worktrees.md) | Worktrees | 48 |
 | [13-submodules.md](13-submodules.md) | Submodules | 20 |
 | [14-patches.md](14-patches.md) | Patches | 8 |
-| [15-github.md](15-github.md) | GitHub | 15 |
+| [15-github.md](15-github.md) | GitHub | 24 |
 | [16-undo-preview-log.md](16-undo-preview-log.md) | Undo, command preview and the log | 7 |
 | [17-diff-and-merge-views.md](17-diff-and-merge-views.md) | Diff, Merge and File pages | 53 |
 | [18-settings.md](18-settings.md) | Settings | 7 |
@@ -609,6 +609,15 @@ earns it.
 | [`hosting.read-merge-requests`](15-github.md#hostingread-merge-requests--read-the-open-merge-requests-of-gitlab) | Read the open merge requests of GitLab | Read | Built | Built |
 | [`hosting.read-pull-request-list`](15-github.md#hostingread-pull-request-list--read-the-open-pull-requests-to-pick-from) | Read the open pull requests to pick from | Read | Built | Built |
 | [`hosting.checkout-pull-request`](15-github.md#hostingcheckout-pull-request--check-out-a-pull-request) | Check out a pull request | Operation | Built | Built |
+| [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Built | Built |
+| [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Built | Built |
+| [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Built | Built |
+| [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Built | Built |
+| [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Built | Built |
+| [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Built | Built |
+| [`github.review-comments`](15-github.md#githubreview-comments--the-review-comments-on-the-lines) | The review comments on the lines | View | Built | Built |
+| [`hosting.read-pipelines`](15-github.md#hostingread-pipelines--read-the-pipelines-of-commits-on-gitlab) | Read the pipelines of commits on GitLab | Read | Specified | Planned |
+| [`hosting.read-discussions`](15-github.md#hostingread-discussions--read-the-discussions-of-a-merge-request-on-gitlab) | Read the discussions of a merge request on GitLab | Read | Specified | Planned |
 
 ## Undo, command preview and the log
 

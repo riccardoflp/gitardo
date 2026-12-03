@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { fitGraph, foldMerges, laneCount, laneTips, mergedBranch, mergedCommits, oneLane, ownCommits, reachedFrom, reaching, traceGraph, type ShownRow } from '../shared/graph';
+import { type ChecksKept, checksOf } from '../shared/checks';
 import { WORKTREE, type GraphColumn, type Loading, type Row } from '../shared/protocol';
 import { Icon } from './Icon';
 import { Progress } from './Progress';
@@ -62,6 +63,10 @@ interface Props {
   onTrace(hash: string | null): void;
   /** The commits a branch has that its upstream has not yet, with the upstream they would be pushed to. */
   unpushed: ReadonlyMap<string, string>;
+  /** What GitHub said of the checks of the commits, for the marks of their rows (`github.check-mark`). */
+  checks?: ChecksKept;
+  /** The commits of the rows drawn, each time they or what is known of their checks change: the graph asks for their checks. */
+  onInSight?(hashes: string[]): void;
   /** Whether the history of the selected commit stands out, what it comes from and what was made on top of it. */
   traceSelected: boolean;
   /** What is shown of each commit beside its message. */
@@ -341,6 +346,12 @@ export function CommitList(props: Props) {
   const awaitedFrom = Math.max(rows.length + 1, start);
   const awaitedRows = awaited ? before.current.slice(awaitedFrom, Math.min(length, Math.ceil((scrollTop + height) / rowHeight) + OVERSCAN)) : [];
 
+  // The checks of the commits drawn are asked for, and asked again once an answer came for those it left out.
+  const { onInSight, checks } = props;
+  useEffect(() => {
+    onInSight?.(rows.slice(start, end).flatMap((row) => (row.stash === undefined ? [row.hash] : [])));
+  }, [rows, start, end, checks, onInSight]);
+
   // Ask for the next page once per loaded length, well before the end of the list comes into sight. With small pages
   // one follows the other until there are enough ahead.
   const requestedAt = useRef(0);
@@ -543,6 +554,7 @@ export function CommitList(props: Props) {
               shallow={shallow.has(row.hash)}
               period={periods?.get(index)}
               fold={foldedNow.has(row.hash) ? 'folded' : canFold(row) ? 'foldable' : null}
+              checks={props.checks && checksOf(props.checks, row.hash)}
               showAuthor={showAuthor}
               showDate={showDate}
               showHash={showHash}
