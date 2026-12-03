@@ -9,6 +9,7 @@
 
 mod activity;
 pub mod ai;
+mod as_printed;
 mod clock;
 mod drive;
 mod error;
@@ -35,6 +36,7 @@ pub mod undo;
 mod upkeep;
 
 pub use activity::{Activities, ActivityEntry, ActivityGuard, ActivityReport, EndedActivity, ProgressReporter};
+pub use as_printed::LogFollower;
 pub use clock::{Clock, FixedClock};
 pub use drive::{Asker, Engine, FindOperation, Finished};
 pub use error::EngineError;

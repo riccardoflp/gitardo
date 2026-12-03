@@ -12,6 +12,10 @@ use std::time::Duration;
 
 use crate::error::GitError;
 
+mod as_printed;
+
+pub use as_printed::StepWatch;
+
 /// A way to stop a command that is no longer wanted: the git process it runs is killed.
 #[derive(Debug, Clone, Default)]
 pub struct CancelToken(Arc<AtomicBool>);
@@ -414,23 +418,7 @@ fn drain(pipe: Option<impl Read + Send + 'static>) -> thread::JoinHandle<std::io
 /// the end of the output.
 fn parts(pipe: Option<impl Read + Send + 'static>) -> mpsc::Receiver<Vec<u8>> {
     let (sender, receiver) = mpsc::channel();
-    let _reader = thread::spawn(move || {
-        let Some(mut pipe) = pipe else {
-            return;
-        };
-        let mut buffer = vec![0; PART];
-        loop {
-            match pipe.read(&mut buffer) {
-                Ok(0) | Err(_) => return,
-                Ok(length) => {
-                    let part = buffer.get(..length).unwrap_or_default().to_vec();
-                    if sender.send(part).is_err() {
-                        return;
-                    }
-                }
-            }
-        }
-    });
+    as_printed::forward(pipe, sender);
     receiver
 }
 
