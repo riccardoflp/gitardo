@@ -148,12 +148,18 @@ fn explain_read_material__no_color_and_no_external_diff_even_when_the_user_set_t
     let _ = repository.git(&["config", "color.diff", "always"]);
     let _ = repository.git(&["config", "color.ui", "always"]);
     let _ = repository.git(&["config", "diff.external", "no-such-program"]);
+    let _ = repository.git(&["config", "diff.mnemonicPrefix", "true"]);
     let _ = repository.commit("Third", &[("notes.txt", "more\n")]);
     let range = of_range(&repository, CompareMode::SinceDiverged, None);
     let commit = of_commits(&repository, vec![id(&repository, "HEAD")]);
     for diff in [&range.diffs, &commit.diffs].into_iter().flatten() {
         assert!(diff.text.contains("+more"), "{}", diff.text);
         assert!(!diff.text.contains('\u{1b}'), "{}", diff.text);
+        assert!(
+            diff.text.contains("diff --git a/notes.txt b/notes.txt"),
+            "{}",
+            diff.text
+        );
     }
     assert!(!range.commits.iter().any(|commit| commit.message.contains('\u{1b}')));
 }

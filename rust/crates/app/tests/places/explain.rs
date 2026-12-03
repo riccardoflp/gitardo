@@ -93,7 +93,9 @@ fn asked(state: &mut State, feature: &'static str, target: Target, answers: Answ
 /// **Explain with AI** on a commit, and the question the page asks.
 fn explain_commit(state: &mut State, commit: CommitId) -> (Vec<Effect>, AskId) {
     let effects = asked(state, "explain.changes", Target::Commit(commit), Answers::new());
-    let ask = ask_of(&effects).expect("the page asks the AI provider");
+    let Some(ask) = ask_of(&effects) else {
+        panic!("the page asks the AI provider")
+    };
     (effects, ask)
 }
 

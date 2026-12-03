@@ -410,8 +410,7 @@ fn reduce_intent(state: &mut State, intent: Intent) -> Vec<Effect> {
             files_page::reduce_file_intent(state, intent)
         }
         Intent::Compare(intent) => compare::reduce(state, intent),
-        Intent::Help(intent) => help::reduce(state, intent),
-        Intent::Explain(intent) => explain::reduce(state, intent),
+        Intent::Help(_) | Intent::Explain(_) => reduce_ai_page(state, intent),
         Intent::Review(intent) => review::reduce(state, intent),
         Intent::Feature(intent) => feature::reduce(state, intent),
         Intent::Changes(intent) => changes::reduce(state, intent),
@@ -422,6 +421,16 @@ fn reduce_intent(state: &mut State, intent: Intent) -> Vec<Effect> {
         Intent::LargeFiles(intent) => large_files::reduce(state, intent),
         Intent::TasksTab(intent) => tasks_tab::reduce(state, intent),
         Intent::Window(intent) => vec![Effect::Window(intent)],
+    }
+}
+
+/// What the pages that ask the AI provider ask: Ask Gitardo, and the page of an explanation.
+fn reduce_ai_page(state: &mut State, intent: Intent) -> Vec<Effect> {
+    match intent {
+        Intent::Help(intent) => help::reduce(state, intent),
+        Intent::Explain(intent) => explain::reduce(state, intent),
+        // No other intent is of these pages.
+        _ => Vec::new(),
     }
 }
 

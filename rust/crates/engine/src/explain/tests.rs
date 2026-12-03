@@ -65,7 +65,7 @@ fn body_of(server: &TestServer, index: usize) -> Value {
 
 /// The question about one commit.
 fn one_commit() -> ExplainQuestion {
-    let id = CommitId::parse(&"3f2a1c9".repeat(6).get(..40).unwrap().to_owned()).unwrap();
+    let id = CommitId::parse("3f2a1c9".repeat(6).get(..40).unwrap()).unwrap();
     let target = ExplainTarget {
         title: String::from("Commit 3f2a1c9"),
         kind: ExplainKind::Changes,

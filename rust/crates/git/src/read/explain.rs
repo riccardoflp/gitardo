@@ -16,6 +16,10 @@ const FORMAT: &str = "--format=%x00%H%x00%B%x00";
 /// What git prints before the hash of each commit of a range and between it and its message.
 const RANGE_FORMAT: &str = "--format=%x00%H%x00%B";
 
+/// The prefixes of the two sides of a diff as git writes them by itself, whatever `diff.mnemonicPrefix` and
+/// `diff.noprefix` say in the user's settings.
+const PREFIXES: [&str; 2] = ["--src-prefix=a/", "--dst-prefix=b/"];
+
 /// What is read: the commits explained.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MaterialRequest {
@@ -23,15 +27,17 @@ pub struct MaterialRequest {
     pub subject: Subject,
 }
 
-/// `git show --no-color --no-ext-diff -m --first-parent --numstat --patch --format=%x00%H%x00%B%x00 <hash>… --`: for
-/// each of the first 100 commits its hash, its message, then the counts of its files and its diff, a merge against
-/// its first parent; without colors and without the external diff program a user may have set up.
+/// `git show --no-color --no-ext-diff -m --first-parent --src-prefix=a/ --dst-prefix=b/ --numstat --patch
+/// --format=%x00%H%x00%B%x00 <hash>… --`: for each of the first 100 commits its hash, its message, then the counts of
+/// its files and its diff, a merge against its first parent; without colors, without the external diff program and
+/// with the prefixes of git itself, whatever a user may have set up.
 #[must_use]
 pub fn commits_arguments(commits: &[CommitId]) -> Vec<OsString> {
     let mut arguments: Vec<OsString> = ["show", "--no-color", "--no-ext-diff", "-m", "--first-parent"]
         .into_iter()
         .map(OsString::from)
         .collect();
+    arguments.extend(PREFIXES.into_iter().map(OsString::from));
     arguments.extend(["--numstat", "--patch", FORMAT].into_iter().map(OsString::from));
     arguments.extend(
         commits
@@ -59,12 +65,14 @@ pub fn range_commits_arguments(range: &CommitRange) -> Vec<OsString> {
     arguments
 }
 
-/// `git diff --no-color --no-ext-diff --numstat --patch <from>...<to> --` since the two diverged, `<from> <to>` for
+/// `git diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --numstat --patch <from>...<to> --` since the two diverged, `<from> <to>` for
 /// everything that differs: the counts of the files, then the diff.
 #[must_use]
 pub fn range_diff_arguments(range: &CommitRange) -> Vec<OsString> {
-    let mut arguments: Vec<OsString> = ["diff", "--no-color", "--no-ext-diff", "--numstat", "--patch"]
+    let mut arguments: Vec<OsString> = ["diff", "--no-color", "--no-ext-diff"]
         .into_iter()
+        .chain(PREFIXES)
+        .chain(["--numstat", "--patch"])
         .map(OsString::from)
         .collect();
     match range.mode {
@@ -201,19 +209,21 @@ mod tests {
         let commits: Vec<CommitId> = (0..120).map(|_| id('a')).collect();
         let arguments = words(&commits_arguments(&commits));
         assert_eq!(
-            arguments.get(..8).unwrap(),
+            arguments.get(..10).unwrap(),
             [
                 "show",
                 "--no-color",
                 "--no-ext-diff",
                 "-m",
                 "--first-parent",
+                "--src-prefix=a/",
+                "--dst-prefix=b/",
                 "--numstat",
                 "--patch",
                 "--format=%x00%H%x00%B%x00"
             ]
         );
-        assert_eq!(arguments.len(), 8 + 100 + 1);
+        assert_eq!(arguments.len(), 10 + 100 + 1);
         assert_eq!(arguments.last().unwrap(), "--");
     }
 
@@ -240,13 +250,13 @@ mod tests {
         );
         let since = words(&range_diff_arguments(&range));
         assert_eq!(
-            since.get(5..).unwrap(),
+            since.get(7..).unwrap(),
             [&format!("{a}...{b}"), "--", ":(literal)src/[id]"]
         );
         range.mode = CompareMode::Everything;
         range.path = None;
         let everything = words(&range_diff_arguments(&range));
-        assert_eq!(everything.get(5..).unwrap(), [a.as_str(), b.as_str(), "--"]);
+        assert_eq!(everything.get(7..).unwrap(), [a.as_str(), b.as_str(), "--"]);
     }
 
     #[test]
@@ -277,11 +287,11 @@ mod tests {
     #[test]
     fn the_commits_of_a_range_are_read_and_100_of_them_kept() {
         let a = "a".repeat(40);
-        let printed: String = (0..101).map(|index| format!("\0{a}\0Commit {index}\n\n")).collect();
+        let printed = format!("\0{a}\0A commit\n\n").repeat(101);
         let (commits, has_more) = parse_range_commits(printed.as_bytes());
         assert_eq!(commits.len(), 100);
         assert!(has_more);
-        assert_eq!(commits.first().unwrap().message, "Commit 0");
+        assert_eq!(commits.first().unwrap().message, "A commit");
         let (few, has_more) = parse_range_commits(format!("\0{a}\0One\n").as_bytes());
         assert_eq!((few.len(), has_more), (1, false));
     }

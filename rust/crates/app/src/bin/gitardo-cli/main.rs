@@ -175,6 +175,7 @@ fn keep_token_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> 
 /// The line `gitardo-cli` prints for what the window would do once a plan ran, if any.
 fn follow_up_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> {
     match follow_up {
+        FollowUp::Explain(target) => explains(out, target)?,
         FollowUp::Say(words) => writeln!(out, "{words}")?,
         FollowUp::Offer(feature, label) => writeln!(out, "Next: {label} ({})", feature.0)?,
         FollowUp::SelectCommit(commit) => writeln!(out, "Select {commit}")?,
@@ -187,10 +188,6 @@ fn follow_up_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> {
             writeln!(out, "Compare {} with {}", target.first.name, target.second.name)?;
         }
         FollowUp::OpenRangeDiff(target) => writeln!(out, "{}: {}", target.title, target.ranges.arguments.join(" "))?,
-        FollowUp::Explain(target) => match target.kind {
-            model::explain::ExplainKind::Changes => writeln!(out, "Explain {}", target.title)?,
-            model::explain::ExplainKind::ReleaseNotes => writeln!(out, "Draft the release notes of {}", target.title)?,
-        },
         FollowUp::OfferBeforeRun(offered) => writeln!(out, "Before: {} ({})", offered.label, offered.feature.0)?,
         FollowUp::CloseMergePage(path) => writeln!(out, "Close the Merge page of {path}")?,
         FollowUp::CompareInPlace(sides) => {
@@ -215,10 +212,7 @@ fn follow_up_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> {
         FollowUp::KeepGitHubToken(_) | FollowUp::KeepHostingToken(..) => keep_token_line(out, follow_up)?,
         FollowUp::KeepAiKey(..) => writeln!(out, "Keep the key of the AI provider in the credential store")?,
         FollowUp::TrustFolder(folder) => writeln!(out, "Trust {}", folder.display())?,
-        FollowUp::WriteSetting(written) => match &written.value {
-            Some(value) => writeln!(out, "Set {} to {value}", written.key)?,
-            None => writeln!(out, "Remove {}", written.key)?,
-        },
+        FollowUp::WriteSetting(written) => setting_written(out, written)?,
         FollowUp::ForgetTrustedFolders(folders) => stop_trusting(out, folders)?,
         FollowUp::SelectHead
         | FollowUp::DeleteWhenRebaseEnded(_)
@@ -238,6 +232,22 @@ fn follow_up_line(out: &mut dyn Write, follow_up: &FollowUp) -> io::Result<()> {
         | FollowUp::TagsOnRemote(_) => {}
     }
     Ok(())
+}
+
+/// The line `gitardo-cli` prints for a setting the host would write, or remove.
+fn setting_written(out: &mut dyn Write, written: &model::contract::SettingWritten) -> io::Result<()> {
+    match &written.value {
+        Some(value) => writeln!(out, "Set {} to {value}", written.key),
+        None => writeln!(out, "Remove {}", written.key),
+    }
+}
+
+/// The line `gitardo-cli` prints for the page of an explanation the window would open.
+fn explains(out: &mut dyn Write, target: &model::explain::ExplainTarget) -> io::Result<()> {
+    match target.kind {
+        model::explain::ExplainKind::Changes => writeln!(out, "Explain {}", target.title),
+        model::explain::ExplainKind::ReleaseNotes => writeln!(out, "Draft the release notes of {}", target.title),
+    }
 }
 
 /// The lines `gitardo-cli` prints for the folders the window would stop trusting.

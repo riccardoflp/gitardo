@@ -2440,7 +2440,7 @@ and the date of the commit that last changed them, so that a recent fix is weigh
 is sent is shown before the first time, since it carries words of commits to the provider. After M53, whose places
 and read it uses. Decision D98, questions from Q1826, version 1.19.
 
-## M57 — The AI says what a commit, a range or a branch does
+## M57 — The AI says what a commit, a range or a branch does (done)
 
 Asked by the maintainer on 2026-12-03. **Explain with AI** on a commit, on a selection of commits, on a branch since
 it left another and on a comparison says what they do and why, in a few lines, from their messages and their diff,
@@ -2488,6 +2488,22 @@ its page, what they do as the model says it, while it comes, with what was sent 
 AI** gives a draft that **Copy** copies; no request is sent before one of the two is chosen, none carries the name of
 an author, and a diff longer than its part is cut and said to be; nothing in the repository, in `.git` or in the
 settings changes; every card of the milestone passes its tests.
+
+Built on 2026-12-03, the six phases in the order above. Short of the exit, or not verified:
+
+- No real provider was asked: Anthropic, an OpenAI-compatible server, GitHub Copilot and the language models of VS
+  Code are stood for by the fakes of the tests, so what a model makes of the two tasks, and whether 40,000
+  characters of diff serve it, is not known (Q1837). GitHub Copilot through its CLI is not tried for an explanation.
+- In the extension the tab says what was sent under the answer, once it is whole, not while it comes: the engine reads
+  and asks in one read. Until then VS Code's own question of consent is what says it.
+- In Gitardo Desktop the page is one for the window: an explanation asked in another tab of a repository takes its
+  place, as the page of what a rewrite changed does.
+- The button of the comparison page is in no snapshot, and the row of its buttons was not looked at in a narrow
+  window, where it has one button more to fit.
+- In the extension, the suite in a real VS Code tries **Explain with AI** on a commit and **Ask Again** with no model;
+  the entries of a selection, of a branch and of the tab of a comparison are tried by the unit tests and through the
+  engine, not clicked in a window, and `npm run test:ui` was not run.
+- The diff of a range is read whole from git before it is cut (Q1845).
 
 ## M58 — The checks and the review comments of a pull request
 

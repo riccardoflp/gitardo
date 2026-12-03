@@ -116,18 +116,19 @@ The messages of the commits and the diff an explanation is written from, as git 
 - **Kind**: Read
 - **Function**: `git::read::explain::read_material(git: &Git, request: &MaterialRequest) -> Result<Material, GitError>`
 - **Reads**:
-  - for commits, one process: `git show --no-color --no-ext-diff -m --first-parent --numstat --patch
-    --format=%x00%H%x00%B%x00 <hash>…`, the first 100 of them: for each its hash, its whole message, then the counts
+  - for commits, one process: `git show --no-color --no-ext-diff -m --first-parent --src-prefix=a/ --dst-prefix=b/
+    --numstat --patch --format=%x00%H%x00%B%x00 <hash>…`, the first 100 of them: for each its hash, its whole message, then the counts
     of its files and its diff as git prints them, a merge against its first parent;
   - for a range, two: `git log --no-color --max-count=101 --format=%x00%H%x00%B <from>..<to>`, the commits the second
-    has that the first has not, newest first, of which 100 are kept; and `git diff --no-color --no-ext-diff --numstat
-    --patch <from>...<to>` since they diverged, or `<from> <to>` for everything that differs. Narrowed to a path, both
-    end with `-- :(literal)<path>`.
+    has that the first has not, newest first, of which 100 are kept; and `git diff --no-color --no-ext-diff
+    --src-prefix=a/ --dst-prefix=b/ --numstat --patch <from>...<to>` since they diverged, or `<from> <to>` for
+    everything that differs. Narrowed to a path, both end with `-- :(literal)<path>`.
 - **Extension**: the engine reads it for `read/explain.ask`; the extension does not read it.
 
 The two ends of a range are commits by their hashes, so that a branch and a tag of one name are never mistaken. The
 counts and the diff are kept as text, bytes that are not UTF-8 replaced, and are not parsed: they are for the model.
-No color and no external diff program a user may have set up; a binary file is the line git writes for it. The read
+No color, no external diff program and no other prefixes of the two sides than git's own `a/` and `b/`, whatever a
+user may have set up; a binary file is the line git writes for it. The read
 says whether there were more than 100 commits, not how many.
 
 Acceptance:
@@ -140,7 +141,8 @@ Acceptance:
       diff without what `main` changed meanwhile; for everything that differs, the diff has that too.
 - [ ] Narrowed to `src`, a commit and a change outside `src` are left out.
 - [ ] Of 101 commits of a range it keeps 100 and says there are more.
-- [ ] With `color.diff` set to `always` and `diff.external` set to a program, the diff has no colors and is git's own.
+- [ ] With `color.diff` set to `always`, `diff.external` set to a program and `diff.mnemonicPrefix` on, the diff has
+      no colors, is git's own, and names its sides `a/` and `b/`.
 
 ### `explain.question` — What is sent to explain
 

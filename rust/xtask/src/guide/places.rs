@@ -26,7 +26,7 @@ const AREAS: [(&str, &str); 21] = [
     ("18", "the Settings page"),
     ("19", "the bottom panel"),
     ("21", "the Files page"),
-    ("22", "the timeline, the branch rail and the Compare page"),
+    ("22", "the timeline"),
 ];
 
 /// The place of the cards of a file of the catalog: `docs/features/06-branches-tags-remotes.md` is the branch rail.

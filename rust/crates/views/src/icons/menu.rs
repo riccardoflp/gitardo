@@ -18,9 +18,11 @@ pub(crate) fn operation_icon(feature: &str) -> Option<Icon> {
         .or_else(|| file_icon(feature))
 }
 
-/// The icon of an operation on some lines of a file, or on the files stored with Git LFS.
+/// The icon of an operation on some lines of a file, or on the files stored with Git LFS; and the sparkles of what
+/// asks the AI provider about commits.
 fn file_icon(feature: &str) -> Option<Icon> {
     let icon = match feature {
+        "explain.changes" | "explain.release-notes" => super::DRAFTED,
         "diff.stage-lines" | "lfs.track" | "lfs.store-committed" => super::ADD,
         "diff.unstage-lines" => super::UNSTAGE,
         "diff.revert-lines" | "rerere.forget" => super::UNDO,
@@ -70,7 +72,6 @@ fn history_icon(feature: &str) -> Option<Icon> {
         | "compare.path-with"
         | "details.compare-file-with"
         | "range-diff.compare" => super::COMPARE,
-        "explain.changes" | "explain.release-notes" => super::DRAFTED,
         "bisect.start" | "bisect.mark" => super::BISECT,
         "changes.stage" | "changes.stage-all" | "conflicts.mark-resolved" => super::ADD,
         "changes.unstage" | "changes.unstage-all" | "changes.stop-tracking" => super::UNSTAGE,

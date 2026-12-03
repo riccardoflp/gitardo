@@ -291,18 +291,8 @@ fn answer(question: &AiQuestion, asked: Asked<'_>, cancel: &Cancel, deliver: &De
     let Some(kind) = question.settings.provider else {
         return Err(engine::ai::AiError::NotSetUp.into());
     };
-    let explained = match &question.work {
-        AiWork::Explain(job) => {
-            let written = explain_question(job, cancel)?;
-            deliver(Message::AiSent {
-                ask: question.id,
-                sent: written.sent,
-            });
-            Some(written)
-        }
-        _ => None,
-    };
-    let asked_of = Work {
+    let explained = explained(question, cancel, deliver)?;
+    let asked_of = Prepared {
         work: &question.work,
         explained: explained.as_ref(),
         cancel,
@@ -346,9 +336,27 @@ fn answer(question: &AiQuestion, asked: Asked<'_>, cancel: &Cancel, deliver: &De
     work(asked_of, &mut model, &mut pieces)
 }
 
+/// The question of an explanation, written before the model is asked, and what it carries said to the window; none
+/// for any other question.
+fn explained(
+    question: &AiQuestion,
+    cancel: &Cancel,
+    deliver: &Deliver,
+) -> Result<Option<model::explain::ExplainQuestion>, AiFailed> {
+    let AiWork::Explain(job) = &question.work else {
+        return Ok(None);
+    };
+    let written = explain_question(job, cancel)?;
+    deliver(Message::AiSent {
+        ask: question.id,
+        sent: written.sent,
+    });
+    Ok(Some(written))
+}
+
 /// What is asked of a language model, with what was made ready for it before the model is asked.
 #[derive(Clone, Copy)]
-struct Work<'a> {
+struct Prepared<'a> {
     /// What is asked.
     work: &'a AiWork,
     /// The question of an explanation, written from the commits read.
@@ -377,8 +385,8 @@ fn explain_question(job: &ExplainJob, cancel: &Cancel) -> Result<model::explain:
 
 /// Asks a language model what a question is: how to resolve a conflict, the message of a commit, how to do something
 /// with Gitardo, or what some commits do.
-fn work(asked: Work<'_>, model: &mut dyn LanguageModel, pieces: &mut dyn FnMut(&str)) -> AiResult {
-    let Work {
+fn work(asked: Prepared<'_>, model: &mut dyn LanguageModel, pieces: &mut dyn FnMut(&str)) -> AiResult {
+    let Prepared {
         work,
         explained,
         cancel,
