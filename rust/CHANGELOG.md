@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- In the review of the resolutions, a conflict that comes more than once, in one file or in several, says **Same as
+  N others** after its title, with where they are under the pointer, and has **Accept all N** before **Accept**: it
+  gives the resolution of its card to the others, a choice made on each or the answer of the AI kept for the file
+  of each, and accepts them all but those left with a warning, with no question to the AI. **Accept** takes the
+  conflict of its card alone: of two that are the same in one file it used to take both without saying it. **Ask
+  the AI about the rest** sends one question for the conflicts of a file that are the same.
 - In the review of the resolutions of the conflicts, resting the pointer on a line says in a hint who last changed
   it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the
   timeline: a line proposed, under where it comes from, a line of a side in **Columns** and in **Compare with the

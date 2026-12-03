@@ -127,6 +127,7 @@ fn card(source: ProposalSource, new: usize) -> ConflictCard {
         is_accepted: false,
         shown: CardShown::default(),
         spots: super::CardSpots::default(),
+        same: Vec::new(),
     }
 }
 

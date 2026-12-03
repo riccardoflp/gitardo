@@ -7,6 +7,7 @@ mod blame;
 mod cards;
 mod intents;
 mod lines;
+mod same;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -29,6 +30,10 @@ pub use lines::{LinesBox, box_state, written_of};
 
 /// A conflict by its file and its fingerprint, which stays the same while the file is read again.
 pub type Fingerprinted = (String, String);
+
+/// A conflict accepted: its file, its fingerprint, and which of the conflicts of its file that are the same it is,
+/// from 0 (`review.accept`).
+pub type Accepted = (String, String, usize);
 
 /// The review page, and what the window keeps of the review while it is open.
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -70,8 +75,8 @@ pub struct ReviewPage {
     pub is_failed: bool,
     /// The read running.
     pub job: Option<JobId>,
-    /// The conflicts accepted.
-    pub accepted: BTreeSet<Fingerprinted>,
+    /// The conflicts accepted, each alone.
+    pub accepted: BTreeSet<Accepted>,
     /// The files git resolved as before that are accepted (`review.recorded`).
     pub recorded_accepted: Vec<String>,
     /// The conflicts folded or unfolded by hand.
@@ -261,6 +266,7 @@ fn derive(state: &mut State) {
             ai_states: &ai::card_states(questions, &folder),
         };
         page.cards = cards::cards(page, &known, settings);
+        same::name_same(&mut page.cards);
     }
 }
 

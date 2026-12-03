@@ -2029,6 +2029,13 @@ show: none
 Takes the proposal of one conflict, to be written with the others.
 Entry points: **Accept** on a card; **Accepted** on the same card takes it back; `Alt+A` on the conflict in focus (`review.keyboard`).
 Offered when: the conflict has a proposal.
+@card desktop review.accept-same
+title: Accept the conflicts that are the same
+place: the Conflicts page
+show: none
+Says on a card that its conflict is the same as others, and, when asked, gives its resolution to the others and accepts them all.
+Entry points: **Accept all 3** on the card of a conflict that is the same as 2 others, before **Accept** (*Put this resolution in place of this conflict and of the 2 that are the same, and accept them (Shift+Alt+A)*); `Shift+Alt+A` on the conflict in focus (`review.keyboard`).
+Offered when: the conflict is the same as others (`review.same`), has a proposal without a warning (`review.proposal-warnings`), and it or one of the others is not accepted; the AI is not writing about it, and nothing runs.
 @card desktop review.accept-file
 title: Accept the file
 place: the Conflicts page

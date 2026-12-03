@@ -351,6 +351,7 @@ fn title(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<In
         let open = crate::conflicts::ConflictsIntent::OpenAtLine(path, state.card.line);
         intents.push(Intent::Conflicts(open));
     }
+    super::same::same_note(state, ui, &mut area);
 }
 
 /// An arrow that folds or unfolds, at the left of an area; whether it was clicked.

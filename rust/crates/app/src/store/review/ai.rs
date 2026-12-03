@@ -126,9 +126,12 @@ pub fn ask(state: &mut State, which: Option<ConflictKey>) -> Vec<Effect> {
             .map(|card| card.key.clone())
             .collect(),
     };
+    // The conflicts of a file that are the same are one question, whose answer is the proposal of each.
+    let mut asked_now = std::collections::BTreeSet::new();
     let built: Vec<(Fingerprinted, ConflictRequest)> = keys
         .into_iter()
         .filter(is_free)
+        .filter(|key| asked_now.insert((key.path.clone(), key.fingerprint.clone())))
         .filter_map(|key| {
             let file = readout.read.files.iter().find(|file| file.path == key.path)?;
             let request = request(file, &readout.read.sides, &key.fingerprint)?;

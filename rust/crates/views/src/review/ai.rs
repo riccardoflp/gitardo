@@ -58,3 +58,25 @@ fn left_button(ui: &mut Ui<'_>, area: &mut Area, (key, button): (&str, &Button<'
     let cell = place(area.left(width), (width, height), (Align::Start, Align::Center));
     ui.button(key, cell, button).clicked
 }
+
+/// Where the AI stands on a conflict (`ai.resolve-conflicts`).
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub enum CardAi {
+    /// It is not asked about it.
+    #[default]
+    Idle,
+    /// It is asked, and nothing of its answer came yet.
+    Reading,
+    /// The lines of its answer so far.
+    Writing(Vec<String>),
+    /// It could not answer: why.
+    Failed(String),
+}
+
+impl CardAi {
+    /// Whether the AI is asked about it now.
+    #[must_use]
+    pub fn is_asked(&self) -> bool {
+        matches!(self, CardAi::Reading | CardAi::Writing(_))
+    }
+}

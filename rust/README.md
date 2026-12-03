@@ -59,7 +59,8 @@ cargo run --release --bin gitardo-demo
 
 In the review of the resolutions of the conflicts, resting the pointer on a line of a conflict says in a hint who last
 changed it, how long ago and with which commit, with a link that shows the commit in the timeline; nothing is drawn
-beside the lines.
+beside the lines. A conflict that comes more than once, in one file or in several, says how many others are the same,
+and **Accept all N** on its card gives its resolution to the others and accepts them; **Accept** takes one alone.
 
 Conflicts can be resolved and commit messages drafted by a language model, once `ai.provider` names one: `anthropic`
 or `openai-compatible` over HTTP, or `copilot` for GitHub Copilot, which Gitardo asks through the GitHub Copilot CLI

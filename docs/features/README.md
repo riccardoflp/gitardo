@@ -408,7 +408,7 @@ earns it.
 | [`review.proposal-warnings`](09-conflicts.md#reviewproposal-warnings--what-looks-like-a-mistake-in-a-proposal) | What looks like a mistake in a proposal | Derivation | Built | Built |
 | [`review.choose`](09-conflicts.md#reviewchoose--choose-a-side-or-write-the-lines) | Choose a side, or write the lines | View | Built | Built |
 | [`review.accept`](09-conflicts.md#reviewaccept--accept) | Accept | View | Built | Built |
-| [`review.accept-same`](09-conflicts.md#reviewaccept-same--accept-the-conflicts-that-are-the-same) | Accept the conflicts that are the same | View | Specified | Planned |
+| [`review.accept-same`](09-conflicts.md#reviewaccept-same--accept-the-conflicts-that-are-the-same) | Accept the conflicts that are the same | View | Built | Planned |
 | [`review.accept-file`](09-conflicts.md#reviewaccept-file--accept-the-file) | Accept the file | View | Built | Built |
 | [`review.accept-all`](09-conflicts.md#reviewaccept-all--accept-all-proposed) | Accept all proposed | View | Built | Built |
 | [`review.clear`](09-conflicts.md#reviewclear--clear) | Clear | View | Built | Built |

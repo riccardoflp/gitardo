@@ -115,6 +115,7 @@ mod review_columns;
 mod review_entry;
 mod review_line_blame;
 mod review_recorded;
+mod review_same;
 mod review_wiring;
 mod said;
 mod same_history;

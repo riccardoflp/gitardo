@@ -1424,6 +1424,8 @@ Acceptance:
 - [ ] **Accept** marks the card **Accepted**, folds it, and adds 1 to the count of **Write N resolutions**.
 - [ ] **Accepted** takes it back, unfolds it, and the count goes down by 1.
 - [ ] A conflict with nothing proposed has no **Accept**.
+- [ ] Of two conflicts of a file that are the same, **Accept** on one leaves the other not accepted, and **Write 1
+      resolution** writes that one alone.
 - [ ] Extension: accepting changes no file and runs nothing.
 - [ ] Extension: an acceptance whose proposal is gone, written or edited since, is forgotten.
 - [ ] Extension: the text of a proposal is changed in the tab only by `review.choose`, which makes it a choice of the
@@ -1811,6 +1813,8 @@ Acceptance:
 - [ ] With no AI provider set up, each card says so and offers **Ask again**.
 - [ ] Closing and reopening the review page shows the answers again without asking.
 - [ ] Editing a line inside an answered conflict drops its answer from the card.
+- [ ] The conflicts of a file that are the same are one question, whose answer is the proposal of each; the same
+      conflict of another file is asked about for itself.
 - [ ] Extension: a card waiting says **Waiting for its turn…**; then **The AI is reading the conflict…**; then **The AI
       is writing a resolution…** with the lines of the answer as they come.
 - [ ] Extension: a bar over the page says **Asking the AI: 1 of 2 conflicts answered**, with **Stop**.

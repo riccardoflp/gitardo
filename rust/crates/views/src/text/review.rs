@@ -6,8 +6,10 @@ use model::conflicts::Side;
 use model::review::{ChoiceKind, OriginCounts, ProposalWarning, RuleCase, Shape};
 use model::state::Operation;
 
+mod keys;
 mod written;
 
+pub use keys::*;
 pub use written::*;
 
 /// **Review the resolutions of the conflicts** in Quick search.
