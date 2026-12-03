@@ -6,6 +6,7 @@ import { plural } from './conflictCode';
 import { FileIcon } from './FileIcon';
 import { Icon } from './Icon';
 import { keepHintsOf, LineHint } from './lineHint';
+import { conflictId, sameConflicts } from '../shared/sameConflicts';
 import { loadUiState, onMessage, post, saveUiState } from './vscode';
 import { operationName } from '../shared/state';
 
@@ -40,7 +41,7 @@ function shows(filter: Filter, conflict: ReviewConflict, accepted: boolean): boo
   return true;
 }
 
-const idOf = (path: string, key: string) => `${path}\0${key}`;
+const idOf = conflictId;
 
 /** What the last resolutions written did, with the way back and the way on. */
 function Report({ review }: { review: ConflictReview }) {
@@ -255,9 +256,12 @@ export function ConflictsApp() {
    */
   const [lingering, setLingering] = useState(() => new Set<string>());
   const list = useRef<HTMLDivElement>(null);
+  /** What the tab does with the conflicts the extension names, as the last render made it. */
+  const told = useRef<{ accept(ids: string[]): void }>({ accept: () => undefined });
 
   useEffect(() => {
     const stop = onMessage((message) => {
+      if (message.type === 'acceptConflicts') told.current.accept(message.conflicts.map((each) => idOf(each.path, each.key)));
       if (message.type === 'review') {
         // What was answered of the lines of a conflict that is gone is forgotten.
         const files = message.review?.files ?? [];
@@ -292,21 +296,27 @@ export function ConflictsApp() {
   const refs = (ids: string[]): ConflictRef[] => ids.map((id) => ({ path: id.slice(0, id.indexOf('\0')), key: id.slice(id.indexOf('\0') + 1) }));
   /** Accepts conflicts or takes them back; `open` keeps them in view, as after a choice whose result is to be seen. */
   const accept = (ids: string[], on: boolean, open = false) => {
-    const next = new Set(accepted);
-    const unfolded = new Map(folds);
-    for (const id of ids) {
-      if (on) next.add(id);
-      else next.delete(id);
+    setAccepted((before) => {
+      const next = new Set(before);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+    setFolds((before) => {
+      const unfolded = new Map(before);
       // What is accepted or taken back folds or unfolds again as it would by itself, and so does its file.
-      for (const each of [id, id.slice(0, id.indexOf('\0'))]) {
+      for (const each of ids.flatMap((id) => [id, id.slice(0, id.indexOf('\0'))])) {
         if (open) unfolded.set(each, false);
         else unfolded.delete(each);
       }
-    }
-    setAccepted(next);
-    setFolds(unfolded);
-    if (filter !== 'all') setLingering(new Set([...lingering, ...ids]));
+      return unfolded;
+    });
+    if (filter !== 'all') setLingering((before) => new Set([...before, ...ids]));
   };
+  told.current = { accept: (ids) => accept(ids, true) };
+  const same = sameConflicts(review.files);
   const fold = (id: string, folded: boolean) => setFolds(new Map(folds).set(id, folded));
   const choose = (next: Filter) => {
     setFilter(next);
@@ -526,6 +536,9 @@ export function ConflictsApp() {
                         onChoose={(choice) => pick(file, conflict, choice)}
                         onFold={(yes) => fold(id, yes)}
                         onWidths={setKept}
+                        same={same.get(id) ?? []}
+                        sameLeft={[{ path: file.path, key: conflict.key }, ...(same.get(id) ?? [])].some((each) => !accepted.has(idOf(each.path, each.key)))}
+                        onAcceptSame={() => post({ type: 'acceptSame', conflict: { path: file.path, key: conflict.key } })}
                       />
                     );
                   })}

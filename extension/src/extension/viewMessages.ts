@@ -131,6 +131,8 @@ export class ViewMessages {
         return Array.isArray(message.accepted) ? review?.preview(message.accepted) : undefined;
       case 'chooseResolution':
         return message.conflict && review?.choose(message.conflict, message.choice ?? null);
+      case 'acceptSame':
+        return message.conflict && review?.acceptSame(message.conflict);
       case 'askAI':
         return review?.ask(Array.isArray(message.conflicts) ? message.conflicts : undefined);
       case 'stopAsking':

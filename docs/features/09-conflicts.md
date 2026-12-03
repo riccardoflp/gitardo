@@ -1246,8 +1246,10 @@ several
 - **Kind**: Derivation
 - **Function**: `model::review::same_conflicts(fingerprints) -> Vec<Vec<Vec<SamePlace>>>`
 - **Uses**: `review.fingerprint`.
-- **Extension**: `sameConflicts(files)` in `src/shared/review.ts`, in TypeScript, from the keys of the conflicts,
-  which end with their fingerprint.
+- **Extension**: `sameConflicts(files)` in `src/shared/sameConflicts.ts`, in TypeScript, from the keys of the
+  conflicts, which end with their fingerprint (`fingerprintOf`); it gives the others of each conflict by file and key,
+  with the line of each. Tested by `test/review.test.ts`: "review.same: of 3 conflicts of a file", "review.same: the
+  same conflict in two files".
 
 - Two conflicts are the same when they have the same `review.fingerprint`: the same lines between the markers, of
   each side and of the base where git wrote it, whatever is around them and however the sides are named.
@@ -1452,7 +1454,9 @@ accepts them all
 - **Extension**: the note and the button of `Conflict(props)` in `src/webview/ConflictCard.tsx`; the message
   `acceptSame` and `ConflictReviewTab.acceptSame(ref)` in `src/extension/conflictReview.ts`, which gives the choice
   or the answer to the others in the stores of `src/extension/answers.ts` and answers `acceptConflicts` with the
-  conflicts the tab then accepts; `sameConflicts` in `src/shared/review.ts`.
+  conflicts the tab then accepts; `sameConflicts` and `samePlaces` in `src/shared/sameConflicts.ts`. The note of a
+  folded card is before **Accepted**. Tested by `test/e2e/suite.ts`: "says which conflicts of the review are the
+  same", and by `test/review.test.ts`: "review.accept-same: where the others are".
 
 - A card whose conflict is the same as others says so after its title: **Same as 2 others** (**Same as 1 other**),
   the pointer on it saying where they are: *In this file at line 40; in src/b.rs at line 12*. Folded, it says so

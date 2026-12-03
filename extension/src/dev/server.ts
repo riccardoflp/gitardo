@@ -30,6 +30,7 @@ import {
 import { sortRefs } from '../shared/refs';
 import { ALL_PARTS, partsIn } from '../shared/stateParts';
 import type { Asking, Choice } from '../shared/resolution';
+import { conflictId, fingerprintOf, sameConflicts } from '../shared/sameConflicts';
 import { cleanCommands, cleanPatterns, type SetupLayer, type SetupSource } from '../shared/worktreeSetup';
 
 // Usage: node dist/dev-server.js [--port=5174] [--icon-theme=<file>] [--engine=<binary>] [--islands] [folder...]   (every repository found in the folders can be chosen in the page)
@@ -480,6 +481,16 @@ async function main() {
         if (message.choice) chosen.set(id, message.choice);
         else chosen.delete(id);
         return review();
+      }
+      case 'acceptSame': {
+        // The choice of a conflict is given to those of the other files that are the same, and all of them accepted.
+        const sent = await review();
+        const files = sent.flatMap((each) => (each.type === 'review' && each.review ? each.review.files : []));
+        const others = sameConflicts(files).get(conflictId(message.conflict.path, message.conflict.key)) ?? [];
+        const print = fingerprintOf(message.conflict.key);
+        const choice = chosen.get(`${message.conflict.path}\0${print}`);
+        for (const other of others) if (choice) chosen.set(`${other.path}\0${print}`, choice);
+        return [...(await review()), { type: 'acceptConflicts', conflicts: [message.conflict, ...others].map(({ path, key }) => ({ path, key })) }];
       }
       case 'chooseConflictModel':
         // The preview has no language model to choose.

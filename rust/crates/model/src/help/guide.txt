@@ -5527,6 +5527,12 @@ place: the Conflicts page
 show: none
 A key that is the same for the same conflict as long as nobody edits it, wherever it is in the file, whatever is edited around it, and however git named the sides after the markers (which changes when `conflicts.restore` puts them back).
 In VS Code: in, in TypeScript; the answers of the AI and the choices are kept by file and fingerprint in while VS Code runs.
+@card extension review.same
+title: Conflicts that are the same
+place: the Conflicts page
+show: none
+Tells which conflicts of the page are the same conflict as another: the same lines on each side, in one file or in several.
+In VS Code: in, in TypeScript, from the keys of the conflicts, which end with their fingerprint (`fingerprintOf`); it gives the others of each conflict by file and key, with the line of each. Tested by: "review.same: of 3 conflicts of a file", "review.same: the same conflict in two files".
 @card extension review.proposals
 title: What is proposed for each conflict
 place: the Conflicts page
@@ -5557,6 +5563,12 @@ place: the Conflicts page
 show: none
 Takes the proposal of one conflict, to be written with the others.
 In VS Code: and of in; the `accepted` state is kept with `saveUiState` by file and key (`<index>:<fingerprint>`). The same holds for `review.accept-file`, `review.accept-all` and `review.clear`.
+@card extension review.accept-same
+title: Accept the conflicts that are the same
+place: the Conflicts page
+show: none
+Says on a card that its conflict is the same as others, and, when asked, gives its resolution to the others and accepts them all.
+In VS Code: the note and the button of in; the message `acceptSame` and in, which gives the choice or the answer to the others in the stores of and answers `acceptConflicts` with the conflicts the tab then accepts; `sameConflicts` and `samePlaces` in. The note of a folded card is before **Accepted**. Tested by: "says which conflicts of the review are the same", and by: "review.accept-same: where the others are".
 @card extension review.accept-file
 title: Accept the file
 place: the Conflicts page

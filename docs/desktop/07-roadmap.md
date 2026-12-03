@@ -2484,7 +2484,7 @@ the extension, so [the protocol](../transition/02-protocol.md) stays at its vers
    the keys on a merge of three conflicts, and that type the same letters in the box of **Edit**. Cards:
    `review.keyboard`; `review.page`, `review.card`, `review.choose`, `review.accept` and `review.write`, their
    entry points. `rust/README.md` and `rust/CHANGELOG.md`.
-4. **The same said and accepted together, in the extension.** `sameConflicts` in `src/shared/review.ts`; the note
+4. **The same said and accepted together, in the extension.** `sameConflicts` in `src/shared/sameConflicts.ts`; the note
    and the button of a card in `ConflictCard.tsx`; the message `acceptSame`, which `ConflictReviewTab` answers by
    giving the choice or the answer to the others and naming the conflicts to accept. Unit tests of
    `sameConflicts`, and a step of `test/e2e/suite.ts` on a merge with the same conflict in two files. Cards:

@@ -402,13 +402,13 @@ earns it.
 | [`review.blame-places`](09-conflicts.md#reviewblame-places--where-a-line-of-a-conflict-is-in-the-commits) | Where a line of a conflict is in the commits | Derivation | Built | Built |
 | [`review.line-blame`](09-conflicts.md#reviewline-blame--who-last-changed-a-line-of-a-conflict) | Who last changed a line of a conflict | View | Built | Built |
 | [`review.fingerprint`](09-conflicts.md#reviewfingerprint--the-same-conflict-wherever-it-is) | The same conflict, wherever it is | Derivation | Built | Built |
-| [`review.same`](09-conflicts.md#reviewsame--conflicts-that-are-the-same) | Conflicts that are the same | Derivation | Built | Planned |
+| [`review.same`](09-conflicts.md#reviewsame--conflicts-that-are-the-same) | Conflicts that are the same | Derivation | Built | Built |
 | [`review.proposals`](09-conflicts.md#reviewproposals--what-is-proposed-for-each-conflict) | What is proposed for each conflict | Derivation | Built | Built |
 | [`review.proposal-lines`](09-conflicts.md#reviewproposal-lines--where-the-lines-of-a-proposal-come-from) | Where the lines of a proposal come from | Derivation | Built | Built |
 | [`review.proposal-warnings`](09-conflicts.md#reviewproposal-warnings--what-looks-like-a-mistake-in-a-proposal) | What looks like a mistake in a proposal | Derivation | Built | Built |
 | [`review.choose`](09-conflicts.md#reviewchoose--choose-a-side-or-write-the-lines) | Choose a side, or write the lines | View | Built | Built |
 | [`review.accept`](09-conflicts.md#reviewaccept--accept) | Accept | View | Built | Built |
-| [`review.accept-same`](09-conflicts.md#reviewaccept-same--accept-the-conflicts-that-are-the-same) | Accept the conflicts that are the same | View | Built | Planned |
+| [`review.accept-same`](09-conflicts.md#reviewaccept-same--accept-the-conflicts-that-are-the-same) | Accept the conflicts that are the same | View | Built | Built |
 | [`review.accept-file`](09-conflicts.md#reviewaccept-file--accept-the-file) | Accept the file | View | Built | Built |
 | [`review.accept-all`](09-conflicts.md#reviewaccept-all--accept-all-proposed) | Accept all proposed | View | Built | Built |
 | [`review.clear`](09-conflicts.md#reviewclear--clear) | Clear | View | Built | Built |

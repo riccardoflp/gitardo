@@ -6,6 +6,7 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ### Added
 
+- In the review of the resolutions, a conflict that comes more than once, in one file or in several, says **Same as N others** on its card, with where they are under the pointer, and has **Accept all N** beside **Accept**: it gives the resolution of its card to the others, a choice made on each or the answer of the AI kept for the file of each, and accepts them all but those left with a warning, with no question to the model. **Accept** still takes the conflict of its card alone.
 - In the review of the resolutions of the conflicts, resting the pointer on a line says in a hint who last changed it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the graph: a line proposed, under where it comes from, a line of a side in **Columns** and under **Compare with the sides**, a line of the base, and a line a side took out, which says **Taken out by** that side first. A line the AI or you wrote says it is new and nothing else. Git is asked once for a conflict and a version, the first time the pointer rests on one of its lines, never when the review opens, and nothing is drawn beside the lines. `gitardo.blame.ignoreWhitespaceAndMoves` holds here too.
 
 ### Changed

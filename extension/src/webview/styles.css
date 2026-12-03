@@ -3788,6 +3788,13 @@ body.vscode-high-contrast-light .app.islands {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accepted) 30%, transparent);
 }
 
+/* Said of a conflict that comes more than once in the review. */
+.conflict > header .same {
+  flex: none;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
 .conflict > header,
 .conflict > footer {
   display: flex;

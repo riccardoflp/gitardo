@@ -7,7 +7,8 @@ import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { conflictPlans } from '../src/engine/conflictPlans';
 import { Reads } from '../src/engine/reads';
-import type { Choice } from '../src/shared/resolution';
+import type { Choice, ReviewConflict } from '../src/shared/resolution';
+import { conflictId, sameConflicts, samePlaces } from '../src/shared/sameConflicts';
 import { conflictChanges, reviewFiles } from '../src/shared/review';
 import { git } from './git';
 import { built, cleanUpAfterEach, client, repository } from './engine/harness';
@@ -157,5 +158,38 @@ describe.skipIf(!built)('the review of the conflicts of a merge, read through th
     chosen.set('config.json', { kind: 'edited', text: '  "version": "1.3.0",\n  "shipping": true,\n  "discounts": true' });
     const [, config3] = await review();
     expect(config3.conflicts[0].proposal).toMatchObject({ source: 'choice', reason: 'Written by you', newLines: 1 });
+  });
+});
+
+describe('the conflicts of the review that are the same', () => {
+  const conflict = (key: string, line: number) => ({ key, line }) as ReviewConflict;
+
+  it('review.same: of 3 conflicts of a file, the first and the third are the same and the second is alone', () => {
+    const same = sameConflicts([{ path: 'a.txt', conflicts: [conflict('0:aa', 2), conflict('1:bb', 12), conflict('2:aa', 22)] }]);
+    expect(same.get(conflictId('a.txt', '0:aa'))).toEqual([{ path: 'a.txt', key: '2:aa', line: 22 }]);
+    expect(same.get(conflictId('a.txt', '2:aa'))).toEqual([{ path: 'a.txt', key: '0:aa', line: 2 }]);
+    expect(same.has(conflictId('a.txt', '1:bb'))).toBe(false);
+  });
+
+  it('review.same: the same conflict in two files names the others by file and key, in the order of the page', () => {
+    const same = sameConflicts([
+      { path: 'a.txt', conflicts: [conflict('0:aa', 2), conflict('1:cc', 9), conflict('2:aa', 30)] },
+      { path: 'b.txt', conflicts: [conflict('0:bb', 4), conflict('1:aa', 12)] },
+    ]);
+    expect(same.get(conflictId('b.txt', '1:aa'))).toEqual([
+      { path: 'a.txt', key: '0:aa', line: 2 },
+      { path: 'a.txt', key: '2:aa', line: 30 },
+    ]);
+    expect(same.get(conflictId('a.txt', '0:aa'))?.map((other) => `${other.path}:${other.key}`)).toEqual(['a.txt:2:aa', 'b.txt:1:aa']);
+    expect([...same.keys()].length).toBe(3);
+  });
+
+  it('review.accept-same: where the others are is said by file and line, this file first by its own name', () => {
+    expect(
+      samePlaces('a.txt', [
+        { path: 'a.txt', key: '2:aa', line: 40 },
+        { path: 'src/b.rs', key: '0:aa', line: 12 },
+      ]),
+    ).toBe('In this file at line 40; in src/b.rs at line 12');
   });
 });

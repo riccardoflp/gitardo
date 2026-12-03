@@ -11,6 +11,7 @@ import { useColors } from './syntax';
 import { post } from './vscode';
 import { takenOutBy, type ShownConflict, type ShownLine } from '../shared/lineBlame';
 import type { HintOf } from './lineHint';
+import { samePlaces, type SameConflict } from '../shared/sameConflicts';
 import type { ChangedLine } from './sideChanges';
 
 /** How a side is named in a sentence: its branch or commit when it is known, else what it is. */
@@ -279,8 +280,13 @@ export function Conflict(props: {
   onChoose(choice: Choice | null): void;
   onFold(folded: boolean): void;
   onWidths(weights: number[]): void;
+  /** The other conflicts of the review that are the same as this one, and whether this one or some of them is not accepted. */
+  same: SameConflict[];
+  sameLeft: boolean;
+  /** **Accept all N**: gives the resolution of this conflict to those that are the same, and accepts them all. */
+  onAcceptSame(): void;
 }) {
-  const { file, conflict, sides, ai, accepted, busy, columns, folded, onAccept, onChoose, onFold, onWidths } = props;
+  const { file, conflict, sides, ai, accepted, busy, columns, folded, onAccept, onChoose, onFold, onWidths, same, sameLeft, onAcceptSame } = props;
   const { proposal, asking, changes, warnings } = conflict;
   const ref: ConflictRef = { path: file.path, key: conflict.key };
   const parts = [
@@ -349,6 +355,23 @@ export function Conflict(props: {
       {accepted ? 'Accepted' : 'Accept'}
     </button>
   );
+  // Said of a conflict that comes more than once, in this file or in others (`review.accept-same`).
+  const sameNote = same.length > 0 && (
+    <span className="same muted" title={samePlaces(file.path, same)}>
+      Same as {plural(same.length, 'other')}
+    </span>
+  );
+  const acceptSame = proposal && same.length > 0 && sameLeft && !warnings.length && !thinking && (
+    <button
+      className="button accept-same"
+      disabled={busy}
+      title={`Put this resolution in place of this conflict and of ${same.length === 1 ? 'the 1 that is the same, and accept both' : `the ${same.length} that are the same, and accept them`}`}
+      onClick={onAcceptSame}
+    >
+      <Icon name="check-all" />
+      Accept all {same.length + 1}
+    </button>
+  );
   const className = `conflict${accepted ? ' accepted' : ''}${proposal ? ` proposed ${proposal.source}` : ''}${folded ? ' folded' : ''}`;
   const head = (
     <>
@@ -358,6 +381,7 @@ export function Conflict(props: {
       <button className="link" title="Open the file at this line" onClick={() => open('text')}>
         Line {conflict.line}
       </button>
+      {!folded && sameNote}
     </>
   );
 
@@ -372,6 +396,7 @@ export function Conflict(props: {
           </code>
           <Warnings warnings={warnings} path={file.path} sides={sides} />
           {proposal && <Source proposal={proposal} />}
+          {sameNote}
           {accept}
         </header>
       </article>
@@ -520,6 +545,7 @@ export function Conflict(props: {
             {proposal ? 'Ask again' : 'Ask the AI'}
           </button>
         )}
+        {acceptSame}
         {accept}
       </footer>
     </article>
