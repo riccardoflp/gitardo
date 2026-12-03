@@ -67,7 +67,9 @@ import {
   type Patch,
   type PathStatus,
   type Plan,
+  type CommitChecks,
   type PullRequests,
+  type ReviewCommentsRead,
   type Question,
   ReadMethod,
   type ReflogPosition,
@@ -584,6 +586,16 @@ export class EngineClient {
    */
   pullRequests(repository: string, remote: string | null, signal?: AbortSignal): Promise<PullRequests> {
     return this.read(ReadMethod.pullRequests, repository, { remote }, signal);
+  }
+
+  /** How the checks of some commits went on GitHub, each check by its name (`github.read-commit-checks`, 1.21). */
+  commitChecks(repository: string, commits: string[], signal?: AbortSignal): Promise<CommitChecks> {
+    return this.read(ReadMethod.commitChecks, repository, { commits }, signal);
+  }
+
+  /** The review comments of a pull request of GitHub, in threads, with its commits (`github.read-review-comments`, 1.21). */
+  reviewComments(repository: string, number: number, signal?: AbortSignal): Promise<ReviewCommentsRead> {
+    return this.read(ReadMethod.reviewComments, repository, { number }, signal);
   }
 
   /** The hosting service and the project of the main remote (`hosting.detect-remote`, 1.11). */

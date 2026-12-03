@@ -8,6 +8,8 @@ import { FileTree, toggled } from './FileTree';
 import { useMenu } from './ContextMenu';
 import { Icon } from './Icon';
 import { SignatureLine, useSignature } from './Signature';
+import type { ChecksOfCommit } from '../shared/checks';
+import { ChecksLines } from './Checks';
 import { NoteBlock } from './NoteBlock';
 import { act, fileMenu } from './menus';
 import { fullDate, shortHash } from './util';
@@ -27,6 +29,8 @@ interface Props {
   onEditing?(editing: boolean): void;
   onJump(hash: string): void;
   onClose(): void;
+  /** How the checks of the commit went on GitHub, when it has some (`github.checks-in-details`). */
+  checks?: ChecksOfCommit;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -119,7 +123,7 @@ function MessageEditor({ message, onSave, onCancel }: { message: string; onSave(
   );
 }
 
-export function Detail({ hash, detail, changes, reword, editing, onEditing, onJump, onClose }: Props) {
+export function Detail({ hash, detail, changes, reword, editing, onEditing, onJump, onClose, checks }: Props) {
   const openMenu = useMenu();
   const worktree = hash === WORKTREE;
   // The subject is the first paragraph of the message, made one line, and the body what follows it.
@@ -274,6 +278,7 @@ export function Detail({ hash, detail, changes, reword, editing, onEditing, onJu
                 </button>
               </dd>
               <SignatureLine signature={signature} />
+              <ChecksLines checks={checks} />
               {detail.parents.length > 0 && (
                 <>
                   <dt>{detail.parents.length > 1 ? 'Parents' : 'Parent'}</dt>

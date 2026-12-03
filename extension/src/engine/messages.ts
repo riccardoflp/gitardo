@@ -11,6 +11,8 @@ import type { LfsLock } from '../shared/lfs';
 import type { FolderSummary } from '../shared/summaries';
 import type { ChangeKind, FileChange, Operation, RepositoryState } from '../shared/state';
 
+import type { ChecksOfCommit } from '../shared/checks';
+import type { ReviewComments } from '../shared/reviewComments';
 export type { CommitDetail, Signature, Submodule } from '../shared/state';
 
 /**
@@ -38,9 +40,11 @@ export type { CommitDetail, Signature, Submodule } from '../shared/state';
  * steps: `first` in `repository/open`, `read/repo.read-first`, and the reason `rest` of `repository/state`, the whole
  * state read behind the first step answered (milestone M50); 1.15 has `repository/gitFolderChanged`, what the engine
  * itself sees change in the git folder of a repository opened, and `repository/shown`, the repositories a view shows,
- * which it looks at again every two seconds (milestone M52).
+ * which it looks at again every two seconds (milestone M52); 1.21 has `read/github.read-commit-checks`, how the
+ * checks of some commits went on GitHub, and `read/github.read-review-comments`, the review comments of a pull request
+ * (milestone M58).
  */
-export const PROTOCOL = '1.15';
+export const PROTOCOL = '1.21';
 
 /** The names of the methods. */
 export const Method = {
@@ -371,6 +375,9 @@ export const ReadMethod = {
   lfsContent: 'read/lfs.read-content',
   // Version 1.14, milestone M50.
   readFirst: 'read/repo.read-first',
+  // Version 1.21, milestone M58.
+  commitChecks: 'read/github.read-commit-checks',
+  reviewComments: 'read/github.read-review-comments',
 } as const;
 
 /**
@@ -635,6 +642,15 @@ export type PullRequests =
   | { kind: 'notOnGitHub' }
   | { kind: 'noToken' }
   | { kind: 'failed'; message: string; isUnauthorized: boolean };
+
+/** Why GitHub was not read: the main remote is elsewhere, VS Code has no session, or the request failed. */
+type NotRead = { kind: 'notOnGitHub' } | { kind: 'noToken' } | { kind: 'failed'; message: string; isUnauthorized: boolean };
+
+/** How the checks of some commits went on GitHub, by the full id of each, or why they were not read (1.21). */
+export type CommitChecks = { kind: 'read'; byCommit: Record<string, ChecksOfCommit> } | NotRead;
+
+/** The review comments of a pull request, in threads, with its commits, or why they were not read (1.21). */
+export type ReviewCommentsRead = ({ kind: 'read' } & ReviewComments) | NotRead;
 
 /** A commit as the log of what is checked out lists it. */
 export interface EngineCommit {

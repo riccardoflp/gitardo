@@ -6567,6 +6567,48 @@ place: the branch rail
 show: quick search
 Checks out the commits of a pull request in a local branch, also one from a fork, to try it or review it.
 In VS Code: **Gitardo: Check Out Pull Request…** in the Command Palette and in the **…** menu of the graph, and the entry on the remote branch (`remoteBranchMenu` in), sending `feature/run` of `hosting.checkout-pull-request` to Gitardo's engine (in); the pick is a quick pick with a box to type in, the name an input box checked with `question/validate`. When the engine's binary is missing, it says so.
+@card extension github.read-commit-checks
+title: Read the checks of commits
+place: the branch rail
+show: none
+How the checks of some commits went on GitHub, each check by its name.
+In VS Code: the engine's `read/github.read-commit-checks` (since 1.21), asked by `RepositorySession.readChecks` for the commits a graph asks for (`reads.commitChecks` in), with the token of VS Code's sign-in to GitHub, asked without asking the user to sign in (`host/githubToken` with `ask` false); with no session it answers that there is no token, and nothing is sent.
+@card extension github.checks-to-ask
+title: Which commits to ask the checks of
+place: the branch rail
+show: none
+Says which commits GitHub is asked about now, so that it is asked little: those in sight that are not known yet.
+In VS Code: `checksToAsk` in, the same rules in TypeScript, asked by the graph for the rows it draws.
+@card extension github.check-mark
+title: The checks of a commit, on its row
+place: the branch rail
+show: none
+A commit that has checks on GitHub says how they went on its row of the timeline.
+In VS Code: `CheckMark` of, after the message of a row of the graph, with the Codicons `check`, `error` and `clock`; the graph asks with `getChecks` for the rows it draws (`useChecks`), and the extension answers each graph with what the engine read, or that nothing was read. What is not passed or failed is forgotten when the pull requests are read again.
+@card extension github.checks-in-details
+title: The checks of a commit, by name
+place: the branch rail
+show: none
+The details of a commit that has checks on GitHub list them by name, each with how it went.
+In VS Code: `ChecksLines` of, in the details beside the graph, under **Signature**.
+@card extension github.read-review-comments
+title: Read the review comments of a pull request
+place: the branch rail
+show: none
+The threads of review comments of one pull request, each with the line it is about, and the commits of the pull request.
+In VS Code: the engine's `read/github.read-review-comments` (since 1.21), asked by `RepositorySession.readReviewComments` when a tab of a commit shows its changes and the branch checked out has a pull request among those read (`reads.reviewComments` in), with the token of VS Code's sign-in asked without asking the user.
+@card extension github.place-review-comments
+title: The lines the review comments are on
+place: the branch rail
+show: none
+Says, for a file as a page shows it, which threads are on which of its lines.
+In VS Code: `placeReviewComments` in, the same rules in TypeScript, for the lines of the diffs of the tab of a commit.
+@card extension github.review-comments
+title: The review comments on the lines
+place: the branch rail
+show: none
+A line a reviewer commented on, in the pull request of the branch checked out, has a mark that says what was written.
+In VS Code: `ReviewMark` of, beside the numbers of the lines of the diffs of the tab of a commit, with the same hint and the same click. The diff editor of VS Code, which is the Diff page of the extension, has none.
 @card extension preview.confirm
 title: Show the commands before they run
 place: the header and the bottom panel

@@ -6,6 +6,8 @@ import { memo, type CSSProperties } from 'react';
 import type { GraphTrace, ShownRow } from '../shared/graph';
 import { WORKTREE, type GraphRow, type Row } from '../shared/protocol';
 import { SHORTENED_LEAST, fitLabels, roomBesideAuthor, roomBesideMessage, type FittedLabels } from '../shared/labelFit';
+import type { ChecksOfCommit } from '../shared/checks';
+import { CheckMark } from './Checks';
 import { Icon } from './Icon';
 import { endDrag } from './drag';
 import { fullDate, laneColor, relativeTime, shortHash } from './util';
@@ -113,6 +115,8 @@ interface CommitRowProps {
   period: string | undefined;
   /** Whether the commits of this merge are folded, or could be. */
   fold: 'folded' | 'foldable' | null;
+  /** How the checks of the commit went on GitHub, when it has some (`github.check-mark`). */
+  checks: ChecksOfCommit | undefined;
   showAuthor: boolean;
   showDate: boolean;
   showHash: boolean;
@@ -257,6 +261,7 @@ export const CommitRow = memo(function CommitRow(props: CommitRowProps) {
         <div className="lines">
           <div className="subject-line">
             <span className="subject">{row.subject}</span>
+            <CheckMark checks={props.checks} />
             {foldButton}
           </div>
           {/* The labels start the line under the message, before the author and the date (D86). */}
@@ -280,6 +285,7 @@ export const CommitRow = memo(function CommitRow(props: CommitRowProps) {
         <div className="message" style={{ '--lane': laneColor(row.graph.color) } as CSSProperties}>
           {chips}
           <span className="subject">{row.subject}</span>
+          <CheckMark checks={props.checks} />
           {foldButton}
         </div>
       )}

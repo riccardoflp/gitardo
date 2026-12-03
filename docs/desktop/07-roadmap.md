@@ -2447,7 +2447,18 @@ comparison: what changed and why, in a few lines, from the messages and the diff
 draft of release notes for a range, to copy. With `ai.provider` set, as the other questions to the AI. Decision D99,
 questions from Q1836, version 1.20.
 
-## M58 — The checks and the review comments of a pull request
+## M58 — The checks and the review comments of a pull request (done)
+
+Built for GitHub in both apps, phases 1 to 6. What fell short of the exit:
+
+- **GitLab is not built** (phase 7): `hosting.read-pipelines` and `hosting.read-discussions` are Specified, and on a
+  GitLab no commit has a mark and no line a comment (Q1851).
+- **In the extension the Diff page has no marks**: it is VS Code's diff editor, where Gitardo draws nothing on the
+  lines (Q1850); the tab of a commit has them.
+- **The marks of the extension were not seen with answers of GitHub**: the test VS Code has no sign-in, so the suite
+  checks that nothing is read without one, and unit tests check what is asked, where the threads go and what the
+  hints say; they are tried by hand, with a real account, before a release.
+- `rust/README.md` describes no feature of the window, so only `rust/CHANGELOG.md` says the two of Gitardo Desktop.
 
 Asked by the maintainer on 2026-12-03. For a repository whose main remote is on GitHub, once the pull requests are
 loaded: a commit that has checks on GitHub says how they went with a mark on its row, and its details list them by
@@ -2530,6 +2541,10 @@ when the page closes. Names are those of `.mailmap` when there is one. Decision 
 By hand, on each system, with a real account and a real model:
 
 - [ ] Sign in to GitHub with a real token, load the pull requests, open one.
+- [ ] In a repository on GitHub with checks, with the pull requests loaded: the marks of the rows in sight and the
+      checks of a commit by name; with the branch of a pull request that has review comments checked out, the mark on
+      a line of the Diff page and of the page of a commit, its hint and its click; the same in the extension, in the
+      graph, the details and the tab of a commit (M58).
 - [ ] Draft a commit message and resolve a conflict with the AI provider configured.
 - [ ] With the GitHub Copilot CLI of the day installed and signed in, and `ai.provider` set to `copilot`: choose the
       model, resolve a conflict and draft a message with GitHub Copilot, through `copilot-sdk` `2.0.2-preview.7`; sign

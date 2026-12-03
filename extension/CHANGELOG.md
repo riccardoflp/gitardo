@@ -4,6 +4,11 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ## Unreleased
 
+### Added
+
+- In a repository on GitHub, once you are signed in to GitHub in VS Code, a commit of the graph that has checks says how they went after its message, a check, a cross or a clock in the color of how they went, with the count of each in its tooltip; and the details of a commit list its checks under **Checks**, each by its name, those that failed first, each a link to its page on GitHub. Only the commits in sight are asked for, up to 50 in one request, never one that is not pushed.
+- With the branch of an open pull request of GitHub checked out, the tab of a commit of that pull request marks the lines a reviewer commented on, beside their numbers, once its changes are shown: the tooltip says each comment of the thread, and a click opens it on GitHub. Nothing is written to GitHub.
+
 ### Changed
 
 - The details and the tab of a commit no longer say **Checking the signature…** while Git reads it: the line **Signature** comes once Git says the commit is signed, so the parents and the files under it no longer move down and up again at every commit that is not signed.

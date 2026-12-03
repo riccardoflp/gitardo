@@ -2493,6 +2493,16 @@ export async function run(): Promise<void> {
       await internals.onMessage(branches.panel.webview, { type: 'swapCompare' });
       await internals.onMessage(branches.panel.webview, { type: 'setCompareMode', mode: 'direct' });
       await internals.onMessage(branches.panel.webview, { type: 'openCompareOnService' });
+      // With no sign-in to GitHub in VS Code, a view that asks for the checks of a commit or for the review comments is
+      // told that nothing was read, and nothing is asked of GitHub (`github.check-mark`, `github.review-comments`); an
+      // address that is not of the web is not opened.
+      const before = posted.length;
+      await internals.onMessage(branches.panel.webview, { type: 'getChecks', hashes: [hashOf('main')] });
+      await internals.onMessage(branches.panel.webview, { type: 'getReviewComments' });
+      await internals.onMessage(branches.panel.webview, { type: 'openUrl', url: 'file:///etc/hosts' });
+      const answered = posted.slice(before);
+      assert.ok(answered.some((message) => message.type === 'checks' && message.checks === null), 'no checks are read without a sign-in');
+      assert.ok(answered.some((message) => message.type === 'reviewComments' && message.review === null), 'no review comments are read without a sign-in');
     } finally {
       env.openExternal = openExternal;
       internals.hosting = hosting;

@@ -4678,6 +4678,69 @@ dd.signature.muted {
   color: var(--vscode-descriptionForeground);
 }
 
+/* The mark of the checks of a commit after its message, in the color of how they went (`github.check-mark`). */
+.check-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+}
+
+.check-mark.passed,
+dd.checks .check.passed .codicon {
+  color: var(--vscode-gitDecoration-addedResourceForeground);
+}
+
+.check-mark.failed,
+dd.checks .check.failed .codicon {
+  color: var(--vscode-gitDecoration-deletedResourceForeground);
+}
+
+.check-mark.running,
+dd.checks .check.running .codicon {
+  color: var(--vscode-editorWarning-foreground, var(--vscode-gitDecoration-modifiedResourceForeground));
+}
+
+/* The checks of a commit by name, in its details (`github.checks-in-details`). */
+dd.checks .check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+dd.checks .check.skipped .codicon,
+dd.checks .check.more {
+  color: var(--vscode-descriptionForeground);
+}
+
+/* The mark of the review comments on a line of a diff, beside its number (`github.review-comments`). */
+.diff-lines .number {
+  position: relative;
+}
+
+.review-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vscode-textLink-foreground);
+  cursor: pointer;
+}
+
+.review-mark.resolved {
+  color: var(--vscode-descriptionForeground);
+}
+
+.review-mark .codicon {
+  font-size: 12px;
+}
+
 /* The line under the commit box that says the options changed for the next commit (`commit.options`). */
 .commit-options-said {
   display: flex;

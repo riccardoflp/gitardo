@@ -608,13 +608,13 @@ earns it.
 | [`hosting.read-merge-requests`](15-github.md#hostingread-merge-requests--read-the-open-merge-requests-of-gitlab) | Read the open merge requests of GitLab | Read | Built | Built |
 | [`hosting.read-pull-request-list`](15-github.md#hostingread-pull-request-list--read-the-open-pull-requests-to-pick-from) | Read the open pull requests to pick from | Read | Built | Built |
 | [`hosting.checkout-pull-request`](15-github.md#hostingcheckout-pull-request--check-out-a-pull-request) | Check out a pull request | Operation | Built | Built |
-| [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Built | Planned |
-| [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Built | Planned |
-| [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Built | Planned |
-| [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Built | Planned |
-| [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Built | Planned |
-| [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Built | Planned |
-| [`github.review-comments`](15-github.md#githubreview-comments--the-review-comments-on-the-lines) | The review comments on the lines | View | Built | Planned |
+| [`github.read-commit-checks`](15-github.md#githubread-commit-checks--read-the-checks-of-commits) | Read the checks of commits | Read | Built | Built |
+| [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Built | Built |
+| [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Built | Built |
+| [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Built | Built |
+| [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Built | Built |
+| [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Built | Built |
+| [`github.review-comments`](15-github.md#githubreview-comments--the-review-comments-on-the-lines) | The review comments on the lines | View | Built | Built |
 | [`hosting.read-pipelines`](15-github.md#hostingread-pipelines--read-the-pipelines-of-commits-on-gitlab) | Read the pipelines of commits on GitLab | Read | Specified | Planned |
 | [`hosting.read-discussions`](15-github.md#hostingread-discussions--read-the-discussions-of-a-merge-request-on-gitlab) | Read the discussions of a merge request on GitLab | Read | Specified | Planned |
 

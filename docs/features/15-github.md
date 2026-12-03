@@ -674,8 +674,9 @@ A commit that has checks on GitHub says how they went on its row of the timeline
 - **Reads**: `github.read-commit-checks`, for the commits `github.checks-to-ask` gives, one request at a time.
 - **Uses**: `github.read-commit-checks`, `github.checks-to-ask`, `github.load-pull-requests`, `graph.view`.
 - **Extension**: `CheckMark` of `src/webview/Checks.tsx`, after the message of a row of the graph
-  (`CommitRows.tsx`); the graph asks with `getChecks` for the rows it draws, and the extension answers each graph
-  with what the engine read.
+  (`CommitRows.tsx`), with the Codicons `check`, `error` and `clock`; the graph asks with `getChecks` for the rows it
+  draws (`useChecks`), and the extension answers each graph with what the engine read, or that nothing was read. What
+  is not passed or failed is forgotten when the pull requests are read again.
 
 - After the message of the commit, an icon in the color of the state of its checks: a check for passed, a cross in
   a circle for failed, an hourglass for running, in the colors `graph.pull-request-badge` has for the same states. A
