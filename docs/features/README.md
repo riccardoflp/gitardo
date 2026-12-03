@@ -400,7 +400,7 @@ earns it.
 | [`review.side-diff`](09-conflicts.md#reviewside-diff--what-a-side-changed-of-the-base) | What a side changed of the base | Derivation | Built | Built |
 | [`review.blame-places`](09-conflicts.md#reviewblame-places--where-a-line-of-a-conflict-is-in-the-commits) | Where a line of a conflict is in the commits | Derivation | Built | Built |
 | [`review.line-blame`](09-conflicts.md#reviewline-blame--who-last-changed-a-line-of-a-conflict) | Who last changed a line of a conflict | View | Built | Built |
-| [`review.read-sides-blame`](09-conflicts.md#reviewread-sides-blame--who-last-changed-the-lines-of-the-two-sides-of-a-conflict) | Who last changed the lines of the two sides of a conflict | Read | Specified | Planned |
+| [`review.read-sides-blame`](09-conflicts.md#reviewread-sides-blame--who-last-changed-the-lines-of-the-two-sides-of-a-conflict) | Who last changed the lines of the two sides of a conflict | Read | Built | Planned |
 | [`review.fingerprint`](09-conflicts.md#reviewfingerprint--the-same-conflict-wherever-it-is) | The same conflict, wherever it is | Derivation | Built | Built |
 | [`review.proposals`](09-conflicts.md#reviewproposals--what-is-proposed-for-each-conflict) | What is proposed for each conflict | Derivation | Built | Built |
 | [`review.proposal-lines`](09-conflicts.md#reviewproposal-lines--where-the-lines-of-a-proposal-come-from) | Where the lines of a proposal come from | Derivation | Built | Built |

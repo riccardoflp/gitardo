@@ -1990,6 +1990,12 @@ show: none
 Resting the pointer on a line of a conflict says, in a hint, who last changed it, when and with which commit. Nothing is drawn beside the lines.
 Entry points: the pointer resting 400 ms on a line of a conflict in `review.card` or `review.columns`: a line proposed, a line of a side or of the base.
 Offered when: the line has a place (`review.blame-places`).
+@card desktop review.read-sides-blame
+title: Who last changed the lines of the two sides of a conflict
+place: the Conflicts page
+show: none
+Reads, for each line between the markers of each side of a conflict, the commit that last changed it, for what the AI is told of them.
+Entry points: none: used by `ai.ask-conflict` with `conflicts.aiHistory` on.
 @card desktop review.fingerprint
 title: The same conflict, wherever it is
 place: the Conflicts page

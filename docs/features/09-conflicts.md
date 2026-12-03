@@ -1149,11 +1149,11 @@ Rules:
 
 Acceptance:
 
-- [ ] In a merge, each line between the markers of the current side has the commit that last changed it in `HEAD`,
+- [x] In a merge, each line between the markers of the current side has the commit that last changed it in `HEAD`,
       and each line of the incoming side the one in `MERGE_HEAD`.
-- [ ] After `git stash pop` with conflicts, the lines of the incoming side have no commit and those of the current
+- [x] After `git stash pop` with conflicts, the lines of the incoming side have no commit and those of the current
       side have theirs.
-- [ ] A conflict with no place on either side gives no commit, and runs no `git blame`.
+- [x] A conflict with no place on either side gives no commit, and runs no `git blame`.
 
 ### `review.fingerprint` — The same conflict, wherever it is
 

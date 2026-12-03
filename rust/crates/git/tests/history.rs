@@ -21,6 +21,8 @@ mod rebase;
 mod reflog_and_bisect;
 #[path = "history/search.rs"]
 mod search;
+#[path = "history/sides_blame.rs"]
+mod sides_blame;
 
 use std::fs;
 use std::io::Write;
