@@ -172,6 +172,11 @@ fn files_read(job: &Job, cancel: &CancelToken) -> Message {
             result: git::read::blame::read_lines(&Git::new(folder).with_cancel(cancel.clone()), request)
                 .map_err(|error| error.to_string()),
         },
+        JobKind::ReadMergeLinesBlame { folder, request } => Message::MergeLinesBlameRead {
+            job: job.id,
+            result: git::read::merge_view::read_line_blame(&Git::new(folder).with_cancel(cancel.clone()), request)
+                .map_err(|error| error.to_string()),
+        },
         JobKind::CountConflicts { folder } => Message::ConflictsCounted {
             job: job.id,
             result: count_conflicts(folder, cancel).map_err(|error| error.to_string()),

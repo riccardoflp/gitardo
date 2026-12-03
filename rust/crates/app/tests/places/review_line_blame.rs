@@ -46,7 +46,7 @@ fn commit_as(repository: &mut Repository, author: &str, message: &str, file: (&s
 /// `one.txt`, `a b c d` one a line, whose second line Ann Lee changed on `main` with **Fix the parser** and whose
 /// third Bo Chen changed on `feature/map-view` with **Draw the map**, with some commits with no file after the first;
 /// and the first commit, Ann Lee's and Bo Chen's.
-fn changed_by_two(empty_commits: usize) -> (Repository, [CommitId; 3]) {
+pub(super) fn changed_by_two(empty_commits: usize) -> (Repository, [CommitId; 3]) {
     let mut repository = Repository::new();
     let first = repository.commit("Add the files", &[("one.txt", "a\nb\nc\nd\n")]);
     for number in 0..empty_commits {
@@ -71,7 +71,7 @@ fn changed_by_two(empty_commits: usize) -> (Repository, [CommitId; 3]) {
 }
 
 /// The repository of [`changed_by_two`] with the merge of `feature/map-view` into `main` stopped on the conflict.
-fn merging(empty_commits: usize) -> (Repository, [CommitId; 3]) {
+pub(super) fn merging(empty_commits: usize) -> (Repository, [CommitId; 3]) {
     let (repository, commits) = changed_by_two(empty_commits);
     let _status = repository
         .command("git")
@@ -137,7 +137,7 @@ fn middle(rect: Rect) -> Point {
 
 /// Moves the pointer to a point, lets it rest there half a second, and gives the store what the page asks; then
 /// draws the page again, and gives what it says.
-fn rest_at(window: &mut Window, state: &mut State, point: Point) -> TreeUpdate {
+pub(super) fn rest_at(window: &mut Window, state: &mut State, point: Point) -> TreeUpdate {
     let _ = window.draw(state, &[moved(point)]);
     window.now += Duration::from_millis(500);
     let (intents, _) = window.draw(state, &[moved(point)]);
@@ -158,7 +158,7 @@ fn in_columns(repository: &Repository) -> (State, Window, TreeUpdate) {
 }
 
 /// The commit selected in the timeline.
-fn selected(state: &State) -> Option<CommitId> {
+pub(super) fn selected(state: &State) -> Option<CommitId> {
     match &state.timeline.selected {
         Some(Selected::Commit(commit)) => Some(commit.clone()),
         _ => None,

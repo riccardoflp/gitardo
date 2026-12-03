@@ -2,15 +2,13 @@
 //! commit has, under what the line already says of where it comes from, with a link that shows the commit in the
 //! timeline. Nothing is drawn beside the lines.
 
-use std::sync::Arc;
-
-use model::blame::BlameCommit;
 use model::conflicts::SideNames;
 use model::review::{LineSpot, Origin, SideRow, Which};
-use ui::{Rect, Sense, TextKind, Tone, Ui};
+use ui::{Rect, Ui};
 
 use super::{ConflictCard, ConflictKey, ReviewIntent};
-use crate::blame::card::{Hover, HoverAnswer, HoverRow, REST, hover};
+pub use crate::blame::line_hint::{HintBlame, hint_rows};
+use crate::blame::line_hint::{LineHint, line_hint};
 use crate::intent::Intent;
 use crate::text::review as words;
 
@@ -79,15 +77,6 @@ pub struct ShownHint {
     pub blame: Option<HintBlame>,
 }
 
-/// Who last changed a line, as its hint says it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HintBlame {
-    /// `<author>, <how long ago> • <summary>`.
-    pub said: String,
-    /// The commit.
-    pub commit: Arc<BlameCommit>,
-}
-
 /// A line of a card, where it is drawn, and the hint open on its card.
 #[derive(Clone, Copy, Debug)]
 pub struct LineBlameState<'a> {
@@ -138,19 +127,6 @@ pub(super) fn origin_words(origin: Origin, (current, incoming): &(String, String
     })
 }
 
-/// The rows of text of the hint of a line: what the line says first, then who last changed it and, under it, the date
-/// and time and the short hash.
-#[must_use]
-pub fn hint_rows(first: Option<&str>, blame: Option<&HintBlame>) -> Vec<String> {
-    let mut rows: Vec<String> = first.map(str::to_owned).into_iter().collect();
-    if let Some(blame) = blame {
-        rows.push(blame.said.clone());
-        let date = crate::text::dates::full_date(blame.commit.author_time.0);
-        rows.push(words::dated(&date, blame.commit.id.short()));
-    }
-    rows
-}
-
 /// The hint of a line of a conflict, over the place the line is drawn at: asked open once the pointer rests on a line
 /// a commit has, then drawn under the line with what it says first, the blame once git answered and the link that
 /// shows its commit in the timeline, until the pointer leaves the line and the hint. A line no commit has keeps the
@@ -159,76 +135,29 @@ pub fn hint_rows(first: Option<&str>, blame: Option<&HintBlame>) -> Vec<String> 
 /// Feature: review.line-blame
 pub fn line_blame_view(state: &LineBlameState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     let first = first_words(state.card, state.sides, state.line);
-    let id = ui.id(("line blame", state.line));
-    let response = ui.interact(id, state.anchor, Sense::HOVER);
-    if state.card.spots.of(state.line).is_none() {
-        if let (HintLine::Proposed(_), Some(said)) = (state.line, &first) {
-            ui.tooltip(&response, said);
-        }
-        return Vec::new();
-    }
     let open = state.hint.filter(|hint| hint.target.line == state.line);
-    let rests = ui
-        .hovered_since(&response)
-        .is_some_and(|since| ui.now().saturating_sub(since) >= REST);
-    if response.hovered && !rests {
-        ui.request_frame_at(ui.now() + REST);
-    }
-    let Some(hint) = open else {
-        return if rests {
-            let target = HintTarget {
-                key: state.card.key.clone(),
-                line: state.line,
-            };
-            vec![Intent::Review(ReviewIntent::Hint(Some(target)))]
-        } else {
-            Vec::new()
-        };
+    let hint = LineHint {
+        anchor: state.anchor,
+        first: first.as_deref(),
+        has_place: state.card.spots.of(state.line).is_some(),
+        tooltip: first.as_deref().filter(|_| matches!(state.line, HintLine::Proposed(_))),
+        is_open: open.is_some(),
+        blame: open.and_then(|hint| hint.blame.as_ref()),
     };
-    let rows = hint_rows(first.as_deref(), hint.blame.as_ref());
+    let answer = line_hint(ui, state.line, &hint);
     let mut intents = Vec::new();
-    let is_closed = if rows.is_empty() {
-        // Nothing to say until git answers: the hint is forgotten once the pointer leaves the line.
-        ui.pointer().is_none_or(|point| !state.anchor.contains(point))
-    } else {
-        let link = hint
-            .blame
-            .as_ref()
-            .map(|blame| crate::text::blame::show_in_timeline(blame.commit.id.short()));
-        let answer = hover_of(ui, state, (&rows, link.as_deref()));
-        if let (Some(_), Some(blame)) = (answer.clicked, &hint.blame) {
-            intents.push(Intent::Review(ReviewIntent::ShowCommit(blame.commit.id.clone())));
-        }
-        answer.is_closed
-    };
-    if is_closed {
+    if answer.is_rested {
+        let target = HintTarget {
+            key: state.card.key.clone(),
+            line: state.line,
+        };
+        intents.push(Intent::Review(ReviewIntent::Hint(Some(target))));
+    }
+    if let Some(commit) = answer.shown {
+        intents.push(Intent::Review(ReviewIntent::ShowCommit(commit)));
+    }
+    if answer.is_closed {
         intents.push(Intent::Review(ReviewIntent::Hint(None)));
     }
     intents
-}
-
-/// Declares the hover of a line: its rows, the date and the hash of the blame dimmed under it, and its link.
-fn hover_of(ui: &mut Ui<'_>, state: &LineBlameState<'_>, (rows, link): (&[String], Option<&str>)) -> HoverAnswer {
-    let last = rows.len().saturating_sub(1);
-    let rows: Vec<HoverRow<'_>> = rows
-        .iter()
-        .enumerate()
-        .map(|(index, text)| HoverRow {
-            text,
-            kind: TextKind::Body,
-            tone: if link.is_some() && index == last {
-                Tone::Muted
-            } else {
-                Tone::Normal
-            },
-        })
-        .collect();
-    let links: Vec<&str> = link.into_iter().collect();
-    let card = Hover {
-        anchor: state.anchor,
-        name: words::LINE_HINT,
-        rows: &rows,
-        links: &links,
-    };
-    hover(ui, ("line blame hint", state.line), &card)
 }

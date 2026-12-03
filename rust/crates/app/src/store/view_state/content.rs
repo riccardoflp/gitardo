@@ -39,7 +39,7 @@ impl ViewData {
                 done: state.persisted.welcome_steps,
                 has_timeline: state.workspace.is_some(),
             })),
-            Page::Commit(_) | Page::Diff(_) | Page::Merge(_) | Page::Compare(_) => opened_page(state, page),
+            Page::Commit(_) | Page::Diff(_) | Page::Merge(_) | Page::Compare(_) => opened_page(state, page, self.now),
             Page::Review => crate::store::review::page_state(state, self.now).map(PageState::Review),
             Page::File(id) => self.file_page(state, id).map(|page| PageState::File(Box::new(page))),
             Page::Settings => Some(PageState::Settings(SettingsPageState {
@@ -124,13 +124,14 @@ impl ViewData {
     }
 }
 
-/// A page of a commit, a diff, a file in conflict or a comparison, when it is still kept.
-fn opened_page(state: &State, page: Page) -> Option<PageState<'_>> {
+/// A page of a commit, a diff, a file in conflict or a comparison, when it is still kept, the dates said from a
+/// moment, in seconds since 1970.
+fn opened_page(state: &State, page: Page, now: i64) -> Option<PageState<'_>> {
     match page {
         Page::Commit(id) => crate::store::commit_page::page_state(state, id).map(PageState::Commit),
         Page::Diff(id) => crate::store::diff_page::page_state(state, id).map(PageState::Diff),
         Page::Merge(id) => {
-            crate::store::merge_page::page_state(state, id).map(|(page, title)| PageState::Merge(page, title))
+            crate::store::merge_page::page_state(state, id, now).map(|(page, title)| PageState::Merge(page, title))
         }
         Page::Compare(id) => {
             crate::store::compare::beside::page_state(state, id, workspace_panes(state).sizes.inspector)

@@ -274,6 +274,14 @@ pub enum Message {
         /// The lines as the commit has them, each with its blame, or what git said.
         result: Result<Vec<model::blame::BlamedLine>, String>,
     },
+    /// A job that read the blame of the lines of a version of a file of a Merge page is done
+    /// (`merge-view.line-blame`).
+    MergeLinesBlameRead {
+        /// The job.
+        job: JobId,
+        /// The lines of the run as the version has them, each with its blame, or what git said.
+        result: Result<git::read::merge_view::VersionBlame, String>,
+    },
     /// The settings files changed and were read again.
     SettingsRead(Box<Settings>),
     /// The watcher of the repository saw changes (`repo.watch-changes`), at a moment since the window opened.

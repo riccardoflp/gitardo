@@ -87,6 +87,7 @@ mod menu_icons;
 mod merge;
 mod merge_actions;
 mod merge_at_line;
+mod merge_line_blame;
 mod mermaid;
 mod new_worktrees;
 mod notes;

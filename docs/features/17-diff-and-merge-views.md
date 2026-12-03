@@ -886,8 +886,8 @@ change of a side joined by a band to where it is in the result.
 - **Settings**: `conflicts.autoResolve` and `conflicts.ai`, for the proposals.
 - **Uses**: `merge-view.read-sides`, `merge-view.three-way`, `diff.word-diff`, `merge-view.take-side`,
   `merge-view.accept-simple`, `merge-view.accept-proposals`, `merge-view.show-base`, `merge-view.navigate`,
-  `merge-view.open-at-line`, `merge-view.mark-resolved`, `merge-view.close`, `file-view.edit`, `file-view.highlight`,
-  `conflicts.side-names`.
+  `merge-view.open-at-line`, `merge-view.mark-resolved`, `merge-view.close`, `merge-view.line-blame`,
+  `file-view.edit`, `file-view.highlight`, `conflicts.side-names`.
 
 - The page is titled **\<file name\> (Current ↔ Incoming)** in its trail; one page per file, and asking again shows it.
 - The columns are labelled **Current — \<what the current side is\>**, **\<path\> — Result** and **Incoming — \<what the
@@ -1214,8 +1214,8 @@ changed it, when and with which commit, as in the review of the resolutions. Not
   of the base of `merge-view.page`.
 - **Offered when**: the column is not the result, and the row has a line of the column.
 - **Reads**: `merge-view.read-line-blame`, the first time the pointer rests on a line of a run of 200 lines of a
-  version. The answers are kept with the page, and forgotten when the page reads its versions again, when the
-  repository is read again with another `HEAD`, or when `blame.ignoreWhitespaceAndMoves` changes.
+  version. The answers are kept with the page, and forgotten when the page reads other versions of its file, or when
+  `blame.ignoreWhitespaceAndMoves` changes.
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked.
 - **Uses**: `merge-view.read-line-blame`, `blame.format-line` (for how long ago), the hover and the words of
   `review.line-blame`.
@@ -1232,17 +1232,17 @@ What the hint says:
 
 Acceptance:
 
-- [ ] In a merge of `feature/map-view` into `main`, resting on a line of the current side last changed by `abc1234`
+- [x] In a merge of `feature/map-view` into `main`, resting on a line of the current side last changed by `abc1234`
       of Ann Lee shows *Ann Lee, 3 days ago • Fix the parser*, the date and time and `abc1234`.
-- [ ] Resting on a line of the incoming side shows the blame of that line in `MERGE_HEAD`, and on a line of the base,
+- [x] Resting on a line of the incoming side shows the blame of that line in `MERGE_HEAD`, and on a line of the base,
       shown with **Show the base**, in the merge base.
-- [ ] The first rest on a line of a side asks git once; resting on another line of the same side, within the same
+- [x] The first rest on a line of a side asks git once; resting on another line of the same side, within the same
       200 lines, asks nothing.
-- [ ] The link selects the commit in the timeline.
-- [ ] Resting on a line of the result opens no hint and asks nothing.
-- [ ] After `git stash pop` with conflicts, a line of the incoming side has no hint.
-- [ ] Moving the pointer away before git answers opens no hint.
-- [ ] Nothing is drawn beside the lines, before or after a hint was shown.
+- [x] The link selects the commit in the timeline.
+- [x] Resting on a line of the result opens no hint and asks nothing.
+- [x] After `git stash pop` with conflicts, a line of the incoming side has no hint.
+- [x] Moving the pointer away before git answers opens no hint.
+- [x] Nothing is drawn beside the lines, before or after a hint was shown.
 - [ ] Extension: resting on a line of the current side in the Flow Merge shows the same words, and its link shows the
       commit in the graph.
 

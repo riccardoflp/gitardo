@@ -35,6 +35,8 @@ pub fn reduce_page(state: &mut State, id: MergePageId, intent: MergePageIntent) 
             Vec::new()
         }
         MergePageIntent::OpenAtLine(column, line) => super::lines::open_file_at(state, id, (column, line)),
+        MergePageIntent::Hint(target) => super::blame::hint(state, id, target),
+        MergePageIntent::ShowBlamed => super::blame::show_commit(state, id),
     }
 }
 

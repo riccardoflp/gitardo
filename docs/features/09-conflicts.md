@@ -1077,7 +1077,8 @@ is drawn beside the lines
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked: it is about the
   text at the end of a line of the File page.
 - **Uses**: `review.blame-places`, `blame.read-lines`, `blame.format-line` (for how long ago), the hover of
-  `blame.current-line`.
+  `blame.current-line`. The hint itself, its rest, its rows and its link, is one for this card and for
+  `merge-view.line-blame`.
 - **Extension**: a hint of the page, `LineHint()` in `src/webview/lineHint.tsx`, in place of the `title` of a line in
   `conflictCode.tsx` and `ConflictColumns.tsx`; the page asks with the message `getLineBlame` the first time the
   pointer rests on a line of a conflict and a version, and `ConflictReviewTab.lineBlame` asks the engine with

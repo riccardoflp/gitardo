@@ -3,6 +3,7 @@
 //! that looks binary or one with too many differences opens nothing, a very large one asks first), the result as it is
 //! being chosen, and the page read again when the repository changes.
 
+mod blame;
 mod choose;
 mod edit;
 mod lines;
@@ -22,6 +23,7 @@ use super::state::State;
 use crate::persisted::same_folder;
 use crate::work::merge_view::{MergeJob, MergeRead, MergeSidesText};
 
+pub use blame::{RunBlame, RunKey, lines_blame_read};
 pub use choose::reduce_page;
 pub use lines::open_at;
 
@@ -87,6 +89,10 @@ pub struct MergePage {
     pub cursor: Option<(Column, usize)>,
     /// The read of the repository it was last read against.
     pub read_generation: u64,
+    /// The line of a side or of the base whose hint is open (`merge-view.line-blame`).
+    pub hint: Option<(Column, usize)>,
+    /// The blame of the lines of each version, by run, once asked for.
+    pub blames: std::collections::BTreeMap<RunKey, RunBlame>,
 }
 
 impl MergePage {
@@ -152,6 +158,8 @@ pub fn open(state: &mut State, path: String) -> Vec<Effect> {
         pending_line: None,
         cursor: None,
         read_generation: generation,
+        hint: None,
+        blames: std::collections::BTreeMap::new(),
     });
     start_read(state, id, Reading::FromDisk).into_iter().collect()
 }
@@ -277,6 +285,7 @@ fn shown(
     });
     page.labels[0] = words::side_label(words::CURRENT, roles.current.role.words());
     page.labels[2] = words::side_label(words::INCOMING, roles.incoming.role.words());
+    blame::versions_read(page, &sides);
     page.sides = Some(sides);
     page.text_generation = page.generation;
     page.text = Some(text);
@@ -373,7 +382,7 @@ pub fn prune(state: &mut State) -> Vec<Effect> {
     state.merge_pages.pages = kept;
     let mut effects = Vec::new();
     for page in closed {
-        if let Some(job) = page.job {
+        for job in page.job.into_iter().chain(blame::jobs(&page)) {
             let _cancelled = state.jobs.remove(&job);
             effects.push(Effect::Cancel(job));
         }
@@ -406,9 +415,9 @@ pub fn follow(state: &mut State) -> Vec<Effect> {
         .collect()
 }
 
-/// What a page is drawn from.
+/// What a page is drawn from, the dates said from a moment, in seconds since 1970.
 #[must_use]
-pub fn page_state(state: &State, id: MergePageId) -> Option<(MergePageState<'_>, &str)> {
+pub fn page_state(state: &State, id: MergePageId, now: i64) -> Option<(MergePageState<'_>, &str)> {
     let page = state.merge_pages.pages.iter().find(|page| page.id == id)?;
     let [current, result, incoming] = &page.labels;
     let shown = MergePageState {
@@ -424,6 +433,7 @@ pub fn page_state(state: &State, id: MergePageId) -> Option<(MergePageState<'_>,
         current: page.current,
         reveal: page.reveal,
         cursor: page.cursor,
+        hint: blame::shown_hint(state, page, now),
     };
     Some((shown, &page.title))
 }

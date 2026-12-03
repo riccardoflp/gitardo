@@ -114,6 +114,7 @@ impl Answered {
             | Message::LargeFilesRead(job, _)
             | Message::BlameRead { job, .. }
             | Message::LinesBlameRead { job, .. }
+            | Message::MergeLinesBlameRead { job, .. }
             | Message::RangeDiffRead { job, .. }
             | Message::GitHub(
                 super::super::github::GitHubMessage::Detected { job, .. }

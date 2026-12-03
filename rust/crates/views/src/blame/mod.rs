@@ -4,6 +4,7 @@
 
 pub(crate) mod card;
 mod gutter;
+pub(crate) mod line_hint;
 mod note;
 
 use std::ops::Range;
@@ -15,6 +16,7 @@ use ui::{CodePlaces, CodeRows, Color};
 use crate::file_view::FilePageId;
 
 pub use gutter::{file_view, runs_of};
+pub use line_hint::{HintBlame, hint_rows};
 pub use note::current_line_view;
 
 /// Something asked of the blame of a File page.

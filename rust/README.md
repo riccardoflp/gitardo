@@ -59,7 +59,8 @@ cargo run --release --bin gitardo-demo
 
 In the review of the resolutions of the conflicts, resting the pointer on a line of a conflict says in a hint who last
 changed it, how long ago and with which commit, with a link that shows the commit in the timeline; nothing is drawn
-beside the lines.
+beside the lines. The Merge page has the same hint on the lines of the current side, of the incoming side and of the
+base.
 
 Conflicts can be resolved and commit messages drafted by a language model, once `ai.provider` names one: `anthropic`
 or `openai-compatible` over HTTP, or `copilot` for GitHub Copilot, which Gitardo asks through the GitHub Copilot CLI
