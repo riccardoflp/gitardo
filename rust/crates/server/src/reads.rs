@@ -12,7 +12,7 @@ mod graph;
 mod hosting;
 mod lfs;
 mod repository;
-mod review;
+pub(crate) mod review;
 mod tags;
 
 use std::fmt::Display;

@@ -610,7 +610,12 @@ of `commit.read-draft-diff` and, when nothing is staged, the untracked files, wr
 conflict of the review, which stays in the extension: the extension gives the file's lines and the conflict, `base`
 the base as far as it knows it; the engine reads the names of the two sides (`conflicts.side-names`), writes the
 question (`ai.conflict-question`), asks the model of `ai.model` with the effort of `ai.effort`, then reads and trims
-the answer (`ai.read-answer`, `ai.trim-answer`). Both give `read` in `host/languageModel`, the id of the read, so that
+the answer (`ai.read-answer`, `ai.trim-answer`). With `conflicts.aiHistory` true among the settings (milestone M56,
+[D98](../08-decisions.md#d98--the-ai-is-told-the-date-and-the-summary-of-the-commits-of-the-lines-of-a-conflict-when-the-user-turns-it-on-proposed)),
+the engine also finds the conflict again in the file by the fingerprint of the lines given from `start` to `end`,
+reads the commits of the lines of its two sides (`review.read-sides-blame`) and ends the question with what
+`ai.conflict-history` says of them; it is a setting like the others, with no message and no field of its own, so the
+protocol keeps its version. Both give `read` in `host/languageModel`, the id of the read, so that
 the extension shows the answer as it comes where the read was asked; a model that fails or refuses is a `failed`
 answer, in the host's words; cancelled, the read answers `cancelled`.
 

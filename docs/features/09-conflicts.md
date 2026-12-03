@@ -1138,6 +1138,9 @@ is told of them ([D98](../08-decisions.md#d98--the-ai-is-told-the-date-and-the-s
   that side.
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`.
 - **Uses**: `review.blame-places`, `blame.read-lines`.
+- **Extension**: the engine's, inside `read/ai.ask-conflict` when `conflicts.aiHistory` is among the settings sent:
+  the engine finds the conflict again in the file by its fingerprint, with its places, as `read/review.line-blame`
+  does.
 
 Rules:
 

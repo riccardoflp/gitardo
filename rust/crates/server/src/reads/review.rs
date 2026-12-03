@@ -9,8 +9,11 @@ use git::read::blame::{BlameLinesRequest, read_lines};
 use git::read::merge_view::{LineBlameRequest, read_line_blame};
 use git::read::merge_view::{MergeSides, MergeSidesRequest, read_sides};
 use git::read::review::read_operation_commits;
+use git::{CancelToken, Git, GitError};
 use model::blame::{BlameLine, BlamedLine};
-use model::review::{BlamePlace, BlamePlacesInput, ConflictStretch, ReviewConflict, Version, Versions, blame_places};
+use model::review::{
+    BlamePlace, BlamePlaces, BlamePlacesInput, ConflictStretch, ReviewConflict, Version, Versions, blame_places,
+};
 use protocol::reads::{
     BlameCommitJson, BlamedLineJson, LineBlameJson, LineBlameParams, MergeLineBlameJson, MergeLineBlameParams,
 };
@@ -34,29 +37,11 @@ const TIME_LIMIT: Duration = Duration::from_secs(5);
 /// (`blame.read-lines`), and a line is given its blame only when the commit has it as the conflict shows it, the
 /// spaces at the ends aside. A file with no conflict of that fingerprint answers no line.
 pub fn line_blame(reading: &Reading<'_>, params: &LineBlameParams) -> Result<Value, ResponseError> {
-    let request = MergeSidesRequest {
-        file: params.path.clone(),
-        unsaved: None,
-    };
-    let sides = read_sides(&reading.git, &request).map_err(|error| git_failure(&error))?;
     let version = Version::from(params.version);
-    let Some(conflict) = conflict_of(reading, &sides, &params.conflict) else {
+    let found = placed_conflict(&reading.git, reading.cancel, (&params.path, &params.conflict));
+    let Some((conflict, places)) = found.map_err(|error| git_failure(&error))? else {
         return json(&LineBlameJson::default());
     };
-    let commits = read_operation_commits(&reading.git, sides.operation).map_err(|error| git_failure(&error))?;
-    let texts = [&sides.base, &sides.current, &sides.incoming].map(|bytes| String::from_utf8_lossy(bytes));
-    let [base, current, incoming] = texts
-        .each_ref()
-        .map(|text| -> Vec<&str> { split_lines(text).iter().map(|line| line.text).collect() });
-    let places = blame_places(&BlamePlacesInput {
-        commits: &commits,
-        conflict: &conflict,
-        versions: Versions {
-            base: &base,
-            current: &current,
-            incoming: &incoming,
-        },
-    });
     let blamed = match places.of(version) {
         Some(place) => {
             let request = BlameLinesRequest {
@@ -116,6 +101,38 @@ pub fn merge_line_blame(reading: &Reading<'_>, params: &MergeLineBlameParams) ->
     })
 }
 
+/// A conflict found again by its fingerprint in a file as it is now, with the stretch the rules found for it and
+/// where its lines are in the commits (`review.blame-places`); none when the file has no such conflict.
+pub(crate) fn placed_conflict(
+    git: &Git,
+    cancel: &CancelToken,
+    (path, fingerprint): (&str, &str),
+) -> Result<Option<(ReviewConflict, BlamePlaces)>, GitError> {
+    let request = MergeSidesRequest {
+        file: path.to_owned(),
+        unsaved: None,
+    };
+    let sides = read_sides(git, &request)?;
+    let Some(conflict) = conflict_of(cancel, &sides, fingerprint) else {
+        return Ok(None);
+    };
+    let commits = read_operation_commits(git, sides.operation)?;
+    let texts = [&sides.base, &sides.current, &sides.incoming].map(|bytes| String::from_utf8_lossy(bytes));
+    let [base, current, incoming] = texts
+        .each_ref()
+        .map(|text| -> Vec<&str> { split_lines(text).iter().map(|line| line.text).collect() });
+    let places = blame_places(&BlamePlacesInput {
+        commits: &commits,
+        conflict: &conflict,
+        versions: Versions {
+            base: &base,
+            current: &current,
+            incoming: &incoming,
+        },
+    });
+    Ok(Some((conflict, places)))
+}
+
 /// The commit that last changed a line of the conflict, when its place was blamed and the commit has the line as
 /// the conflict shows it.
 fn blame_of(place: &BlamePlace, blamed: &[BlamedLine], (index, text): (usize, &str)) -> Option<BlameCommitJson> {
@@ -130,7 +147,7 @@ fn blame_of(place: &BlamePlace, blamed: &[BlamedLine], (index, text): (usize, &s
 
 /// The conflict of a fingerprint in the file as it is now, with the stretch the rules found for it; none when the
 /// file is not text with markers that pair up, or has no such conflict.
-fn conflict_of(reading: &Reading<'_>, sides: &MergeSides, wanted: &str) -> Option<ReviewConflict> {
+fn conflict_of(cancel: &CancelToken, sides: &MergeSides, wanted: &str) -> Option<ReviewConflict> {
     let text = std::str::from_utf8(&sides.result).ok()?;
     let marked = parse_markers(text)?;
     let lines = split_lines(text);
@@ -147,7 +164,7 @@ fn conflict_of(reading: &Reading<'_>, sides: &MergeSides, wanted: &str) -> Optio
         .enumerate()
         .find(|(_, conflict)| fingerprint(&span_of(conflict)).0 == wanted)?;
     let started = Instant::now();
-    let keep_going = || started.elapsed() < TIME_LIMIT && !reading.cancel.is_cancelled();
+    let keep_going = || started.elapsed() < TIME_LIMIT && !cancel.is_cancelled();
     let resolutions = resolve_by_rules(&RulesInput {
         file: &sides.result,
         base: &sides.base,
