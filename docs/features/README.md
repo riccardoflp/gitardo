@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 621 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 625 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -39,6 +39,7 @@ earns it.
 | [20-help.md](20-help.md) | Ask Gitardo | 7 |
 | [21-large-files.md](21-large-files.md) | Large files | 14 |
 | [22-explain-with-ai.md](22-explain-with-ai.md) | Explain with AI | 6 |
+| [23-insights.md](23-insights.md) | Insights | 4 |
 
 ## Repositories
 
@@ -770,6 +771,15 @@ earns it.
 | [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Built | Built |
 | [`explain.ask`](22-explain-with-ai.md#explainask--ask-what-the-commits-do) | Ask what the commits do | Read | Built | Built |
 | [`explain.page`](22-explain-with-ai.md#explainpage--the-page-of-an-explanation) | The page of an explanation | View | Built | Built |
+
+## Insights
+
+| Feature | Title | Kind | Desktop | Extension |
+| --- | --- | --- | --- | --- |
+| [`insights.read-numbers`](23-insights.md#insightsread-numbers--what-the-commits-of-a-span-changed-counted-as-git-prints-them) | What the commits of a span changed, counted as git prints them | Read | Built | Built |
+| [`insights.count`](23-insights.md#insightscount--the-numbers-from-what-the-commits-changed) | The numbers, from what the commits changed | Derivation | Built | Built |
+| [`insights.week-bars`](23-insights.md#insightsweek-bars--the-commits-of-each-week-as-bars-that-fit) | The commits of each week, as bars that fit | Derivation | Built | Built |
+| [`insights.page`](23-insights.md#insightspage--the-insights-page) | The Insights page | View | Built | Built |
 
 ## The extension's identifiers
 

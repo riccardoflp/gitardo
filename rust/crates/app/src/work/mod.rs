@@ -11,6 +11,7 @@ pub mod file_search;
 pub mod file_view;
 mod git_folder_watch;
 pub mod github;
+pub mod insights;
 pub mod jobs;
 pub mod large_files;
 mod lfs_sides;
@@ -213,6 +214,7 @@ fn words(kind: &JobKind) -> (Text, Text) {
         JobKind::FileSearch { folder, .. } => (folder, activity::SEARCHING_FILES),
         JobKind::ReadNewWorktrees { folder, .. } => (folder, activity::LOOKING_AT_IGNORED),
         JobKind::ReadLargeFiles(folder, _) => (folder, activity::READING_LARGE_FILES),
+        JobKind::ReadInsights { folder, .. } => (folder, activity::COUNTING_HISTORY),
         JobKind::ReadIgnored { folder, .. } => (folder, activity::CHECKING_IGNORED),
         JobKind::ReadBlame { folder, .. }
         | JobKind::ReadLinesBlame { folder, .. }

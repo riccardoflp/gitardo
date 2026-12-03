@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.21** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.24** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -207,6 +207,13 @@ needed for the same hint in the Flow Merge: the read `read/merge-view.line-blame
 [reads](#reads), which answers the lines of a version of a file in conflict around a line with who last changed
 each. An older extension never asks it; an older engine answers it with the error of a method it does not have, which
 the extension takes as no blame.
+
+Version 1.24 adds what milestone M61
+([D103](../08-decisions.md#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed))
+needed for the **Insights** tab (`insights.read-numbers`): the read
+[`read/insights.read-numbers`](#the-numbers-of-a-history), and the notification `read/insights.numbers`, its numbers
+so far while git still prints. An older extension asks neither; an older engine answers the read with the error of a
+method it does not have, which the tab says.
 
 ## Transport
 
@@ -602,6 +609,7 @@ change the repository and run at the same time as each other and as an operation
 | `read/commit.prepared-message` | — | `{ message: string \| null }` | `commit.prepared-message` |
 | `read/commit.draft-message` | `{ subjects: string[] }` | `{ kind: "drafted", message } \| { kind: "failed", message }` | `commit.draft-message` (1.6) |
 | `read/repo.watch-changes` | `{ paths: string[] }`, from the top of the working tree with `/` | `{ paths: string[] }`, those that ask for a read | `repo.watch-changes` (1.8) |
+| `read/insights.read-numbers` | `{ revision: string \| null, span: "days30" \| "days90" \| "year" \| "all", path: string \| null }`, each left out at will | `Numbers`, after its notifications [`read/insights.numbers`](#the-numbers-of-a-history) | `insights.read-numbers` (1.24) |
 | `read/ai.ask-conflict` | `{ path, lines: string[], conflict: { start, end, current: string[], incoming: string[], base: string[] \| null } }` | `{ kind: "answered", model, lines: string[], reason, confidence } \| { kind: "failed", message, stopsTheRest }` | `ai.ask-conflict` (1.6) |
 
 `read/repo.watch-changes` takes the worktrees nested in the repository from the last `repo.read-state` the engine kept,
@@ -696,6 +704,38 @@ list, such as a search of a pattern git refuses, is the error `gitFailed`; a rea
 git and answers `cancelled`. A page of the repository of 56,000 commits was to answer in less than 300 ms
 ([06-roadmap.md](06-roadmap.md#stage-7--the-graph-reads)); what `cargo xtask perf` measured is in
 [the desktop's testing](../desktop/06-testing.md).
+
+### The numbers of a history
+
+Version 1.24, `insights.read-numbers`. The engine counts what the commits of a span changed from one
+`git log --numstat`, as git prints it, and the extension draws what it is sent:
+
+```ts
+// read/insights.read-numbers, beside repository
+params: {
+  revision: string | null,   // the full name of a branch, refs/heads/main; null or left out: what is checked out
+  span: "days30" | "days90" | "year" | "all",   // counted back from the engine's clock; left out: days90
+  path: string | null        // a folder or a file, from the top of the repository with /; null or left out: all of it
+}
+Numbers = {
+  commits: number,
+  lines: Lines,              // added and removed by all of them
+  filesCount: number, peopleCount: number,
+  files: { path, commits: number, lines: Lines | null }[],   // the first 100, most commits first; null: binary
+  people: { name, email, commits: number, lines: Lines }[],  // the first 100, most commits first
+  weeks: { start: Timestamp, weeks: number, commits: number }[],   // oldest first, at most 104 bars
+  isCapped: boolean          // the history of the span has more than the 100,000 commits counted
+}
+Lines = { added: number, removed: number }
+
+// read/insights.numbers, a notification from the engine
+params: { read: number, numbers: Numbers }   // read: the id of the request; numbers: in place of those sent before
+```
+
+The numbers so far are sent after the first commits counted and then every 200 more, each notification carrying all
+of them, not what was added; the request is answered with the last ones once git ends, after its notifications on
+the same output. `$/cancel` stops git as for any read: the answer is `cancelled`, and no notification comes after
+it. A span that is none of the four answers `-32602`. Nothing is kept by the engine between two reads.
 
 ### Diagrams of Mermaid
 

@@ -22,6 +22,7 @@ pub mod github;
 pub mod header;
 pub mod help;
 pub mod history;
+pub mod insights;
 pub mod lfs;
 pub mod merge_view;
 pub mod pages;

@@ -11,6 +11,7 @@ mod files;
 mod github;
 mod graph;
 mod hosting;
+mod insights;
 mod lfs;
 mod repository;
 pub(crate) mod review;
@@ -134,6 +135,7 @@ fn read(reading: &Reading<'_>, method: &str, params: Value) -> Result<Value, Res
         methods::LFS_CONTENT => lfs::content(reading, &parameters(params)?),
         methods::COMMIT_CHECKS => github::commit_checks(reading, &parameters(params)?),
         methods::REVIEW_COMMENTS => github::review_comments(reading, &parameters(params)?),
+        methods::INSIGHTS_NUMBERS_READ => insights::numbers(reading, parameters(params)?),
         _ => Err(ResponseError::new(
             codes::METHOD_NOT_FOUND,
             format!("Gitardo's engine has no method named {method}."),

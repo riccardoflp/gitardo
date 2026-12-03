@@ -129,7 +129,7 @@ export class Controller implements vscode.Disposable {
   /** What VS Code does around each operation the engine runs. */
   private readonly runFollowUps: RunFollowUps;
   /** What the views ask. */
-  private readonly messages: ViewMessages;
+  readonly messages: ViewMessages;
   /** The tabs of the commits. */
   readonly commitTabs: CommitTabs;
   /** The tabs of the comparisons. */

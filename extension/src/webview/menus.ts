@@ -860,7 +860,14 @@ export function repositoryRowMenu(row: Pick<RepositoryRow, 'folder' | 'isShown' 
   const tab: MenuEntry[] = [{ label: 'Open in a new tab', icon: 'ADD', run: () => post({ type: 'openInTab', root: row.folder }) }, 'separator'];
   // What a repository stores with Git LFS, in a tab of its own, the row shown first (`lfs.page`).
   const largeFiles: MenuEntry[] =
-    row.kind === 'repository' ? ['separator', { label: 'Large files…', feature: 'lfs.page', run: () => post({ type: 'openLargeFiles', root: row.folder }) }] : [];
+    row.kind === 'repository'
+      ? [
+          'separator',
+          { label: 'Large files…', feature: 'lfs.page', run: () => post({ type: 'openLargeFiles', root: row.folder }) },
+          // The numbers of its history, in a tab of its own (`insights.page`).
+          { label: 'Insights…', feature: 'insights.page', run: () => post({ type: 'openInsights', root: row.folder }) },
+        ]
+      : [];
   return [...tab, ...rowEntries(row, shown), ...largeFiles, ...upkeep];
 }
 

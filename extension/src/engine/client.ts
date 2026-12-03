@@ -846,7 +846,8 @@ export class EngineClient {
     this.current = 'stopped';
   }
 
-  private async ready(): Promise<Connection> {
+  /** The connection to the engine, started when it is not: for a read that takes notifications of its own (`engine/insights.ts`). */
+  async ready(): Promise<Connection> {
     await this.start();
     if (!this.connection) throw new EngineError(ENDED, "Gitardo's engine is not running.");
     return this.connection;

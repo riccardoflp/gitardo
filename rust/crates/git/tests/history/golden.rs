@@ -17,6 +17,7 @@ use git::read::blame::{
 };
 use git::read::file_history::{NamesRequest, names_arguments, parse_name_changes};
 use git::read::fixup::{blame_arguments, parse_blamed_lines};
+use git::read::insights::{NumbersRequest, numbers_arguments, parse_changes};
 use git::read::rebase::{PushedRequest, parse_pushed, pushed_arguments};
 use git::read::reflog::{ReflogRequest, parse_positions, positions_arguments};
 use git::read::search::{MatchesRequest, matches_arguments, parse_matches};
@@ -243,4 +244,27 @@ fn fixup_read_staged_lines__golden_commits_of_two_ranges_of_a_blame() {
     };
     record("absorb-blame", repository, b"");
     check("absorb-blame", parse_blamed_lines);
+}
+
+/// A file with a space and an accent renamed and changed, a binary file, a merge, and an author with an accent.
+fn numbers_repository() -> Repository {
+    let mut repository = blame_repository();
+    let _ = repository.commit("Add the logo", &[("art/logo.bin", "a\0b")]);
+    let _ = repository.git(&[
+        "commit",
+        "--quiet",
+        "--allow-empty",
+        "-m",
+        "Zoë's commit",
+        "--author",
+        "Zoë <z@example.com>",
+    ]);
+    repository
+}
+
+#[test]
+fn insights_read_numbers__golden_changes_of_a_rename_a_binary_file_a_merge_and_awkward_names() {
+    let request = NumbersRequest::up_to(model::Timestamp(0));
+    record("numbers", || (numbers_repository(), numbers_arguments(&request)), b"");
+    check("numbers", parse_changes);
 }

@@ -55,6 +55,8 @@ pub enum Page {
     LargeFiles,
     /// The page of an explanation (`explain.page`).
     Explain,
+    /// The Insights page (`insights.page`).
+    Insights,
 }
 
 impl Page {
@@ -79,6 +81,7 @@ impl Page {
             Page::RangeDiff => crate::text::range_diff::PAGE,
             Page::LargeFiles => crate::text::lfs::PAGE,
             Page::Explain => crate::text::explain::PAGE,
+            Page::Insights => crate::text::insights::PAGE,
         }
     }
 }
@@ -128,6 +131,8 @@ pub enum PageState<'a> {
     LargeFiles(crate::lfs::LfsPageState<'a>),
     /// The page of an explanation.
     Explain(crate::explain::ExplainState<'a>),
+    /// The Insights page.
+    Insights(crate::insights::InsightsPageState<'a>),
 }
 
 impl<'a> PageState<'a> {
@@ -153,6 +158,7 @@ impl<'a> PageState<'a> {
             PageState::RangeDiff(_) => Page::RangeDiff,
             PageState::LargeFiles(_) => Page::LargeFiles,
             PageState::Explain(_) => Page::Explain,
+            PageState::Insights(_) => Page::Insights,
         }
     }
 
@@ -169,7 +175,8 @@ impl<'a> PageState<'a> {
             | PageState::Search(_)
             | PageState::Help(_)
             | PageState::Explain(_)
-            | PageState::LargeFiles(_) => self.page().title(),
+            | PageState::LargeFiles(_)
+            | PageState::Insights(_) => self.page().title(),
             PageState::Diff(diff) => diff.title,
             PageState::Compare(compare) => compare.title,
             PageState::CompareBeside(beside) => beside.diff.title,
@@ -284,6 +291,7 @@ pub fn host_view(state: &PageHostState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
         PageState::RangeDiff(rewrite) => crate::range_diff::page(rewrite, ui),
         PageState::LargeFiles(large) => crate::lfs::page(large, ui),
         PageState::Explain(explain) => crate::explain::page_view(explain, ui),
+        PageState::Insights(insights) => crate::insights::page(insights, ui),
     }));
     // `Alt+Left` is read after the page, which may use it in a field.
     if state.has_trail && trail::is_back_pressed(ui) {

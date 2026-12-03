@@ -202,6 +202,14 @@ pub enum JobKind {
     /// Reads Git LFS and the files it stores, in the top folder of a working tree, for the Large files page, and the
     /// locks of the server when asked (`lfs.read-locks`).
     ReadLargeFiles(PathBuf, bool),
+    /// Counts what the commits of a span changed, for the Insights page, saying the numbers as they come
+    /// (`insights.read-numbers`).
+    ReadInsights {
+        /// The top folder of the working tree.
+        folder: PathBuf,
+        /// What is counted.
+        asked: crate::work::insights::InsightsAsked,
+    },
     /// Reads the settings of new worktrees, and what git ignores when the page looks, for their page
     /// (`worktree-setup.page`).
     ReadNewWorktrees {

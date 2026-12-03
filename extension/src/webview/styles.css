@@ -4874,3 +4874,110 @@ dd.checks .check.more {
 .range-diff-error {
   color: var(--vscode-errorForeground);
 }
+
+/* The Insights tab (`insights.page`): the numbers of a history, their bars drawn with elements, laid out as the Large files tab. */
+.insights-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insights-head h1 {
+  margin: 0;
+}
+
+.insights-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insights-spans {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.insights-span {
+  background: transparent;
+  border-color: transparent;
+}
+
+.insights-span.chosen {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+.insights-summary {
+  margin: 6px 0 0;
+}
+
+.insights-more {
+  font-weight: normal;
+}
+
+.insights-weeks {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  height: 120px;
+  border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-widget-border));
+}
+
+.insights-week {
+  flex: 1 1 0;
+  min-width: 1px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.insights-week:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.insights-bar {
+  width: 100%;
+  min-height: 2px;
+  background: var(--vscode-focusBorder);
+}
+
+.insights-bar.none {
+  min-height: 0;
+  height: 0;
+}
+
+.insights-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 8px;
+  font-size: 0.9em;
+}
+
+.insights-row {
+  cursor: pointer;
+}
+
+.insights-track {
+  flex: 0 0 140px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--vscode-panel-border, var(--vscode-widget-border));
+  overflow: hidden;
+}
+
+.insights-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--vscode-focusBorder);
+}
+
+.insights-commits {
+  flex: 0 0 96px;
+  text-align: right;
+}
+
+.insights-lines {
+  flex: 0 0 140px;
+  text-align: right;
+}

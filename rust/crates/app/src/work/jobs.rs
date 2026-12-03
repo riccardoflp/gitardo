@@ -48,6 +48,11 @@ pub fn run(job: &Job, cancel: &CancelToken, send: &mut dyn FnMut(Message)) {
         JobKind::FileSearch { folder, job: search } => {
             super::file_search::run(job.id, (folder, search), cancel, send);
         }
+        JobKind::ReadInsights { folder, asked } => {
+            super::insights::read_insights(folder, asked, cancel, &mut |said| {
+                send(Message::InsightsSaid(job.id, Box::new(said)));
+            });
+        }
         _ => send(answer(job, cancel)),
     }
 }

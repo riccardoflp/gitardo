@@ -27,6 +27,7 @@ pub mod file_search;
 pub mod files_page;
 pub mod github;
 mod help;
+pub mod insights;
 mod inspector;
 mod job;
 pub mod large_files;
@@ -126,6 +127,7 @@ pub fn reduce(state: &mut State, message: Message) -> Vec<Effect> {
     effects.extend(file_search::follow(state));
     effects.extend(new_worktrees::follow(state));
     effects.extend(large_files::follow(state));
+    effects.extend(insights::follow(state));
     effects.extend(changes::follow_unsaved(state));
     effects.extend(blame::follow(state));
     effects.extend(review_comments::follow(state));
@@ -189,6 +191,7 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         Message::LinesBlameRead { job, result } => review::lines_blame_read(state, job, result),
         Message::MergeLinesBlameRead { job, result } => merge_page::lines_blame_read(state, job, result),
         Message::LargeFilesRead(job, result) => large_files::read(state, job, *result),
+        Message::InsightsSaid(job, said) => insights::said(state, job, *said),
         Message::IgnoredRead { job, result } => reads::ignored_read(state, job, result),
         Message::FileSearch { job, answer } => file_search::answered(state, job, answer),
         Message::SettingsRead(settings) => settings_read(state, *settings),
@@ -423,7 +426,7 @@ fn reduce_intent(state: &mut State, intent: Intent) -> Vec<Effect> {
         Intent::RangeDiff(intent) => range_diff::reduce(state, intent),
         Intent::Conflicts(intent) => conflicts::reduce(state, intent),
         Intent::WorktreeSetup(intent) => new_worktrees::reduce(state, intent),
-        Intent::LargeFiles(intent) => large_files::reduce(state, intent),
+        Intent::LargeFiles(_) | Intent::Insights(_) => insights::reduce_page_intent(state, intent),
         Intent::TasksTab(intent) => tasks_tab::reduce(state, intent),
         Intent::Window(intent) => vec![Effect::Window(intent)],
     }

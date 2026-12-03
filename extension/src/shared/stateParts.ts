@@ -46,6 +46,7 @@ const PARTS: Record<ViewKind, readonly StatePart[]> = {
   explain: [],
   worktreeSetup: [],
   largeFiles: [],
+  insights: [],
   repositories: [],
 };
 

@@ -1,0 +1,91 @@
+[
+    CommitChanges {
+        time: Timestamp(
+            1735689900,
+        ),
+        name: "Zoë",
+        email: "z@example.com",
+        files: [],
+    },
+    CommitChanges {
+        time: Timestamp(
+            1735689840,
+        ),
+        name: "Test Author",
+        email: "author@example.com",
+        files: [
+            FileChange {
+                path: "art/logo.bin",
+                earlier: None,
+                lines: None,
+            },
+        ],
+    },
+    CommitChanges {
+        time: Timestamp(
+            1735689780,
+        ),
+        name: "Test Author",
+        email: "author@example.com",
+        files: [],
+    },
+    CommitChanges {
+        time: Timestamp(
+            1735689720,
+        ),
+        name: "Test Author",
+        email: "author@example.com",
+        files: [
+            FileChange {
+                path: "src/a b.rs",
+                earlier: None,
+                lines: Some(
+                    Lines {
+                        added: 1,
+                        removed: 1,
+                    },
+                ),
+            },
+        ],
+    },
+    CommitChanges {
+        time: Timestamp(
+            1735689660,
+        ),
+        name: "Test Author",
+        email: "author@example.com",
+        files: [
+            FileChange {
+                path: "src/parsé.rs",
+                earlier: Some(
+                    "src/a b.rs",
+                ),
+                lines: Some(
+                    Lines {
+                        added: 1,
+                        removed: 1,
+                    },
+                ),
+            },
+        ],
+    },
+    CommitChanges {
+        time: Timestamp(
+            1735689600,
+        ),
+        name: "Test Author",
+        email: "author@example.com",
+        files: [
+            FileChange {
+                path: "src/a b.rs",
+                earlier: None,
+                lines: Some(
+                    Lines {
+                        added: 4,
+                        removed: 0,
+                    },
+                ),
+            },
+        ],
+    },
+]

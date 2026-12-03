@@ -101,6 +101,8 @@ pub struct State {
     pub explain: Option<super::explain::ExplainPage>,
     /// The Large files page (`lfs.page`).
     pub large_files: super::large_files::LargeFilesPage,
+    /// The Insights page (`insights.page`).
+    pub insights: super::insights::InsightsPage,
     /// The blame of the File pages (`blame.current-line`, `blame.file`).
     pub blames: super::blame::Blames,
     /// Another worktree shown in this window, and what the operations of worktrees are told of the window.

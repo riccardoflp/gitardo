@@ -1,6 +1,6 @@
 //! The reads of the history against throwaway repositories: the search, the blame, the blame of the versions of a file
-//! in conflict, the history of a file, the reflog,
-//! the bisect and what rewriting commits reads; and their parsers on what git printed in awkward repositories
+//! in conflict, the history of a file, the reflog, the bisect, the numbers of a history and what rewriting commits
+//! reads; and their parsers on what git printed in awkward repositories
 //! (`history/golden.rs`).
 
 // The helpers of these tests fail as the tests do, loudly: clippy allows them what it allows tests.
@@ -17,6 +17,8 @@ mod fixup;
 mod golden;
 #[path = "history/merge_line_blame.rs"]
 mod merge_line_blame;
+#[path = "history/insights.rs"]
+mod insights;
 #[path = "history/rebase.rs"]
 mod rebase;
 #[path = "history/reflog_and_bisect.rs"]

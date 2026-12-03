@@ -534,6 +534,11 @@
         "category": "Gitardo"
       },
       {
+        "command": "gitardo.insights",
+        "title": "Insights",
+        "category": "Gitardo"
+      },
+      {
         "command": "gitardo.stopTracking",
         "title": "Stop Tracking, Keep on Disk…",
         "category": "Gitardo"
@@ -916,6 +921,11 @@
           "command": "gitardo.compareWith",
           "when": "resourceScheme == file",
           "group": "4_search@91"
+        },
+        {
+          "command": "gitardo.insights",
+          "when": "resourceScheme == file && gitardo.hasRepository",
+          "group": "4_search@92"
         },
         {
           "command": "gitardo.linkIntoWorktrees",

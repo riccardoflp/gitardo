@@ -5788,6 +5788,46 @@ export async function run(): Promise<void> {
     }
   });
 
+  await step('counts the commits, the files and the people in the Insights tab, and shows a file and a person in the graph', async () => {
+    // Milestone M61. The engine counts the history as git prints it and the tab is sent the numbers; a click on a file
+    // narrows the graph to its history, a click on a person to the commits of that author.
+    type Shown = Extract<HostMessage, { type: 'insights' }>;
+    const counted = (check: (info: Shown['info']) => boolean) =>
+      until('what the Insights tab shows', () => posted.find((message): message is Shown => message.type === 'insights' && !message.info.reading && check(message.info)));
+    try {
+      posted.length = 0;
+      await vscode.commands.executeCommand('gitardo.insights');
+      const tab = (await until('the tab', () => [...internals.views].find(([, kind]) => kind === 'insights')))[0];
+      // The page asks for what it shows as it loads; the commits of this suite are of today, within the 90 days.
+      await internals.onMessage(tab, { type: 'getInsights' });
+      const first = await counted((info) => !!info.numbers?.commits);
+      assert.equal(first.info.span, 'days90');
+      assert.equal(first.info.branch, null);
+      const numbers = first.info.numbers!;
+      assert.ok(numbers.files.length > 0 && numbers.people.length > 0, 'files and people are listed');
+      assert.equal(numbers.weeks.reduce((sum, bar) => sum + bar.commits, 0), numbers.commits, 'every commit is in a week');
+      assert.ok(numbers.files[0].commits >= numbers.files[numbers.files.length - 1].commits, 'the file changed most often first');
+
+      posted.length = 0;
+      await internals.onMessage(tab, { type: 'insights', ask: { kind: 'span', span: 'all' } });
+      const whole = await counted((info) => info.span === 'all' && !!info.numbers);
+      assert.ok(whole.info.numbers!.commits >= numbers.commits);
+
+      const file = numbers.files[0].path;
+      await internals.onMessage(tab, { type: 'insights', ask: { kind: 'fileHistory', path: file } });
+      await until('the graph narrowed to the file', () => state().filter?.kind === 'path' && state().filter);
+      assert.equal((state().filter as { path: string }).path, file);
+      const person = numbers.people[0].name;
+      await internals.onMessage(tab, { type: 'insights', ask: { kind: 'author', name: person } });
+      await until('the graph narrowed to the author', () => state().filter?.kind === 'author' && state().filter);
+      assert.deepEqual(state().filter, { kind: 'author', query: person });
+      assert.ok(state().rows.length > 0, 'their commits are listed');
+    } finally {
+      await controller.history.setFilter(null);
+      await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    }
+  });
+
   await step('logged no unexpected errors', async () => {
     // The conflicting merge is the one failure the tests provoke on purpose.
     assert.deepEqual(

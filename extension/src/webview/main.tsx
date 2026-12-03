@@ -55,6 +55,10 @@ const VIEWS: Record<ViewKind, () => Promise<ReactNode>> = {
     const { RepositoriesApp } = await import('./RepositoriesApp');
     return <RepositoriesApp />;
   },
+  insights: async () => {
+    const { InsightsApp } = await import('./InsightsApp');
+    return <InsightsApp />;
+  },
   largeFiles: async () => {
     const { LargeFilesApp } = await import('./LargeFilesApp');
     return <LargeFilesApp />;

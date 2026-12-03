@@ -10,6 +10,7 @@ import { CHECKS_PER_REQUEST } from '../shared/checks';
 import { GRAPH_COLUMNS, WORKTREE, type WebviewMessage } from '../shared/protocol';
 import { FILES_KEY } from './commitTabs';
 import type { ControllerHost, ControllerParts } from './controllerHost';
+import { InsightsTabs } from './insights';
 import { keepOpen, pageSize } from './repositorySession';
 import { editSetupJson } from './worktreeSettings';
 
@@ -21,10 +22,15 @@ export class ViewMessages {
   /** The read of the signature each view waits for, cancelled when it asks for another (`details.signature`). */
   readonly signatureReads = new Map<vscode.Webview, AbortController>();
 
+  /** The Insights tabs, one for each repository (`insights.page`). */
+  readonly insights: InsightsTabs;
+
   constructor(
     private readonly host: ControllerHost,
     private readonly parts: ControllerParts,
-  ) {}
+  ) {
+    this.insights = new InsightsTabs(host, (filter) => parts.history.setFilter(filter));
+  }
 
   async onMessage(webview: vscode.Webview, message: WebviewMessage): Promise<void> {
     // What a view asks is about the repository its group shows, and what the tab of a commit asks about its commit's.
@@ -118,6 +124,12 @@ export class ViewMessages {
         if (typeof message.root !== 'string') return;
         await this.parts.repositories.selectRepo(message.root);
         return this.host.openLargeFiles();
+      case 'getInsights':
+        return this.insights.opened(webview);
+      case 'insights':
+        return this.insights.ask(webview, message.ask);
+      case 'openInsights':
+        return typeof message.root === 'string' ? this.insights.openFor(message.root) : undefined;
       case 'previewWorktreeSetup':
         return repo && this.parts.worktreeSetup.preview(webview, repo, message);
       case 'saveWorktreeSetup':

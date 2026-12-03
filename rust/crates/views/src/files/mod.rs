@@ -120,6 +120,8 @@ enum MenuChoice {
     Unskip,
     /// **Store with Git LFS…** (`lfs.track`).
     StoreWithLfs,
+    /// **Insights** (`insights.page`): the numbers of the folder or the file.
+    Insights,
 }
 
 /// The Files page over the rectangle its caller clipped it to: the tree of the files of the working tree under the row
@@ -298,9 +300,9 @@ struct RowMenuFor<'r, 'f> {
     can_store_with_lfs: bool,
 }
 
-/// The context menu of a row: **Open file**, **Show file history**, **Compare with…** and **Search here** for a file;
-/// **Show folder history**, **Compare with…** and **Search here** for a folder; **Compare with…** and **Search here**
-/// for the top folder, whose history is all of it. A file or a folder then has **Ignore…** and **Stop tracking, keep
+/// The context menu of a row: **Open file**, **Show file history**, **Compare with…**, **Search here** and
+/// **Insights** for a file; **Show folder history**, **Compare with…**, **Search here** and **Insights** for a
+/// folder; **Compare with…** and **Search here** for the top folder, whose history is all of it. A file or a folder then has **Ignore…** and **Stop tracking, keep
 /// on disk…**, the second not on a file git does not track, and neither on a file deleted or in conflict; a file git
 /// tracks has **Hide its changes from git…** too, and a file hidden from git **Show its changes to git again** alone.
 /// A file also has **Store with Git LFS…** in a repository that stores files with Git LFS.
@@ -313,6 +315,10 @@ fn row_menu(ui: &mut Ui<'_>, response: &ui::Response, menu: &RowMenuFor<'_, '_>)
         crate::text::file_search::SEARCH_HERE,
         MenuChoice::SearchHere,
     );
+    let insights = MenuEntry::Item(icons::without_icon(
+        crate::text::insights::COMMAND,
+        MenuChoice::Insights,
+    ));
     let mut entries: Vec<MenuEntry<'_, MenuChoice>> = match row {
         FilesRow::File { .. } => vec![
             item(icons::OPEN_FILE, words::OPEN_FILE, MenuChoice::Open),
@@ -320,12 +326,14 @@ fn row_menu(ui: &mut Ui<'_>, response: &ui::Response, menu: &RowMenuFor<'_, '_>)
             MenuEntry::Separator,
             compare,
             search_here,
+            insights,
         ],
         FilesRow::Folder { .. } => vec![
             item(icons::HISTORY, words::SHOW_FOLDER_HISTORY, MenuChoice::FolderHistory),
             MenuEntry::Separator,
             compare,
             search_here,
+            insights,
         ],
         FilesRow::Top => vec![compare, search_here],
     };
@@ -341,6 +349,7 @@ fn row_menu(ui: &mut Ui<'_>, response: &ui::Response, menu: &RowMenuFor<'_, '_>)
         MenuChoice::Skip => Some(run("changes.skip")),
         MenuChoice::Unskip => Some(run("changes.unskip")),
         MenuChoice::StoreWithLfs => Some(run("lfs.track")),
+        MenuChoice::Insights => Some(insights_of(row, path)),
         MenuChoice::SearchHere => {
             let place = |is_file| model::file_search::Place {
                 path: path.to_owned(),
@@ -354,6 +363,16 @@ fn row_menu(ui: &mut Ui<'_>, response: &ui::Response, menu: &RowMenuFor<'_, '_>)
             Some(Intent::FileSearch(crate::file_search::FileSearchIntent::Here(place)))
         }
     }
+}
+
+/// What opens the Insights page of a folder or a file (`insights.page`).
+fn insights_of(row: &FilesRow<'_>, path: &str) -> Intent {
+    Intent::Insights(crate::insights::InsightsIntent::OpenPath(
+        crate::insights::InsightsPath {
+            path: path.to_owned(),
+            is_folder: matches!(row, FilesRow::Folder { .. }),
+        },
+    ))
 }
 
 /// The entries after those of every row: **Ignore…** and the like, then **Store with Git LFS…** on a file of a

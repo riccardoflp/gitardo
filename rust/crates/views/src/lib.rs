@@ -36,6 +36,7 @@ pub mod github;
 pub mod graph;
 pub mod help;
 mod icons;
+pub mod insights;
 mod intent;
 mod islands;
 pub mod lfs;

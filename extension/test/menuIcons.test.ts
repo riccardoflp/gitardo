@@ -52,6 +52,7 @@ const cards = () =>
 const EXTENSION_WITHOUT_ICON: Record<string, string> = {
   'rebase.interactive': 'the interactive rebase page: a rewrite of the history',
   'lfs.page': 'the page of what Git LFS stores: no icon says it',
+  'insights.page': 'the page of the numbers of a repository: no icon says it',
 };
 
 const file = (path: string): FileChange => ({ path, originalPath: null, kind: 'modified' });

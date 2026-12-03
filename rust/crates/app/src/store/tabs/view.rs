@@ -49,6 +49,8 @@ pub struct RepositoryView {
     pub new_worktrees: super::super::new_worktrees::NewWorktreesPage,
     /// The Large files page.
     pub large_files: super::super::large_files::LargeFilesPage,
+    /// The Insights page.
+    pub insights: super::super::insights::InsightsPage,
     /// The blame of the File pages.
     pub blames: super::super::blame::Blames,
     /// Another worktree shown in its place.
@@ -112,6 +114,7 @@ impl Answered {
             | Message::FileSearch { job, .. }
             | Message::NewWorktreesRead { job, .. }
             | Message::LargeFilesRead(job, _)
+            | Message::InsightsSaid(job, _)
             | Message::BlameRead { job, .. }
             | Message::LinesBlameRead { job, .. }
             | Message::MergeLinesBlameRead { job, .. }
@@ -186,6 +189,7 @@ pub(super) fn take_view(state: &mut State) -> RepositoryView {
         file_search: std::mem::take(&mut state.file_search),
         new_worktrees: std::mem::take(&mut state.new_worktrees),
         large_files: std::mem::take(&mut state.large_files),
+        insights: std::mem::take(&mut state.insights),
         blames: std::mem::take(&mut state.blames),
         worktrees: std::mem::take(&mut state.worktrees),
         github: std::mem::take(&mut state.github),
@@ -225,6 +229,7 @@ pub(super) fn put_view(state: &mut State, view: RepositoryView) {
     state.file_search = view.file_search;
     state.new_worktrees = view.new_worktrees;
     state.large_files = view.large_files;
+    state.insights = view.insights;
     state.blames = view.blames;
     state.worktrees = view.worktrees;
     state.github = view.github;

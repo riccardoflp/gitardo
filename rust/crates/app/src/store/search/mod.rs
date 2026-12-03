@@ -22,7 +22,7 @@ use super::state::State;
 
 pub use go_to::{go_to, settle};
 pub use jobs::{SearchJob, SearchResult};
-pub use list::{narrowing, show_history};
+pub use list::{narrowing, show as show_list, show_history};
 pub use view::SearchView;
 
 /// The search of the timeline, **Go to commit** and Quick search.
