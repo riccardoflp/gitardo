@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.16** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.17** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -184,6 +184,13 @@ needed for the hint of a line of a conflict: the read `read/review.line-blame`, 
 [reads](#reads), which answers the lines of one version of a conflict with who last changed each. An older extension
 never asks it; an older engine answers it with the error of a method it does not have, which the extension takes as
 no blame.
+
+Version 1.17 adds what milestone M54
+([D96](../08-decisions.md#d96--the-hint-of-who-last-changed-a-line-in-the-merge-page-and-in-the-flow-merge-too-proposed))
+needed for the same hint in the Flow Merge: the read `read/merge-view.line-blame`, in the table of the
+[reads](#reads), which answers the lines of a version of a file in conflict around a line with who last changed
+each. An older extension never asks it; an older engine answers it with the error of a method it does not have, which
+the extension takes as no blame.
 
 ## Transport
 
@@ -550,6 +557,7 @@ change the repository and run at the same time as each other and as an operation
 | `read/blame.read-line` | `{ path, line, contents: Bytes \| null }` | `BlameLine \| null` | `blame.read-line` |
 | `read/blame.read-file` | `{ path, revision: string \| null, contents: Bytes \| null }` | `(BlameLine \| null)[] \| null` | `blame.read-file` |
 | `read/review.line-blame` | `{ path, conflict, version: "current" \| "incoming" \| "base" }`: the file in conflict, the fingerprint of the conflict and the version of the file | `{ above: number, lines: { text, blame: BlameCommit \| null }[] }`: the lines of the conflict in that version, those of the stretch of the rules where they found it and those between the markers otherwise, each with the commit that last changed it in the commit of that version, null when the version is in no commit or the commit has the line otherwise; `above` is how many of them are before the first line between the markers, 0 for the base; no line when the file has no such conflict. One `git blame` each time it is asked | `review.line-blame`, `review.blame-places`, `blame.read-lines` (1.16) |
+| `read/merge-view.line-blame` | `{ path, version: "current" \| "incoming" \| "base", line }`: the file in conflict, the version of the file and a line of it, from 1 | `{ first: number, lines: { text, blame: BlameCommit \| null }[] }`: the lines of the run of 200 the line is in, as git kept them for that version, from line `first`, each with the commit that last changed it in the commit of that version, null when the version is in no commit or the commit has the line with another text; no line, and `first` 0, when the index does not keep that version or the line is past its end. One `git blame` each time it is asked | `merge-view.read-line-blame`, `merge-view.line-blame` (1.17) |
 | `read/file-history.read-names` | `{ path }` | `{ names: string[] }` | `file-history.read-names` |
 | `read/file-history.read-committed-lines` | `{ path, renamedFrom: string \| null, text, lines: LineRange }` | `CommittedLines` | `file-history.read-committed-lines` |
 | `read/reflog.read` | `{ reference: string, count: number }` | `ReflogPosition[]` | `reflog.read` |

@@ -94,8 +94,9 @@ pub mod methods {
 /// the git folder of a repository opened, which it watches itself, and `repository/shown`, the extension saying which
 /// repositories its views show, whose git folders the engine then looks at again every two seconds; 1.16 what
 /// milestone M53 needs: the read `read/review.line-blame` ([`crate::reads`]), the lines of one version of a conflict
-/// with who last changed each.
-pub const VERSION: &str = "1.16";
+/// with who last changed each; 1.17 what milestone M54 needs: the read `read/merge-view.line-blame`, the lines of a
+/// version of a file in conflict around a line, with who last changed each.
+pub const VERSION: &str = "1.17";
 
 /// Whether a version of the protocol is one the engine speaks: the same major number, whatever the minor one.
 #[must_use]

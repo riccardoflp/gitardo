@@ -1177,6 +1177,8 @@ each, so that the Merge page can say it in a hint ([D96](../08-decisions.md#d96-
   `blame.read-lines`, once.
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`.
 - **Uses**: `review.blame-places` (the commit of each version), `blame.read-lines`.
+- **Extension**: the engine's, asked through the read `read/merge-view.line-blame` of the protocol (1.17), which
+  answers the line the first of the lines is at and the lines, each with its text and its blame.
 
 Rules:
 

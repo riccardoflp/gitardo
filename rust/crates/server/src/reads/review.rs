@@ -1,15 +1,19 @@
 //! The read of the review of the conflicts (`review.line-blame`): the lines of one version of a conflict, found by its
-//! fingerprint in the file as it is now, each with who last changed it in the commit of that version.
+//! fingerprint in the file as it is now, each with who last changed it in the commit of that version; and the read of
+//! the Flow Merge (`merge-view.read-line-blame`): the lines of a version of a file in conflict around a line.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use git::read::blame::{BlameLinesRequest, read_lines};
+use git::read::merge_view::{LineBlameRequest, read_line_blame};
 use git::read::merge_view::{MergeSides, MergeSidesRequest, read_sides};
 use git::read::review::read_operation_commits;
 use model::blame::{BlameLine, BlamedLine};
 use model::review::{BlamePlace, BlamePlacesInput, ConflictStretch, ReviewConflict, Version, Versions, blame_places};
-use protocol::reads::{BlameCommitJson, BlamedLineJson, LineBlameJson, LineBlameParams};
+use protocol::reads::{
+    BlameCommitJson, BlamedLineJson, LineBlameJson, LineBlameParams, MergeLineBlameJson, MergeLineBlameParams,
+};
 use protocol::rpc::ResponseError;
 use serde_json::Value;
 use text::conflicts::{
@@ -86,6 +90,29 @@ pub fn line_blame(reading: &Reading<'_>, params: &LineBlameParams) -> Result<Val
             conflict.lines_above()
         },
         lines,
+    })
+}
+
+/// The lines of the run a line of a version of a file in conflict is in, each with who last changed it in the commit
+/// of that version, as the Merge page of Gitardo Desktop reads them (`merge-view.read-line-blame`).
+pub fn merge_line_blame(reading: &Reading<'_>, params: &MergeLineBlameParams) -> Result<Value, ResponseError> {
+    let request = LineBlameRequest {
+        file: params.path.clone(),
+        version: Version::from(params.version),
+        line: params.line,
+        whitespace: whitespace(reading),
+    };
+    let read = read_line_blame(&reading.git, &request).map_err(|error| git_failure(&error))?;
+    json(&MergeLineBlameJson {
+        first: read.first_line,
+        lines: read
+            .lines
+            .into_iter()
+            .map(|line| BlamedLineJson {
+                text: line.text,
+                blame: line.commit.as_deref().map(BlameCommitJson::from),
+            })
+            .collect(),
     })
 }
 
