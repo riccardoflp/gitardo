@@ -1,6 +1,12 @@
 //! The staged changes an absorb reads, where each of them goes, and the patches that take them there
 //! (`docs/features/07-history-rewriting.md`, D101).
 
+mod absorb_patches;
+mod absorb_targets;
+
+pub use absorb_patches::absorb_patches;
+pub use absorb_targets::{AbsorbTarget, Absorption, ChangePlace, StayReason, Staying, absorb_targets};
+
 use crate::CommitId;
 use crate::commit::Commit;
 
