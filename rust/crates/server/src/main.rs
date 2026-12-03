@@ -10,6 +10,7 @@
 mod ai;
 mod asker;
 mod discover;
+mod explain;
 mod feature;
 mod framing;
 mod help;

@@ -209,6 +209,7 @@ impl Session {
             methods::INITIALIZE => self.initialize(&parameters(params)?),
             protocol::mermaid::methods::FILE_VIEW_MERMAID => crate::mermaid::draw(&parameters(params)?),
             protocol::help::methods::ASK => crate::help::ask(self, id, &parameters(params)?, cancel),
+            protocol::explain::methods::ASK => crate::explain::ask(self, id, params, cancel),
             protocol::summaries::methods::WORKTREE_SUMMARY => summaries::follow(self, &parameters(params)?, cancel),
             protocol::range_diff::methods::RANGE_DIFF_PAIRS => crate::range_diff::pairs(self, params, cancel),
             protocol::git_folders::methods::SHOWN => self.shown(parameters(params)?),
