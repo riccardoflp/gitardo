@@ -3107,6 +3107,16 @@ place: the branch rail
 show: none
 The details of a commit that has checks on GitHub list them by name, each with how it went.
 Entry points: selecting a commit in the timeline.
+@card desktop github.read-review-comments
+title: Read the review comments of a pull request
+place: the branch rail
+show: none
+The threads of review comments of one pull request, each with the line it is about, and the commits of the pull request.
+@card desktop github.place-review-comments
+title: The lines the review comments are on
+place: the branch rail
+show: none
+Says, for a file as a page shows it, which threads are on which of its lines.
 @card desktop preview.confirm
 title: Show the commands before they run
 place: the header and the bottom panel

@@ -612,8 +612,8 @@ earns it.
 | [`github.checks-to-ask`](15-github.md#githubchecks-to-ask--which-commits-to-ask-the-checks-of) | Which commits to ask the checks of | Derivation | Built | Planned |
 | [`github.check-mark`](15-github.md#githubcheck-mark--the-checks-of-a-commit-on-its-row) | The checks of a commit, on its row | View | Built | Planned |
 | [`github.checks-in-details`](15-github.md#githubchecks-in-details--the-checks-of-a-commit-by-name) | The checks of a commit, by name | View | Built | Planned |
-| [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Specified | Planned |
-| [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Specified | Planned |
+| [`github.read-review-comments`](15-github.md#githubread-review-comments--read-the-review-comments-of-a-pull-request) | Read the review comments of a pull request | Read | Built | Planned |
+| [`github.place-review-comments`](15-github.md#githubplace-review-comments--the-lines-the-review-comments-are-on) | The lines the review comments are on | Derivation | Built | Planned |
 | [`github.review-comments`](15-github.md#githubreview-comments--the-review-comments-on-the-lines) | The review comments on the lines | View | Specified | Planned |
 | [`hosting.read-pipelines`](15-github.md#hostingread-pipelines--read-the-pipelines-of-commits-on-gitlab) | Read the pipelines of commits on GitLab | Read | Specified | Planned |
 | [`hosting.read-discussions`](15-github.md#hostingread-discussions--read-the-discussions-of-a-merge-request-on-gitlab) | Read the discussions of a merge request on GitLab | Read | Specified | Planned |

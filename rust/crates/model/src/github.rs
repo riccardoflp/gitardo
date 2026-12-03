@@ -8,6 +8,7 @@ mod checks;
 pub(crate) mod link;
 mod offer;
 mod pulls;
+mod review;
 
 pub use ask::{
     ChecksKept, ChecksWanted, KeptChecks, NONE_AGAIN_AFTER, QUIET_AFTER_FAILURE, RUNNING_AGAIN_AFTER, checks_to_ask,
@@ -16,6 +17,10 @@ pub use checks::{CHECKS_PER_REQUEST, CheckCounts, CheckRun, CheckState, ChecksOf
 pub use link::{BranchOf, ComparedOnGitHub, PullLink, PullLinkInput, PullLinkKind, comparison_url, pull_request_link};
 pub use offer::{Notice, PushOutcome, offer_after_push};
 pub use pulls::{Checks, HelperAsked, PullRequest, PullRequests, Token};
+pub use review::{
+    CommentPlaces, PlacedThread, ReviewComment, ReviewComments, ReviewThread, ShownVersion, ThreadSide,
+    place_review_comments,
+};
 
 use crate::remote::Remote;
 

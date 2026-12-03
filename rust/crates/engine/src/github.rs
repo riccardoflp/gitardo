@@ -1,6 +1,6 @@
 //! The open pull requests of the repository on GitHub, each with the result of the checks of its last commit, read
-//! from the GraphQL API of `api.github.com` (`github.read-pull-requests`), and the checks of its commits by name
-//! (`github.read-commit-checks`).
+//! from the GraphQL API of `api.github.com` (`github.read-pull-requests`), the checks of its commits by name
+//! (`github.read-commit-checks`) and the review comments of one of its pull requests (`github.read-review-comments`).
 
 use std::fmt;
 
@@ -221,10 +221,14 @@ pub(crate) fn checks(state: &str) -> Option<Checks> {
 }
 
 mod checks;
+mod review;
 
 pub use checks::{ChecksRequest, checks_query, parse_commit_checks, read_commit_checks};
+pub use review::{REVIEW_QUERY, ReviewRequest, parse_review_comments, read_review_comments};
 
 #[cfg(test)]
 mod checks_tests;
+#[cfg(test)]
+mod review_tests;
 #[cfg(test)]
 mod tests;
