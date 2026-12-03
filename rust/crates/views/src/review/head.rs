@@ -31,6 +31,7 @@ pub fn page_view(state: &ReviewState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
             }
             _ => intents.extend(super::body::body(state, ui, body)),
         }
+        intents.extend(super::keyboard::keyboard_view(state, ui));
     });
     intents
 }
@@ -175,6 +176,8 @@ fn buttons(state: &ReviewState<'_>, ui: &mut Ui<'_>, rect: Rect) -> Vec<Intent> 
     let width = ui.button_size(&Button::secondary(words::SHOW_RESULT)).0;
     let cell = area.left(width);
     intents.extend(ui.clip(cell, |ui| show_result_view(state, ui)));
+    let _ = area.left(spacing.medium);
+    intents.extend(super::keyboard::arrows(state, ui, &mut area));
     intents
 }
 

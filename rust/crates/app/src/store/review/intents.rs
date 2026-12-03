@@ -49,6 +49,9 @@ fn fingerprinted(key: &ConflictKey) -> Fingerprinted {
 
 /// What the review page asks.
 pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
+    if let Some(page) = state.reviews.page.as_mut() {
+        super::focus::take(page, &intent);
+    }
     match intent {
         ReviewIntent::Open(only) => return super::open(state, only),
         ReviewIntent::TakeSide(path, taken) => return take_side(state, path, taken),

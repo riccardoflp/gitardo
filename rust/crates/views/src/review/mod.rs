@@ -13,6 +13,7 @@ mod decide;
 mod deleted;
 mod files;
 mod head;
+mod keyboard;
 mod line_blame;
 mod lines;
 mod recorded;
@@ -35,6 +36,7 @@ pub use decide::{accept_view, choose_view};
 pub use deleted::{DeletedState, deleted_card_view};
 pub use files::file_list_view;
 pub use head::{FileState, accept_all_view, accept_file_view, clear_view, page_view, report_view, show_result_view};
+pub use keyboard::{Focus, keyboard_view};
 pub use line_blame::{
     CardSpots, HintBlame, HintLine, HintTarget, LineBlameState, ShownHint, first_words, hint_rows, line_blame_view,
 };
@@ -305,6 +307,8 @@ pub struct ReviewState<'a> {
     pub model: Option<String>,
     /// The hint open on a line of a conflict (`review.line-blame`).
     pub hint: Option<Box<ShownHint>>,
+    /// The conflict in focus, when one is (`review.keyboard`).
+    pub focus: Option<Focus<'a>>,
 }
 
 impl ReviewState<'_> {
@@ -417,6 +421,8 @@ pub enum ReviewIntent {
     /// **Keep it, with these changes** or **Delete it** on a file deleted on one side: take that side of the whole file
     /// (`conflicts.take-side`).
     TakeSide(String, Which),
+    /// Put the focus on a conflict, and bring it into sight (`review.keyboard`).
+    Focus(ConflictKey),
     /// Accept the proposal of a conflict (`review.accept`).
     Accept(ConflictKey),
     /// Take back its acceptance.

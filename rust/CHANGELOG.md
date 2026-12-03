@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The review of the resolutions is gone through with the keys. `F7` and `Shift+F7` go to the next and the previous
+  conflict shown, round past the ends, and the conflict in focus is outlined and brought into sight; the arrows of
+  the head do the same, with where the focus is among the conflicts shown, **2 / 5**. On the conflict in focus,
+  `Alt+A` accepts or takes back, `Shift+Alt+A` is **Accept all N**, `Alt+C` and `Alt+I` take the current and the
+  incoming side, `Alt+Q` asks the AI, `Alt+M` is **Resolve by hand**, `Alt+L` folds or unfolds, and `Alt+W` writes
+  the resolutions accepted (`Ctrl+Option` with the letter on macOS). A button of a card used with the pointer puts
+  the focus on its card, the tooltips of the buttons say their keys, and none of the keys does anything while the
+  box of **Edit** is open.
 - In the review of the resolutions, a conflict that comes more than once, in one file or in several, says **Same as
   N others** after its title, with where they are under the pointer, and has **Accept all N** before **Accept**: it
   gives the resolution of its card to the others, a choice made on each or the answer of the AI kept for the file

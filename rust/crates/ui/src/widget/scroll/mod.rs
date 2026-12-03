@@ -131,6 +131,23 @@ impl Ui<'_> {
         }
     }
 
+    /// Brings a part of the content of a scroll area into sight, once for each number: called before the area is
+    /// declared, with the number of the view's request, where the part starts and ends down the content and the
+    /// height of the area, it scrolls the least that shows the part whole, or to its start when it is taller than the
+    /// area, the first time it sees that number, and is left to the wheel and the keys after.
+    pub fn reveal_once(&mut self, key: impl Hash, serial: u64, (start, end): (f32, f32), view: f32) {
+        let id = self.id(key);
+        let now = self.now();
+        let state = self.memory().scrolls.entry(id).or_default();
+        if state.revealed.is_some_and(|(seen, _)| seen == serial) {
+            return;
+        }
+        state.revealed = Some((serial, now));
+        let (start, view) = (f64::from(start), f64::from(view));
+        let end = f64::from(end).min(start + view);
+        state.y.reveal((start, end), view);
+    }
+
     /// Keeps the offsets inside the content and moves them along their glides, asking for the next frame of a glide.
     fn settle(&mut self, state: &mut ScrollState, largest: (f64, f64)) {
         let now = self.now();

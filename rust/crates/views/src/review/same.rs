@@ -5,7 +5,7 @@ use ui::layout::{Align, Area, place};
 use ui::{Button, Label, Sense, TextKind, Tone, Ui};
 
 use super::card::CardState;
-use super::{ConflictKey, ReviewIntent};
+use super::{ConflictCard, ConflictKey, ReviewIntent};
 use crate::intent::Intent;
 use crate::text::review as words;
 
@@ -20,18 +20,21 @@ pub struct SameConflict {
     pub is_accepted: bool,
 }
 
+/// Whether **Accept all N** is offered on a card: its conflict is the same as others, has a proposal without a warning,
+/// it or one of the others is not accepted, the AI is not asked about it, and nothing runs.
+pub(super) fn is_accept_same_offered(card: &ConflictCard, is_running: bool) -> bool {
+    let is_plain = card
+        .proposal
+        .as_ref()
+        .is_some_and(|proposal| proposal.warnings.is_empty());
+    let is_left = !card.is_accepted || card.same.iter().any(|same| !same.is_accepted);
+    is_plain && !card.same.is_empty() && is_left && !card.ai.is_asked() && !is_running
+}
+
 impl CardState<'_> {
-    /// Whether **Accept all N** is offered: the conflict is the same as others, has a proposal without a warning, it
-    /// or one of the others is not accepted, the AI is not asked about it, and nothing runs.
-    #[must_use]
-    pub fn offers_accept_same(&self) -> bool {
-        let card = self.card;
-        let is_plain = card
-            .proposal
-            .as_ref()
-            .is_some_and(|proposal| proposal.warnings.is_empty());
-        let is_left = !card.is_accepted || card.same.iter().any(|same| !same.is_accepted);
-        is_plain && !card.same.is_empty() && is_left && !card.ai.is_asked() && !self.is_running
+    /// Whether **Accept all N** is offered on the card.
+    fn offers_accept_same(&self) -> bool {
+        is_accept_same_offered(self.card, self.is_running)
     }
 
     /// Where the conflicts that are the same are, each by the path of its file and its line.

@@ -163,7 +163,8 @@ pub const ASK_THE_AI: &str = "Ask the AI";
 /// **Ask again** on a proposal of the AI, or a card the AI failed on.
 pub const ASK_AGAIN: &str = "Ask again";
 /// Their tooltip.
-pub const ASK_TOOLTIP: &str = "Ask the language model about this conflict: its answer takes the place of this one";
+pub const ASK_TOOLTIP: &str =
+    "Ask the language model about this conflict: its answer takes the place of this one (Alt+Q)";
 /// The tooltip of **Ask the AI about the rest (N)**.
 pub const ASK_THE_REST_TOOLTIP: &str = "Ask the language model about each conflict that has nothing proposed";
 /// The bar over the page while the AI is asked: *Asking the AI: 3 of 5 conflicts answered*.
@@ -232,7 +233,7 @@ pub fn write(count: usize) -> String {
 }
 /// Its tooltip.
 pub const WRITE_TOOLTIP: &str =
-    "Write the accepted resolutions in the files, and stage the files left with no conflict";
+    "Write the accepted resolutions in the files, and stage the files left with no conflict (Alt+W)";
 
 /// The filters over the file list (`review.file-list`).
 pub const ALL: &str = "All";
@@ -484,10 +485,10 @@ pub const NOTHING_IS_PROPOSED: &str =
 /// **Resolve by hand**.
 pub const RESOLVE_BY_HAND: &str = "Resolve by hand";
 /// Its tooltip.
-pub const RESOLVE_BY_HAND_TOOLTIP: &str = "Resolve it in the Merge page, choosing for each change";
+pub const RESOLVE_BY_HAND_TOOLTIP: &str = "Resolve it in the Merge page, choosing for each change (Alt+M)";
 /// **Accept** (`review.accept`).
 pub const ACCEPT: &str = "Accept";
 /// Its tooltip.
-pub const ACCEPT_TOOLTIP: &str = "Put this in place of the conflict when the accepted resolutions are written";
+pub const ACCEPT_TOOLTIP: &str = "Put this in place of the conflict when the accepted resolutions are written (Alt+A)";
 /// **Accepted**, which takes it back.
 pub const ACCEPTED: &str = "Accepted";

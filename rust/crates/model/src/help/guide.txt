@@ -1961,6 +1961,13 @@ A page with every conflict of the files in conflict, one card each, where what i
 Entry points: **Review the resolutions of the conflicts** in Quick search; **Resolve … automatically** and **Resolve with AI** in `conflicts.banner`; the wand (**Resolve its conflicts automatically, after looking at what is proposed**) and the sparkle (**Resolve with AI, after looking at what is proposed**) in the menu of a file in conflict in the Changes page (`changes.row-menu`), which open it with that file alone; **Review** in the question of `conflicts.resolve-automatically`.
 Offered when: `conflicts.autoResolve` or `conflicts.ai` is on.
 Refuses: with both settings off: *Resolving conflicts automatically is experimental, and it is switched off in the settings.* with **Open settings**.
+@card desktop review.keyboard
+title: The review from the keyboard
+place: the Conflicts page
+show: none
+Goes through the conflicts of the review and decides each with the keys: one conflict is in focus, and the keys do on it what the buttons of its card do.
+Entry points: the keys of the table, with `review.page` shown; while the page shows more than one conflict, the arrows ▲ (**Previous conflict (Shift+F7)**) and ▼ (**Next conflict (F7)**) in its head, with where the conflict in focus is among those shown beside them: **2 / 5**, or **– / 5** with none in focus.
+Offered when: the page is read and the box of **Edit** is not open (`review.choose`).
 @card desktop review.file-list
 title: The files and the filters
 place: the Conflicts page

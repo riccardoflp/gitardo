@@ -897,7 +897,8 @@ it what the buttons of its card do
   previous one; with none in focus, to the first and to the last; past the last, round to the first (Q1819). A
   conflict of a file folded to its name unfolds the file. The conflict gone to is brought into sight, scrolling the
   least that shows it whole, or to its top when it is taller than the page.
-- A button of a card used with the pointer puts the focus on its card (Q1817).
+- A button of a card used with the pointer puts the focus on its card, without scrolling (Q1817).
+- Several keys pressed before the page is drawn again act one after the other: two `F7` go two conflicts on.
 - Each key of a conflict does what the button of its card does, and nothing while that button is not offered: `Alt+A`
   with nothing proposed, `Alt+C` on a proposal that already takes only the current side, `Alt+Q` on a proposal of the
   rules or on a choice, or with `conflicts.ai` off, and all of them while an operation runs or no conflict is in

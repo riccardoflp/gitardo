@@ -1,6 +1,31 @@
 //! The words of the conflicts that are the same (`review.accept-same`) and of the keys of the review
 //! (`review.keyboard`).
 
+use model::review::ChoiceKind;
+
+/// The arrow of the head that goes to the previous conflict shown.
+pub const PREVIOUS_CONFLICT: &str = "Previous conflict (Shift+F7)";
+/// The arrow of the head that goes to the next conflict shown.
+pub const NEXT_CONFLICT: &str = "Next conflict (F7)";
+/// The arrow that folds a conflict to one line.
+pub const FOLD_CONFLICT: &str = "Fold (Alt+L)";
+/// The arrow that unfolds it.
+pub const UNFOLD_CONFLICT: &str = "Unfold (Alt+L)";
+
+/// The tooltip of the button of a choice that has a key: **Current only** and **Incoming only**.
+#[must_use]
+pub fn choice_tooltip(kind: ChoiceKind) -> Option<&'static str> {
+    match kind {
+        ChoiceKind::CurrentOnly => {
+            Some("Put only the lines of the current side in place of the conflict, and accept it (Alt+C)")
+        }
+        ChoiceKind::IncomingOnly => {
+            Some("Put only the lines of the incoming side in place of the conflict, and accept it (Alt+I)")
+        }
+        ChoiceKind::BothCurrentFirst | ChoiceKind::BothIncomingFirst | ChoiceKind::Written => None,
+    }
+}
+
 /// The note of a conflict that is the same as others: **Same as 2 others**.
 #[must_use]
 pub fn same_as(others: usize) -> String {

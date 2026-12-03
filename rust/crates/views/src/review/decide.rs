@@ -134,7 +134,7 @@ pub(super) fn origin(card: &ConflictCard) -> String {
 fn folded(state: &CardState<'_>, ui: &mut Ui<'_>, row: Rect, intents: &mut Vec<Intent>) {
     let card = state.card;
     let mut area = Area::with_gap(row, ui.theme().sizes.spacing.small);
-    if fold_arrow(ui, &mut area, ("unfold", icons::FOLDED, words::UNFOLD)) {
+    if fold_arrow(ui, &mut area, ("unfold", icons::FOLDED, words::UNFOLD_CONFLICT)) {
         intents.push(Intent::Review(ReviewIntent::Fold(card.key.clone(), false)));
     }
     intents.extend(ui.clip(row, |ui| accept_view(state, ui)));
@@ -214,6 +214,10 @@ pub fn choose_view(state: &CardState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     );
     for kind in &card.choices {
         let button = Button::secondary(words::choice(*kind));
+        let button = match words::choice_tooltip(*kind) {
+            Some(tooltip) => button.with_tooltip(tooltip),
+            None => button,
+        };
         let button = if state.is_running { button.disabled() } else { button };
         let (width, height) = ui.button_size(&button);
         let cell = place(area.left(width), (width, height), (Align::Start, Align::Center));

@@ -113,6 +113,7 @@ mod review_cards;
 mod review_choose;
 mod review_columns;
 mod review_entry;
+mod review_keyboard;
 mod review_line_blame;
 mod review_recorded;
 mod review_same;

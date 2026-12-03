@@ -5,6 +5,7 @@
 pub mod ai;
 mod blame;
 mod cards;
+mod focus;
 mod intents;
 mod lines;
 mod same;
@@ -25,6 +26,7 @@ use crate::persisted::same_folder;
 use crate::work::review::{ReviewReadout, ReviewRequest};
 
 pub use blame::{BlameKey, VersionBlame, lines_blame_read};
+pub use focus::Focused;
 pub use intents::{ended, reduce};
 pub use lines::{LinesBox, box_state, written_of};
 
@@ -105,6 +107,8 @@ pub struct ReviewPage {
     pub hint: Option<views::review::HintTarget>,
     /// The blame of the lines of each conflict in the commit of each version of its file, once asked for.
     pub blames: BTreeMap<BlameKey, VersionBlame>,
+    /// The conflict in focus, and how many times the keys moved the focus (`review.keyboard`).
+    pub focus: focus::Focused,
 }
 
 /// The title of the page: **Conflicts · \<folder name\>**.
@@ -172,6 +176,7 @@ pub fn open(state: &mut State, only: Option<Vec<String>>) -> Vec<Effect> {
             asks_once_read: false,
             hint: None,
             blames: BTreeMap::new(),
+            focus: focus::Focused::default(),
         });
     }
     super::pages::show_page(state, Page::Review);
@@ -267,6 +272,7 @@ fn derive(state: &mut State) {
         };
         page.cards = cards::cards(page, &known, settings);
         same::name_same(&mut page.cards);
+        focus::follow(page);
     }
 }
 
@@ -347,5 +353,6 @@ pub fn page_state(state: &State, now: i64) -> Option<ReviewState<'_>> {
             .conflicts_ai
             .then(|| views::text::review::model_button(&state.settings.features.ai)),
         hint: blame::shown_hint(state, now).map(Box::new),
+        focus: page.focus.shown(),
     })
 }

@@ -61,6 +61,9 @@ In the review of the resolutions of the conflicts, resting the pointer on a line
 changed it, how long ago and with which commit, with a link that shows the commit in the timeline; nothing is drawn
 beside the lines. A conflict that comes more than once, in one file or in several, says how many others are the same,
 and **Accept all N** on its card gives its resolution to the others and accepts them; **Accept** takes one alone.
+The review has its keys: `F7` and `Shift+F7` go from conflict to conflict, the one in focus outlined, and on it
+`Alt+A` accepts, `Shift+Alt+A` accepts all that are the same, `Alt+C` and `Alt+I` take a side, `Alt+Q` asks the AI,
+`Alt+M` resolves by hand, `Alt+L` folds, and `Alt+W` writes what is accepted.
 
 Conflicts can be resolved and commit messages drafted by a language model, once `ai.provider` names one: `anthropic`
 or `openai-compatible` over HTTP, or `copilot` for GitHub Copilot, which Gitardo asks through the GitHub Copilot CLI
