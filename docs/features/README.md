@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 596 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -38,6 +38,7 @@ earns it.
 | [19-tasks.md](19-tasks.md) | Tasks | 9 |
 | [20-help.md](20-help.md) | Ask Gitardo | 7 |
 | [21-large-files.md](21-large-files.md) | Large files | 14 |
+| [22-insights.md](22-insights.md) | Insights | 4 |
 
 ## Repositories
 
@@ -735,6 +736,15 @@ earns it.
 | [`lfs.read-locks`](21-large-files.md#lfsread-locks--the-locks-of-the-files-stored-with-git-lfs) | The locks of the files stored with Git LFS | Read | Built | Built |
 | [`lfs.lock`](21-large-files.md#lfslock--lock-a-file-stored-with-git-lfs) | Lock a file stored with Git LFS | Operation | Built | Built |
 | [`lfs.unlock`](21-large-files.md#lfsunlock--unlock-a-file-stored-with-git-lfs) | Unlock a file stored with Git LFS | Operation | Built | Built |
+
+## Insights
+
+| Feature | Title | Kind | Desktop | Extension |
+| --- | --- | --- | --- | --- |
+| [`insights.read-numbers`](22-insights.md#insightsread-numbers--what-the-commits-of-a-span-changed-counted-as-git-prints-them) | What the commits of a span changed, counted as git prints them | Read | Specified | Planned |
+| [`insights.count`](22-insights.md#insightscount--the-numbers-from-what-the-commits-changed) | The numbers, from what the commits changed | Derivation | Specified | Planned |
+| [`insights.week-bars`](22-insights.md#insightsweek-bars--the-commits-of-each-week-as-bars-that-fit) | The commits of each week, as bars that fit | Derivation | Specified | Planned |
+| [`insights.page`](22-insights.md#insightspage--the-insights-page) | The Insights page | View | Specified | Planned |
 
 ## The extension's identifiers
 

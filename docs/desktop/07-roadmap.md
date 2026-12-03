@@ -2469,10 +2469,56 @@ bad commit shown in the timeline at the end. Decision D102, questions from Q1866
 
 ## M61 — The numbers of a repository
 
-A page **Insights** of a repository, a branch or a folder, over a span of time: the files changed most often, who
-changed a folder or a file and how much, the commits by week, read by `git log --numstat` as it prints and stopped
-when the page closes. Names are those of `.mailmap` when there is one. Decision D103, questions from Q1876, version
-1.24.
+Asked by the maintainer on 2026-12-03. A page **Insights** says, for the history of what is checked out, of a branch,
+or of one folder or file of it, over the last 30 days, 90 days, year or all of it: the commits of each week, the files
+changed most often, and who changed them and how much, in commits and in lines added and removed. The questions it
+answers are asked of every repository sooner or later (where does the work go, who knows this folder, what is touched
+with every change) and git has the answer in one command that nobody reads by eye. It is read by that one command,
+`git log --numstat`, as it prints, the numbers shown as they come, and stopped when the page closes or the span
+changes; the names are those of `.mailmap`; nothing leaves the computer and nothing is kept
+([D103](../08-decisions.md#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed),
+Q1876–Q1885).
+
+Built in four phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **What the commits changed, counted as git prints them.** `model::insights`: what a commit changed, `count`, which
+   adds commits to what was counted and gives the numbers (the totals, the first 100 files and people, the renames
+   as far as git printed them), and `week_bars`, the weeks of the span as at most 104 bars. `git::read::insights`:
+   the arguments, the parser of the records of `git log -z --numstat`, and `read_numbers`, which takes what git
+   prints a part at a time as the read of the timeline does (D54), counts, and gives the numbers every 200 commits.
+   Unit tests of the two derivations; a golden test of git's output with a rename, a binary file, a merge and a path
+   with spaces and accents; integration tests on throwaway repositories: `.mailmap`, a span, a folder, the cap, a read
+   cancelled, a repository with no commit. Cards: `insights.count`, `insights.week-bars`, `insights.read-numbers`.
+2. **The page, in Gitardo Desktop.** `views::insights::page`: the head with the branch, the path and the span, the
+   line of the totals, the bars of the weeks and the rows of the files and of the people, drawn with the rectangles
+   and the text of the other pages. `app::store::insights` and a job of the workers that sends the numbers as they
+   come: a read when the page opens, when the span, the branch or the path changes and on **Refresh**, cancelled by
+   each of those and by closing the page. **Insights…** in the menu of the row of a repository, **Insights** in Quick
+   search and in the context menu of a folder or a file of the Files page; a click on a file runs
+   `file-history.file`, a click on a person narrows the timeline to the commits by that author. Application tests of
+   each line of the card, the read cancelled among them, and view snapshots in the dark and the light theme, with
+   numbers and with none. Cards: `insights.page`; `repo.tabs`, the entry of its menu. `rust/CHANGELOG.md`.
+3. **The engine answers, under the extension.** In the crate `server`, the read `read/insights.read-numbers`: a
+   revision, a span and a path give the numbers so far in the notification `read/insights.numbers` and the last ones
+   in the answer, the time of now being the engine's; version 1.24 of [the protocol](../transition/02-protocol.md).
+   Tests of the server: the numbers of a repository, a folder, the notification before the answer, `$/cancel`.
+   Cards: `insights.read-numbers`, its **Extension** line.
+4. **The tab, in the extension.** The **Insights** editor tab (`InsightsTabs` in `src/extension/insights.ts`,
+   `InsightsApp.tsx`, what both use in `src/shared/insights.ts`): the head, the bars and the lists in HTML and CSS,
+   the numbers shown as the engine sends them, the read cancelled when the tab closes or asks for something else.
+   **Gitardo: Insights** in the Command Palette and in the context menu of the Explorer, **Insights…** in the menu of
+   the row of a repository of **Gitardo Repositories**; a click on a file shows its history in the graph, a click on
+   a person the commits of that author. Unit tests of what the tab says of the numbers, a test of the read against
+   the engine, and a step of `test/e2e/suite.ts` that opens the tab and reads a file and a person in it. Cards:
+   `insights.page` Built in the extension. `extension/README.md` and `extension/CHANGELOG.md`.
+
+Exit: in both apps the page of a repository, of a branch, of a folder and of a file shows the commits by week, the
+files changed most often and the people, for each of the four spans; on a history of 100,000 commits with the whole
+history asked for, the first numbers are on the page less than a second after it opens, a frame of the page takes
+less than 8 ms while they come, counting takes less than a tenth of the time `git log --numstat` itself takes to
+print them, and git is stopped less than 100 ms after the page closes or the span changes; a history longer than that
+says it was counted to its newest 100,000 commits; every card of the milestone passes its tests.
 
 ## Before a release
 

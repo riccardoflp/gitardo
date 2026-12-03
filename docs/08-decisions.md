@@ -2636,6 +2636,57 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D103 — The numbers of a repository, counted from one git log as it prints, on a page of their own (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M61: a page **Insights** of a repository, a branch or a folder,
+over a span of time, with the files changed most often, who changed a folder or a file and how much, and the commits
+by week, read by `git log --numstat` as it prints and stopped when the page closes, with the names of `.mailmap`. The
+details proposed while planning. Both apps.*
+
+Where the work of a repository goes, who knows a folder, and which files every change touches are in the history, and
+git prints them with one command whose output nobody reads by eye. Gitardo counts it and shows three things, no more.
+
+- **A page, not a view that is always there** (`insights.page`): **Insights**, a page of the window and an editor tab
+  of the extension, opened from the row of a repository, from Quick search or the Command Palette, and from a folder
+  or a file. The read is not a short one, and runs only for whoever asked.
+- **What is counted**: the history of what is checked out, or of a branch chosen on the page; all of it, or one
+  folder or file; over the last 30 days, 90 days (what a page opened shows), 365 days, or the whole history.
+- **Three things**: the commits of each week, as bars; the files changed most often, by the commits that changed
+  them, with the lines added and removed; the people, by their commits, with their lines. Who changed a folder or a
+  file is the list of people of the page of that folder or file.
+- **One `git log --numstat`, as it prints** (`insights.read-numbers`), as the timeline is read
+  ([D54](#d54--the-timeline-is-read-by-one-git-log-as-it-prints)): the numbers so far are shown every 200 commits,
+  and git is killed when the page closes or asks for something else. No second command, no cache, no index of the
+  history.
+- **Honest about what it counts.** A merge is one commit, and the lines it brought are counted in the commits that
+  wrote them. A binary file has commits and no lines. A file renamed is one file as far as the renames `--numstat`
+  prints say, and no further. People are the names `.mailmap` gives, as `git shortlog` counts them. A week is Monday
+  to Sunday in UTC, by the time of the commit, which is the time `--since` reads.
+- **A cap, said plainly**: 100,000 commits, the newest of the span. Past them the page says the numbers are those of
+  the newest 100,000.
+- **Nothing leaves the computer, and nothing is kept.** No AI, no service, no file written: the numbers live while
+  the page is open, and a page opened again reads again. No setting.
+- **Drawn with what each app has**: rectangles and text in the window, elements and CSS in the tab. No library of
+  charts.
+
+Rejected:
+
+- *A library of charts*, in either app. Three lists of bars are rectangles; a library would bring axes, legends and
+  kilobytes for none of which the page has a use.
+- *Keeping the numbers between openings, or counting in the background as commits come.* A cache of a history that
+  rebases and fetches change is wrong more often than it is quick, and a read nobody asked for costs a process of git
+  on a large repository.
+- *`git shortlog`, `git log --shortstat` and `git log --name-only`, one for each list.* Three walks of the same
+  history; `--numstat` gives the three lists in one.
+- *Following renames with `--follow`, or a second read.* `--follow` takes one file, and the page counts many; what
+  `--numstat` says of a rename in the commit that made it is free.
+- *Counting the lines of a merge with `-m` or `--first-parent`.* Either counts again, under the name of whoever
+  merged, lines someone else wrote.
+- *Scores and rankings of people beyond the counts*: who is "most active", streaks, hours of the day. The page says
+  what git has, commits and lines, and leaves what they mean to whoever reads them.
+- *Every branch at once* (`--all`). Branches of others not merged, and the same commits under several names, make
+  numbers nobody can name; the history of one branch is a thing one can say.
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6404,3 +6455,35 @@ maintainer answers otherwise.
   the summary and the date of the commit that last changed them, so that it can weigh a recent fix against an old
   line? Not built: it sends the names of authors and the words of commits to the provider, and wants a decision of
   its own.
+
+### Of the numbers of a repository, from Q1876
+
+Questions of milestone M61 ([D103](#d103--the-numbers-of-a-repository-counted-from-one-git-log-as-it-prints-on-a-page-of-their-own-proposed)), asked while it is planned; each is built as it says until the
+maintainer answers otherwise.
+
+- **Q1876** — D103: the page of a repository counts the history of what is checked out, and a branch is chosen on the
+  page. Should a repository be every branch (`--branches`, or what the timeline shows), so that work not merged yet
+  is counted? Built with what is checked out.
+- **Q1877** — `insights.read-numbers`: the span and the weeks go by the time a commit was committed, which is what
+  `git log --since` reads, so that a commit written long ago and rebased last week is of last week. Should they go by
+  the time it was written (`%at`), as the timeline dates its rows, at the price of commits of the span that fall
+  outside its weeks? Built with the time of the commit.
+- **Q1878** — `insights.count`: people are told apart by their name as `.mailmap` gives it, as `git shortlog` does,
+  so that two people with one name are one. Should they be told apart by email, which splits whoever committed with
+  two addresses and has no `.mailmap`? Built by name.
+- **Q1879** — `insights.read-numbers`: the page of a file counts the commits of its path, and not those of the names
+  it had before. Should it read the names first (`file-history.read-names`) and count them too, as the history of a
+  file does? Not built.
+- **Q1880** — `insights.week-bars`: a week is Monday to Sunday in UTC. Should it be the week of the time zone of the
+  computer, and start on the day the system says weeks start? Built in UTC from Monday.
+- **Q1881** — `insights.page`: the lists are the first 100 files and the first 100 people. Should the page list all of
+  them, as it scrolls, or have a box that finds a file or a person among them? Not built.
+- **Q1882** — `insights.page`: the branch is chosen on the page. Should the menu of a branch in the branch rail, and
+  of a label in the timeline, have **Insights** too? Not built.
+- **Q1883** — `insights.page`: files that are generated or vendored, lock files among them, come first in *changed
+  most often* and in the lines of whoever committed them. Should the page leave out what a pattern names, or what
+  `.gitattributes` marks `linguist-generated`? Not built.
+- **Q1884** — `insights.page`: the numbers are those of when the page was opened, until **Refresh**. Should a commit
+  made while the page is open read them again? Not built: the read is not a short one.
+- **Q1885** — D103: the cap is 100,000 commits and has no setting. Should the page offer to go on past it, as the
+  timeline loads more? Not built.
