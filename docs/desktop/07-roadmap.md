@@ -2442,10 +2442,52 @@ and read it uses. Decision D98, questions from Q1826, version 1.19.
 
 ## M57 — The AI says what a commit, a range or a branch does
 
-**Explain with AI** on a commit, on a selection of commits, on a branch against where it started and on a
-comparison: what changed and why, in a few lines, from the messages and the diff, cut to what the model takes; and a
-draft of release notes for a range, to copy. With `ai.provider` set, as the other questions to the AI. Decision D99,
-questions from Q1836, version 1.20.
+Asked by the maintainer on 2026-12-03. **Explain with AI** on a commit, on a selection of commits, on a branch since
+it left another and on a comparison says what they do and why, in a few lines, from their messages and their diff,
+cut to what a model takes; **Draft release notes with AI** asks the same commits for a draft of release notes, to
+copy. The answer comes on a page that says what was sent; nothing is sent until asked, with the AI provider and the
+settings there are, and nothing is written
+([D99](../08-decisions.md#d99--the-ai-says-what-commits-do-from-their-messages-and-their-diff-on-a-page-that-says-what-was-sent-proposed), Q1836–Q1845).
+
+Built in six phases, each one commit or more, each ending with its cards built and their tests passing; Gitardo
+Desktop first, then the engine under the extension, then the extension.
+
+1. **What is read.** `git::read::explain::read_material`: the messages and the diffs of some commits with one
+   `git show`, or of a range with a `git log` and a `git diff`, as text for the model. Unit tests of the arguments and
+   of the parser, and integration tests on a throwaway repository: a commit, two commits, a merge, a range since it
+   diverged and whole, a path, 101 commits, colors and an external diff set up. Cards: `explain.read-material`.
+2. **What is asked.** `model::explain::question` and `clean_answer`: the two tasks, the messages, the diffs sharing
+   40,000 characters, and what was sent; `engine::explain::ask` over a `LanguageModel`. Unit tests of the text for
+   each case of the card, and tests of the engine against a recorded provider: the request, the pieces, the effort, a
+   cancel, an answer cut, no provider. Cards: `explain.question`, `explain.ask`.
+3. **The operations.** `features::explain::changes` and `release_notes`, with the follow-up `FollowUp::Explain`: the
+   target of each kind, the question of where a branch started and its default, the refusals. Tests of each as a
+   table of contexts and answers, and through `gitardo-cli`. Cards: `explain.changes`, `explain.release-notes`.
+4. **The page, in Gitardo Desktop.** `views::explain::page_view` and its state in the store: the material read on a
+   worker, the question asked on a thread of its own, the answer as it comes, **Stop**, **Copy**, **Ask again**, the
+   other kind; the entries of the menus of a commit, of a selection and of a branch, and the button of the comparison
+   page. View snapshots of the page while it reads, with an answer and with a failure; application tests against a
+   provider on 127.0.0.1: an explanation of a commit from its menu, what was sent, **Stop**, release notes of a
+   selection, a failure tried again. Cards: `explain.page`; `compare.page`, `selection.menu` and the menus of
+   `branch.` cards, their entries. `rust/README.md` and `rust/CHANGELOG.md`.
+5. **The engine answers, under the extension.** In the crates `protocol` and `server`: the follow-up `explain`, the
+   read `read/explain.ask`, which reads, asks `host/languageModel` with the purpose `explain` under the id of the read
+   and answers the Markdown, the model and what was sent; version 1.20 of
+   [the protocol](../transition/02-protocol.md). Tests of the server on a commit and on an empty range, and the golden
+   JSON of the new messages. Cards: `explain.ask`, `explain.read-material` and `explain.question`, their
+   **Extension** lines.
+6. **The tab, in the extension.** `ExplainTab` and `ExplainApp.tsx`, opened by the follow-up; the entries of
+   `commitMenu`, `selectionMenu`, `branchMenu` and `remoteBranchMenu` and the button of the comparison tab; the
+   justification of the purpose. Unit tests of what the tab says was sent and of the entries of the menus, and steps
+   of `test/e2e/suite.ts` with the test language model: **Explain with AI** on a commit shows its answer in the tab,
+   and the repository is as it was. Cards: every card of the milestone Built in the extension. `extension/README.md`
+   and `extension/CHANGELOG.md`.
+
+Exit: in both apps, **Explain with AI** on a commit, on commits selected, on a branch and on a comparison shows, on
+its page, what they do as the model says it, while it comes, with what was sent for it; **Draft release notes with
+AI** gives a draft that **Copy** copies; no request is sent before one of the two is chosen, none carries the name of
+an author, and a diff longer than its part is cut and said to be; nothing in the repository, in `.git` or in the
+settings changes; every card of the milestone passes its tests.
 
 ## M58 — The checks and the review comments of a pull request
 

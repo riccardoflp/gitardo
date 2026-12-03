@@ -2636,6 +2636,52 @@ Rejected:
   conflict on a large file, and most of its lines are in no conflict.
 - *Blaming the file on disk.* It has the markers and the lines of both sides, none of which is committed.
 
+## D99 — The AI says what commits do, from their messages and their diff, on a page that says what was sent (proposed)
+
+*Asked by the maintainer on 2026-12-03 for milestone M57: **Explain with AI** on a commit, on a selection of commits,
+on a branch against where it started and on a comparison, what changed and why in a few lines, and a draft of release
+notes for a range, to copy; with the AI provider set, as the other questions to the AI. The details proposed while
+planning. Both apps.*
+
+A history is read commit by commit, and what a branch or thirty commits come to is what nobody wrote down. The AI
+provider already drafts a commit message from a diff (`commit.draft-message`) and resolves conflicts
+(`ai.ask-conflict`); the same provider can say what commits already made do.
+
+- **Asked where the commits are** (`explain.changes`): **Explain with AI** in the menu of a commit, of a selection,
+  of a branch and on the comparison page. A branch is explained since it left another one, which is asked, with the
+  branch every other starts from as the default when its name says so.
+- **On a page, as it comes** (`explain.page`): one page of the window, **Explain with AI**, with what is explained,
+  the answer drawn as Markdown while it comes, **Stop**, **Copy** and **Ask again**. In the extension, an editor tab.
+  It is not put in the details of a commit, which a selection, a branch and a comparison do not have.
+- **Release notes are the same question asked otherwise** (`explain.release-notes`): the same commits and the same
+  diff, another task; a draft on the same page, to copy. Nothing writes it to a file or to a release.
+- **What is sent is little, and is said** (`explain.question`): the messages of at most 100 commits and 40,000
+  characters of diff, shared among the commits, with the counts of every file first so that a diff cut still names
+  them. No author, no email, no date, no path of the disk, no remote. The page says in a line what was sent, with the
+  numbers, and that a diff was cut. Nothing is sent until the entry is chosen, and the entry says where it sends.
+- **The settings there are**: `ai.provider`, `ai.endpoint`, `ai.model` and `ai.effort`, the key in the credential
+  store, GitHub Copilot through its CLI, the request sent again as D87 says. No setting of its own, and it does not
+  wait for `conflicts.ai`, which is about conflicts. In the extension, the first language model of VS Code, as the
+  draft of a commit message, with VS Code's own question of consent.
+- **Nothing is written**: no step, no line of the log of operations, no file in the repository or in `.git`, no key
+  of the workspace state. The answer is forgotten when the page closes.
+- **The engine's, for both apps**: the read of git, the text of the question and its limits are the engine's
+  (`explain.read-material`, `explain.question`, `explain.ask`); the extension asks `read/explain.ask` and gives the
+  engine a model with `host/languageModel`, version 1.20 of the protocol.
+
+Rejected:
+
+- *The explanation in the details of a commit, under its message.* It would be asked for one commit only, and the
+  details would grow and shrink as answers come; a page serves the four things asked.
+- *Asking before the first request, with what will be sent shown.* The draft of a commit message sends a diff with no
+  question, from a button that says so; the same here, and the page says what was sent (Q1840).
+- *The whole diff, in several requests summed up by a last one.* Many requests for one answer, each sending more of
+  the repository; a cut diff with the counts of every file is enough to say what a range does.
+- *Limits from the model asked.* A provider over HTTP does not say what its model takes; fixed limits every model of
+  today takes are said in the card and on the page (Q1837).
+- *Writing the notes into `CHANGELOG.md`.* The file, its form and its place are the project's; a draft is copied.
+- *The names of the authors, for the credits of release notes.* They are people's names sent to a provider (Q1843).
+
 ## Open questions
 
 ### Of Gitardo Desktop, Q1 to Q374
@@ -6404,3 +6450,33 @@ maintainer answers otherwise.
   the summary and the date of the commit that last changed them, so that it can weigh a recent fix against an old
   line? Not built: it sends the names of authors and the words of commits to the provider, and wants a decision of
   its own.
+
+### Of Explain with AI, from Q1836
+
+Questions of milestone M57 ([D99](#d99--the-ai-says-what-commits-do-from-their-messages-and-their-diff-on-a-page-that-says-what-was-sent-proposed)), asked while it is
+planned; each is built as it says until the maintainer answers otherwise.
+
+- **Q1836** — `explain.changes`: where a branch started is asked, and the default is a branch named `main` or
+  `master`, then the branch checked out. Should the default be read instead from the branch the remote says is its
+  first (`origin/HEAD`), or from the branch under it in a stack (D81)? Built with the names.
+- **Q1837** — `explain.question`: at most 100 commits and 40,000 characters of diff, for every model. Should the
+  limits follow the model, where the host says how much it takes, as VS Code does? Built with fixed limits.
+- **Q1838** — `explain.page`: an explanation is forgotten when the page closes, and asked again costs a request.
+  Should the last ones be kept while the window is open, by what they explain? Not built.
+- **Q1839** — `explain.release-notes`: a tag has no entry. Should **Draft release notes with AI** on a tag take the
+  commits since the tag before it? Not built: the comparison of the two tags drafts them.
+- **Q1840** — D99: nothing asks before the request is sent; the entry says where it sends and the page what was sent.
+  Should the first request of a repository show what will be sent and ask, as M56 does for the authors of the lines
+  of a conflict? Built without a question, as the draft of a commit message.
+- **Q1841** — `explain.ask`: in the extension the first language model of VS Code is asked, with no effort, as for
+  the draft of a commit message. Should it be the one chosen to resolve conflicts, or one chosen for this? Built with
+  the first.
+- **Q1842** — `explain.changes`: the uncommitted changes, and a comparison with the working tree, are not explained.
+  Should they be, from the diff alone? Not built: the draft of a commit message already says what they do.
+- **Q1843** — `explain.question`: no name of an author is sent. Should release notes be able to thank the authors,
+  with a switch on the page that sends their names? Not built.
+- **Q1844** — `explain.changes`: it is in the menus and on the comparison page, not in Quick search nor in the
+  Command Palette of VS Code. Should **Explain the branch checked out with AI** be there? Not built.
+- **Q1845** — `explain.read-material`: the diff of a range is read whole from git before it is cut, which for a range
+  of years is many megabytes read to send 40,000 characters. Should git be stopped once enough is read? Built reading
+  it whole.
