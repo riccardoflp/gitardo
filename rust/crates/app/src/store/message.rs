@@ -267,6 +267,13 @@ pub enum Message {
         /// What was read, or what git said, or that it was cancelled.
         result: Result<crate::work::blame::BlameAnswer, String>,
     },
+    /// A job that read the blame of the lines of a conflict is done (`review.line-blame`).
+    LinesBlameRead {
+        /// The job.
+        job: JobId,
+        /// The lines as the commit has them, each with its blame, or what git said.
+        result: Result<Vec<model::blame::BlamedLine>, String>,
+    },
     /// The settings files changed and were read again.
     SettingsRead(Box<Settings>),
     /// The watcher of the repository saw changes (`repo.watch-changes`), at a moment since the window opened.

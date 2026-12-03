@@ -182,6 +182,7 @@ pub(super) fn reduce_message(state: &mut State, message: Message) -> Vec<Effect>
         message @ (Message::FilesRead { .. } | Message::NewWorktreesRead { .. }) => files_page::read(state, message),
         Message::RangeDiffRead { job, result } => range_diff::pairs_read(state, job, result),
         Message::BlameRead { job, result } => blame::blame_read(state, job, result),
+        Message::LinesBlameRead { job, result } => review::lines_blame_read(state, job, result),
         Message::LargeFilesRead(job, result) => large_files::read(state, job, *result),
         Message::IgnoredRead { job, result } => reads::ignored_read(state, job, result),
         Message::FileSearch { job, answer } => file_search::answered(state, job, answer),

@@ -7,11 +7,13 @@
 mod ai;
 mod body;
 mod card;
+mod card_lines;
 mod columns;
 mod decide;
 mod deleted;
 mod files;
 mod head;
+mod line_blame;
 mod lines;
 mod recorded;
 #[cfg(test)]
@@ -32,6 +34,9 @@ pub use decide::{accept_view, choose_view};
 pub use deleted::{DeletedState, deleted_card_view};
 pub use files::file_list_view;
 pub use head::{FileState, accept_all_view, accept_file_view, clear_view, page_view, report_view, show_result_view};
+pub use line_blame::{
+    CardSpots, HintBlame, HintLine, HintTarget, LineBlameState, ShownHint, first_words, hint_rows, line_blame_view,
+};
 pub use recorded::{RecordedState, recorded_card_view};
 pub use write_box::WritingBox;
 
@@ -176,6 +181,8 @@ pub struct ConflictCard {
     pub is_accepted: bool,
     /// What of it is shown.
     pub shown: CardShown,
+    /// Which of its lines a commit has, and where (`review.blame-places`).
+    pub spots: CardSpots,
 }
 
 /// What of a card is shown.
@@ -314,6 +321,8 @@ pub struct ReviewState<'a> {
     pub asking: Option<(usize, usize)>,
     /// The words of the button with the model's name, with `conflicts.ai`.
     pub model: Option<String>,
+    /// The hint open on a line of a conflict (`review.line-blame`).
+    pub hint: Option<Box<ShownHint>>,
 }
 
 impl ReviewState<'_> {
@@ -470,6 +479,11 @@ pub enum ReviewIntent {
     CancelLines,
     /// Continue the operation (`review.report`).
     Continue,
+    /// The pointer rested on a line of a conflict that a commit has: its hint opens, and its blame is read when it is
+    /// not yet; or none, the hint closes (`review.line-blame`).
+    Hint(Option<HintTarget>),
+    /// The link of a hint: show a commit in the timeline, the page of the review staying open.
+    ShowCommit(model::CommitId),
     /// Ask the AI provider about one conflict, or about each that has nothing proposed (`ai.resolve-conflicts`).
     AskAi(Option<ConflictKey>),
     /// **Stop** the questions to the AI provider.

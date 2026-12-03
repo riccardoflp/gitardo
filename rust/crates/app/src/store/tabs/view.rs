@@ -113,6 +113,7 @@ impl Answered {
             | Message::NewWorktreesRead { job, .. }
             | Message::LargeFilesRead(job, _)
             | Message::BlameRead { job, .. }
+            | Message::LinesBlameRead { job, .. }
             | Message::RangeDiffRead { job, .. }
             | Message::GitHub(
                 super::super::github::GitHubMessage::Detected { job, .. }

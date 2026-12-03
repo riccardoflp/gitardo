@@ -33,7 +33,7 @@ enum Block<'a> {
 }
 
 /// The blocks of the cards' column.
-fn blocks<'a>(state: &ReviewState<'a>) -> Vec<Block<'a>> {
+fn blocks<'a>(state: &'a ReviewState<'a>) -> Vec<Block<'a>> {
     let mut blocks = Vec::new();
     for file in state.files {
         let shown: Vec<_> = file.conflicts.iter().filter(|card| state.is_shown(card)).collect();
@@ -53,6 +53,7 @@ fn blocks<'a>(state: &ReviewState<'a>) -> Vec<Block<'a>> {
                 is_running: state.is_running,
                 can_ask: state.proposers.ai,
                 writing: state.writing.filter(|writing| *writing.key == card.key),
+                hint: state.hint.as_deref().filter(|hint| hint.target.key == card.key),
             })
         }));
     }

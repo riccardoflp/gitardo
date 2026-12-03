@@ -3,6 +3,7 @@
 //! fingerprint of the conflict (`review.choose`).
 
 pub mod ai;
+mod blame;
 mod cards;
 mod intents;
 mod lines;
@@ -22,6 +23,7 @@ use super::state::State;
 use crate::persisted::same_folder;
 use crate::work::review::{ReviewReadout, ReviewRequest};
 
+pub use blame::{BlameKey, VersionBlame, lines_blame_read};
 pub use intents::{ended, reduce};
 pub use lines::{LinesBox, box_state, written_of};
 
@@ -94,6 +96,10 @@ pub struct ReviewPage {
     pub cards: Vec<FileCards>,
     /// Whether the AI provider is asked about the conflicts with nothing proposed once the page is read.
     pub asks_once_read: bool,
+    /// The line whose hint is open (`review.line-blame`).
+    pub hint: Option<views::review::HintTarget>,
+    /// The blame of the lines of each conflict in the commit of each version of its file, once asked for.
+    pub blames: BTreeMap<BlameKey, VersionBlame>,
 }
 
 /// The title of the page: **Conflicts · \<folder name\>**.
@@ -159,6 +165,8 @@ pub fn open(state: &mut State, only: Option<Vec<String>>) -> Vec<Effect> {
             writing: None,
             cards: Vec::new(),
             asks_once_read: false,
+            hint: None,
+            blames: BTreeMap::new(),
         });
     }
     super::pages::show_page(state, Page::Review);
@@ -211,6 +219,7 @@ pub fn review_read(state: &mut State, job: JobId, result: Result<Box<ReviewReado
                 .retain(|path| recorded.iter().any(|file| file.path == *path));
             page.readout = Some(readout);
             page.is_failed = false;
+            blame::prune(page);
         }
         Err(error) => {
             page.is_failed = true;
@@ -289,9 +298,9 @@ pub fn follow(state: &mut State) -> Vec<Effect> {
     read_again(state)
 }
 
-/// What the review page shows.
+/// What the review page shows, the dates said from a moment, in seconds since 1970.
 #[must_use]
-pub fn page_state(state: &State) -> Option<ReviewState<'_>> {
+pub fn page_state(state: &State, now: i64) -> Option<ReviewState<'_>> {
     let page = state.reviews.page.as_ref()?;
     let readout = page.readout.as_deref();
     Some(ReviewState {
@@ -331,5 +340,6 @@ pub fn page_state(state: &State) -> Option<ReviewState<'_>> {
             .features
             .conflicts_ai
             .then(|| views::text::review::model_button(&state.settings.features.ai)),
+        hint: blame::shown_hint(state, now).map(Box::new),
     })
 }

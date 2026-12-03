@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- In the review of the resolutions of the conflicts, resting the pointer on a line says in a hint who last changed
+  it, how long ago and with which commit, with the date and the short hash, and a link that shows that commit in the
+  timeline: a line proposed, under where it comes from, a line of a side in **Columns** and in **Compare with the
+  sides**, a line of the base, and a line a side took out, which says **Taken out by** that side first. A line the AI
+  or the user wrote says it is new and nothing else. One `git blame` runs for a conflict and a version the first time
+  the pointer rests on one of its lines, none when the review opens, and nothing is drawn beside the lines.
 - The details and the page of a commit no longer say **Checking the signature…** while git reads it: the line
   **Signature** comes once git says the commit is signed, so the parents and the files under it no longer move down
   and up again at every commit that is not signed.

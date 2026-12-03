@@ -792,12 +792,13 @@ accepted or not, and written. Nothing is written until the user writes what was 
 - **Offered when**: `conflicts.autoResolve` or `conflicts.ai` is on.
 - **Reads**: `conflicts.read-files`; for each file with markers, its text and three versions; for the files without,
   whether one side deleted it (`review.deleted-card`); `conflicts.side-names`; the operation in progress; the model of
-  `ai.choose-model`.
+  `ai.choose-model`; the commits `review.line-blame` names the versions by.
 - **Refuses**: with both settings off: *Resolving conflicts automatically is experimental, and it is switched off in the
   settings.* with **Open settings**.
 - **Settings**: `conflicts.autoResolve` (the rules propose), `conflicts.ai` (the AI can be asked).
 - **Uses**: `review.file-list`, `review.card`, `review.columns`, `review.proposals`, `review.proposal-lines`,
-  `review.proposal-warnings`, `review.choose`, `review.accept`, `review.accept-file`, `review.accept-all`, `review.clear`, `review.write`, `review.report`, `review.show-result`,
+  `review.proposal-warnings`, `review.blame-places`, `review.line-blame`, `review.choose`, `review.accept`,
+  `review.accept-file`, `review.accept-all`, `review.clear`, `review.write`, `review.report`, `review.show-result`,
   `review.deleted-card`, `ai.resolve-conflicts`, `ai.choose-model`.
 - **Extension**: an editor tab, `ConflictsApp()` in `src/webview/ConflictsApp.tsx`, with the host side
   `ConflictReviewTab` in `src/extension/conflictReview.ts`, opened by `ConflictReviews.reviewConflicts(paths?, ai?)`;
@@ -899,7 +900,7 @@ from beside the buttons that decide.
 - **Entry points**: one card per conflict in `review.page`, under its file.
 - **Uses**: `review.side-diff`, `review.proposals`, `review.proposal-lines`, `review.proposal-warnings`,
   `review.choose`, `file-view.highlight`, `merge-view.page` (**Resolve by hand**), `conflicts.open-file`,
-  `ai.resolve-conflicts`.
+  `ai.resolve-conflicts`, `review.line-blame`.
 - **Extension**: `Conflict(props)`, `Composition`, `Warnings`, `Source`, `Editor` and `AskingState` in
   `src/webview/ConflictCard.tsx`; `Code`, `Changes`, `numbering` and `PART` in `src/webview/conflictCode.tsx`;
   `conflictChanges(lines, conflict)`, `rulesProposal(conflict)` and the `region` of `reviewFiles` in
@@ -914,7 +915,8 @@ from beside the buttons that decide.
 - What is proposed is shown first, between 3 lines of the file before and after it, faded. Each line proposed has a
   bar at its left in the color of where it comes from: green for the current side, blue for the incoming one, both for
   a line of both sides, grey for a line of the base, purple, with a tint, for a line neither has. The pointer on a line
-  says it in words.
+  says it in words, and, resting on a line a commit has, who last changed it, in a hint (`review.line-blame`); so does
+  the pointer resting on a row of **Compare with the sides** and on a line of **Show the base**.
 - Every line shown has its number at its left, as the file will have it once those lines take the place of the
   conflict: the lines after a proposal follow its last line; the conflicts higher up in the file count as they are now.
 - What looks wrong in the proposal is said at its top (`review.proposal-warnings`).
@@ -1062,10 +1064,12 @@ is drawn beside the lines
 - **Entry points**: the pointer resting 400 ms on a line of a conflict in `review.card` or `review.columns`: a line
   proposed, a line of a side or of the base.
 - **Offered when**: the line has a place (`review.blame-places`).
-- **Reads**: `git merge-base --all HEAD MERGE_HEAD` in a merge, once for the page; `blame.read-lines`, for all the
-  lines of that conflict in that commit at once, the first time the pointer rests on one of them. The answers are kept
-  with the page, and forgotten when the repository is read again with another `HEAD`, when the file is read again with
-  other conflicts, or when `blame.ignoreWhitespaceAndMoves` changes.
+- **Reads**: with the files of the page, each time they are read, `git merge-base --all HEAD MERGE_HEAD` in a merge
+  and, in a rebase, a cherry-pick and a revert, `git log -1 --format=%P` of the commit brought in, which says whether
+  it has one parent; `blame.read-lines`, for all the lines of that conflict in that commit at once, the first time the
+  pointer rests on one of them. The answers are kept with the page, and forgotten when the repository is read again
+  with another `HEAD`, when the file is read again with other conflicts, or when `blame.ignoreWhitespaceAndMoves`
+  changes.
 - **Settings**: `blame.ignoreWhitespaceAndMoves` blames with `-w -M`. `blame.enabled` is not asked: it is about the
   text at the end of a line of the File page.
 - **Uses**: `review.blame-places`, `blame.read-lines`, `blame.format-line` (for how long ago), the hover of
@@ -1085,7 +1089,10 @@ What the hint says:
 - A link **Show `<short hash>` in the timeline**, which shows that commit in the timeline and leaves the page of the
   review open. The hint stays while the pointer is on the line or on the hint.
 - While the blame is read the hint has what it can say at once, and the rest comes when git answers; an answer for a
-  line the pointer has left opens nothing.
+  line the pointer has left opens nothing. A line with nothing to say at once, as a line of a side, has no hint until
+  git answers.
+- In Cards the lines that have the hint are those proposed, the rows of **Compare with the sides** and the lines of
+  **Show the base**; in Columns, those proposed and the lines of each side between the lines of the file around them.
 - The blame is said only when the text of the line as the commit has it is the text of the line shown, spaces at the
   ends aside: a version git kept that is not the file of that commit says nothing that is not true. With no blame, a
   line proposed keeps the hint it has today and any other line has none.
@@ -1421,7 +1428,7 @@ side.
 - **Entry points**: **Columns** (*Show each conflict in three columns, as the Merge page does: the current side, what is
   proposed and the incoming side, joined by bands*) beside **Cards** (*Show the two sides of each conflict over what is
   proposed, with the lines around it*) at the top of `review.page`.
-- **Uses**: `diff.resize-sides` (the same dragging), `file-view.highlight`.
+- **Uses**: `diff.resize-sides` (the same dragging), `file-view.highlight`, `review.line-blame`.
 - **Extension**: `Columns(props)` and `Bands(props)` in `src/webview/ConflictColumns.tsx`, with `ORIGIN_CLASS`, and the
   `widths` and `Resizer` the Flow Merge uses (`src/flow/webview/columns.ts`); the choice of **Columns** and the widths
   are kept with `saveUiState`.
@@ -1434,7 +1441,8 @@ side.
 - A band joins each line proposed to the line of a side that is the same, spaces at the ends aside
   (`review.proposal-lines`), green for the current side and blue for the incoming one; the lines of a side left out are
   faded, and a line neither side has is marked. The pointer on a line outlines it and the lines it is joined to in the
-  other columns.
+  other columns. The pointer on a line proposed says where it comes from, as in a card, and, resting on a line
+  proposed or on a line of a side that a commit has, who last changed it, in a hint (`review.line-blame`).
 - The columns take the whole width of the page. A line too long for its column wraps, keeping its number on its first
   row; no column scrolls sideways.
 - The heading, the bar of where the lines come from, the warnings, the choices and the bottom of the card are those of

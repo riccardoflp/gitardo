@@ -3,8 +3,8 @@
 use model::ai::Confidence;
 use model::review::{Origin, OriginCounts, ProposalSource, RuleCase, Shape, SideDiff};
 
-use super::card::origin_words;
 use super::decide::origin;
+use super::line_blame::origin_words;
 use super::{CardProposal, CardShown, ConflictCard, ConflictKey, SideColumn};
 use crate::text::review::{heading, origin_counts};
 
@@ -126,6 +126,7 @@ fn card(source: ProposalSource, new: usize) -> ConflictCard {
         choices: Vec::new(),
         is_accepted: false,
         shown: CardShown::default(),
+        spots: super::CardSpots::default(),
     }
 }
 

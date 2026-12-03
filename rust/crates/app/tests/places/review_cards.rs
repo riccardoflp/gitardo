@@ -183,7 +183,7 @@ fn review_columns__the_widths_are_the_same_for_every_conflict_and_kept_when_the_
     let _effects = super::support::run(&mut state, Message::Intent(Intent::ClosePage));
     assert_eq!(state.reviews.page, None);
     super::review::open(&mut state);
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     assert_eq!((page.layout, page.widths), (Layout::Columns, (400, 250)));
 }
 
@@ -238,11 +238,11 @@ fn review_deleted_card__is_not_shown_under_from_the_ai() {
     let repository = deleted();
     let mut state = reviewed(&repository);
     review(&mut state, ReviewIntent::Filter(Filter::FromTheAi));
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     let file = page.deleted.first().unwrap();
     assert!(!page.is_deleted_shown(file));
     review(&mut state, ReviewIntent::Filter(Filter::NothingProposed));
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     assert!(page.is_deleted_shown(page.deleted.first().unwrap()));
 }
 

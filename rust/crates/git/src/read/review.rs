@@ -8,6 +8,7 @@ use std::path::Path;
 
 use model::CommitId;
 use model::conflicts::{NamedCommit, SideNamesInput};
+use model::review::OperationCommits;
 use model::state::Operation;
 
 use crate::read::fields::{arguments, optional_commit_id, read_or_nothing};
@@ -166,6 +167,54 @@ pub fn read_side_names(git: &Git, _request: &SideNamesRequest) -> Result<SideNam
         patch_subject: (operation == Some(Operation::Patch))
             .then(|| file("final-commit"))
             .flatten(),
+    })
+}
+
+/// `git merge-base --all HEAD MERGE_HEAD`: the merge bases of a merge.
+#[must_use]
+pub fn merge_bases_arguments() -> Vec<OsString> {
+    arguments(&["merge-base", "--all", "HEAD", "MERGE_HEAD"])
+}
+
+/// `git log -1 --format=%P <name> --`: the parents of a commit.
+#[must_use]
+pub fn parents_arguments(name: &str) -> Vec<OsString> {
+    arguments(&["log", "-1", "--format=%P", name, "--"])
+}
+
+/// What the blame of the lines of a conflict needs to know of the commits of the operation that stopped
+/// (`review.blame-places`): in a merge, the merge bases of `HEAD` and `MERGE_HEAD`; in a rebase, a cherry-pick and a
+/// revert, how many parents the commit brought in has. A command that fails gives none of them.
+///
+/// # Errors
+///
+/// When git cannot be started.
+pub fn read_operation_commits(git: &Git, operation: Option<Operation>) -> Result<OperationCommits, GitError> {
+    let hashes = |output: Option<Vec<u8>>| -> Vec<CommitId> {
+        String::from_utf8_lossy(&output.unwrap_or_default())
+            .split_whitespace()
+            .filter_map(CommitId::parse)
+            .collect()
+    };
+    let brought_in = match operation {
+        Some(Operation::Rebase) => Some("REBASE_HEAD"),
+        Some(Operation::CherryPick) => Some("CHERRY_PICK_HEAD"),
+        Some(Operation::Revert) => Some("REVERT_HEAD"),
+        Some(Operation::Merge | Operation::Patch) | None => None,
+    };
+    let merge_bases = if operation == Some(Operation::Merge) {
+        hashes(read_or_nothing(git, &merge_bases_arguments())?)
+    } else {
+        Vec::new()
+    };
+    let brought_in_parents = match brought_in {
+        Some(name) => hashes(read_or_nothing(git, &parents_arguments(name))?).len(),
+        None => 0,
+    };
+    Ok(OperationCommits {
+        operation,
+        merge_bases,
+        brought_in_parents,
     })
 }
 

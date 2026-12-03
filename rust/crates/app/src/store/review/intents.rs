@@ -56,6 +56,8 @@ pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
         ReviewIntent::Continue => return run(state, CONTINUE, Target::Head),
         ReviewIntent::AskAi(which) => return super::ai::ask(state, which),
         ReviewIntent::StopAi => return super::ai::stop(state),
+        ReviewIntent::Hint(target) => return super::blame::hint(state, target),
+        ReviewIntent::ShowCommit(commit) => return show_commit(state, commit),
         ReviewIntent::ResolveWithAi(only) => return super::ai::resolve_with_ai(state, only),
         ReviewIntent::Layout(layout) => state.reviews.layout = layout,
         ReviewIntent::Widths(widths) => state.reviews.widths = widths,
@@ -87,6 +89,17 @@ pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
     }
     derive(state);
     Vec::new()
+}
+
+/// The link of a hint: the commit is shown in the timeline as going to a commit does, which loads the history up to
+/// it; the page of the review stays open behind the timeline.
+fn show_commit(state: &mut State, commit: model::CommitId) -> Vec<Effect> {
+    if let Some(page) = state.reviews.page.as_mut() {
+        page.hint = None;
+    }
+    let mut effects = crate::store::pages::show_timeline(state);
+    effects.extend(crate::store::search::go_to(state, commit));
+    effects
 }
 
 /// Accepts a conflict: folds it, and keeps it in view while **Not accepted** is on.

@@ -214,7 +214,7 @@ fn words(kind: &JobKind) -> (Text, Text) {
         JobKind::ReadNewWorktrees { folder, .. } => (folder, activity::LOOKING_AT_IGNORED),
         JobKind::ReadLargeFiles(folder, _) => (folder, activity::READING_LARGE_FILES),
         JobKind::ReadIgnored { folder, .. } => (folder, activity::CHECKING_IGNORED),
-        JobKind::ReadBlame { folder, .. } => (folder, activity::READING_BLAME),
+        JobKind::ReadBlame { folder, .. } | JobKind::ReadLinesBlame { folder, .. } => (folder, activity::READING_BLAME),
         JobKind::ReadRangeDiff { folder, .. } => (folder, activity::COMPARING_COMMITS),
     };
     (Text::from(activity::reading(&folder_name(folder))), Text::from(cause))

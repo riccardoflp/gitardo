@@ -202,7 +202,7 @@ fn review_file_list__a_conflict_accepted_under_not_accepted_stays_folded_until_a
     let first = key(&state, "two.txt", 0);
     review(&mut state, ReviewIntent::Accept(first.clone()));
     let shown = |state: &State| {
-        let page = app::store::review::page_state(state).unwrap();
+        let page = app::store::review::page_state(state, 0).unwrap();
         cards(state)
             .iter()
             .filter(|card| page.is_shown(card))
@@ -290,7 +290,7 @@ fn review_accept_file__accepts_the_proposals_of_the_file_and_leaves_the_rest() {
     review(&mut state, ReviewIntent::AcceptFile(String::from("one.txt")));
     let accepted: Vec<bool> = cards(&state).iter().map(|card| card.is_accepted).collect();
     assert_eq!(accepted, [true, true, false]);
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     let file = page.files.first().unwrap();
     assert_eq!(
         (file.accepted(), file.has_unproposed(), file.is_folded),
@@ -316,7 +316,7 @@ fn review_accept_all__accepts_every_proposal_and_is_then_disabled() {
     review(&mut state, ReviewIntent::AcceptAll);
     let accepted = cards(&state).iter().filter(|card| card.is_accepted).count();
     assert_eq!(accepted, 3);
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     assert!(!page.conflicts().any(ConflictCard::is_acceptable_with_others));
 }
 

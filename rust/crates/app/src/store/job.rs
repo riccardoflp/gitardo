@@ -225,4 +225,11 @@ pub enum JobKind {
         /// What is read.
         job: crate::work::blame::BlameJob,
     },
+    /// Reads the blame of the lines of a conflict in the commit of one version of its file (`review.line-blame`).
+    ReadLinesBlame {
+        /// The top folder of the working tree.
+        folder: PathBuf,
+        /// The lines, and the commit.
+        request: git::read::blame::BlameLinesRequest,
+    },
 }

@@ -13,13 +13,13 @@ use std::time::{Duration, Instant};
 
 use git::read::conflicts::{ConflictFile, ConflictFilesRequest, read_files};
 use git::read::merge_view::{MergeSidesRequest, read_sides};
-use git::read::review::{SideNamesRequest, read_side_names};
+use git::read::review::{SideNamesRequest, read_operation_commits, read_side_names};
 use git::{CancelToken, Git, GitError};
 use model::conflicts::side_names;
 use model::diff::LineChange;
 use model::review::{
-    ConflictStretch, FileLine, ReviewConflict, ReviewFile, ReviewRead, RuleCase, RuleProposal, SideDiff, SideDiffInput,
-    Which, side_diff,
+    BlamePlaces, BlamePlacesInput, ConflictStretch, FileLine, OperationCommits, ReviewConflict, ReviewFile, ReviewRead,
+    RuleCase, RuleProposal, SideDiff, SideDiffInput, Versions, Which, blame_places, side_diff,
 };
 use text::conflicts::{
     Line, MarkedConflict, RuleConflict, RuleResolutions, RulesInput, fingerprint, parse_markers, resolve_by_rules,
@@ -51,6 +51,9 @@ pub struct ReviewReadout {
     pub read: ReviewRead,
     /// For each file of `read.files`, for each of its conflicts, what the current and the incoming side changed.
     pub side_diffs: Vec<Vec<(SideDiff, SideDiff)>>,
+    /// For each file of `read.files`, for each of its conflicts, where its lines are in the commits
+    /// (`review.blame-places`).
+    pub places: Vec<Vec<BlamePlaces>>,
 }
 
 /// Reads what the review shows of the files in conflict.
@@ -75,7 +78,8 @@ fn read_all(git: &Git, request: &ReviewRequest, cancel: &CancelToken) -> Result<
         recorded: Vec::new(),
         others: Vec::new(),
     };
-    let mut side_diffs = Vec::new();
+    let commits = read_operation_commits(git, names.operation)?;
+    let (mut side_diffs, mut places) = (Vec::new(), Vec::new());
     let asked = files
         .files
         .into_iter()
@@ -99,15 +103,20 @@ fn read_all(git: &Git, request: &ReviewRequest, cancel: &CancelToken) -> Result<
             }
             continue;
         }
-        match read_file(git, &file.path, cancel)? {
-            Some((file, diffs)) => {
-                read.files.push(file);
-                side_diffs.push(diffs);
+        match read_file(git, (&file.path, &commits), cancel)? {
+            Some(found) => {
+                read.files.push(found.file);
+                side_diffs.push(found.side_diffs);
+                places.push(found.places);
             }
             None => read.others.push(file.path),
         }
     }
-    Ok(ReviewReadout { read, side_diffs })
+    Ok(ReviewReadout {
+        read,
+        side_diffs,
+        places,
+    })
 }
 
 /// The side that deleted a file the other changed, when one did.
@@ -119,12 +128,24 @@ fn deleted_by(file: &ConflictFile) -> Option<Which> {
     }
 }
 
-/// A file as the review keeps it, with what each side of each of its conflicts changed.
-type FileRead = (ReviewFile, Vec<(SideDiff, SideDiff)>);
+/// A file as the review keeps it, with what each side of each of its conflicts changed and where its lines are in
+/// the commits.
+struct FileRead {
+    /// The file.
+    file: ReviewFile,
+    /// What each side of each conflict changed.
+    side_diffs: Vec<(SideDiff, SideDiff)>,
+    /// Where the lines of each conflict are in the commits.
+    places: Vec<BlamePlaces>,
+}
 
 /// A file with conflicts marked in it, with what each side of each changed; none for a file binary, very large, not
 /// UTF-8 or without markers that pair up.
-fn read_file(git: &Git, path: &str, cancel: &CancelToken) -> Result<Option<FileRead>, GitError> {
+fn read_file(
+    git: &Git,
+    (path, commits): (&str, &OperationCommits),
+    cancel: &CancelToken,
+) -> Result<Option<FileRead>, GitError> {
     let sides = read_sides(
         git,
         &MergeSidesRequest {
@@ -151,7 +172,7 @@ fn read_file(git: &Git, path: &str, cancel: &CancelToken) -> Result<Option<FileR
         keep_going: &keep_going,
     });
     let file = review_file(path, text, &marked, &resolutions);
-    let diffs = file
+    let side_diffs = file
         .conflicts
         .iter()
         .map(|conflict| {
@@ -161,7 +182,35 @@ fn read_file(git: &Git, path: &str, cancel: &CancelToken) -> Result<Option<FileR
             )
         })
         .collect();
-    Ok(Some((file, diffs)))
+    let places = places_of(&file, commits, [&sides.base, &sides.current, &sides.incoming]);
+    Ok(Some(FileRead {
+        file,
+        side_diffs,
+        places,
+    }))
+}
+
+/// Where the lines of each conflict of a file are in the commits, from the versions git kept of it: the base, the
+/// current side and the incoming side.
+fn places_of(file: &ReviewFile, commits: &OperationCommits, versions: [&[u8]; 3]) -> Vec<BlamePlaces> {
+    let texts = versions.map(String::from_utf8_lossy);
+    let [base, current, incoming] = texts
+        .each_ref()
+        .map(|text| -> Vec<&str> { split_lines(text).iter().map(|line| line.text).collect() });
+    file.conflicts
+        .iter()
+        .map(|conflict| {
+            blame_places(&BlamePlacesInput {
+                commits,
+                conflict,
+                versions: Versions {
+                    base: &base,
+                    current: &current,
+                    incoming: &incoming,
+                },
+            })
+        })
+        .collect()
 }
 
 /// A file as the review keeps it: its text, and each conflict with its sides and what the rules make of it.

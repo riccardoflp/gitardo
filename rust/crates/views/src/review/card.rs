@@ -4,12 +4,14 @@
 //! **Resolve by hand** and **Accept** (`review.accept`).
 
 use model::conflicts::SideNames;
-use model::review::{Origin, ProposalSource, SideRow, Which};
+use model::review::{ProposalSource, SideRow, Which};
 use ui::layout::{Align, Area, place};
 use ui::{Button, ButtonKind, Icon, Label, Rect, Sense, TextKind, Tone, Ui};
 
+use super::card_lines::{plain_line, proposed_line, side_line};
 use super::decide::{bottom_and_folded, choose_view};
-use super::lines::{Look, code_line, gutter_width, origin_bars};
+use super::line_blame::{HintLine, LineBlameState, ShownHint, line_blame_view};
+use super::lines::gutter_width;
 use super::{CardAi, CardProposal, ConflictCard, Layout, NumberedLine, ProposedLine, ReviewIntent};
 use crate::icons;
 use crate::intent::Intent;
@@ -32,6 +34,8 @@ pub struct CardState<'a> {
     pub can_ask: bool,
     /// The box of **Edit**, when it is open on this card.
     pub writing: Option<super::WritingBox<'a>>,
+    /// The hint open on a line of this card, when one is (`review.line-blame`).
+    pub hint: Option<&'a ShownHint>,
 }
 
 impl CardState<'_> {
@@ -41,6 +45,18 @@ impl CardState<'_> {
             words::side_name(&self.sides.current),
             words::side_name(&self.sides.incoming),
         )
+    }
+
+    /// The hint of one of the lines of the card, over the place the line is drawn at (`review.line-blame`).
+    pub(super) fn line_blame(&self, ui: &mut Ui<'_>, line: HintLine, anchor: Rect) -> Vec<Intent> {
+        let state = LineBlameState {
+            card: self.card,
+            sides: self.sides,
+            line,
+            anchor,
+            hint: self.hint,
+        };
+        line_blame_view(&state, ui)
     }
 }
 
@@ -61,8 +77,8 @@ enum Piece<'a> {
     Streamed(&'a str),
     /// A line of the file around it, faded.
     Around(&'a NumberedLine),
-    /// A line proposed.
-    Proposed(&'a ProposedLine),
+    /// A line proposed, with its place among them.
+    Proposed(usize, &'a ProposedLine),
     /// A proposal of nothing.
     DeletesLines,
     /// Nothing is proposed.
@@ -77,12 +93,12 @@ enum Piece<'a> {
     SideHeading(Which),
     /// A line of a side around its changes.
     SideAround(&'a (usize, String)),
-    /// A row of what a side changed.
-    SideRow(&'a SideRow),
+    /// A row of what a side changed, with the side and its place among the rows.
+    SideRow(Which, usize, &'a SideRow),
     /// The heading of the base.
     BaseHeading,
-    /// A line of the base.
-    BaseLine(&'a str),
+    /// A line of the base, with its place among them.
+    BaseLine(usize, &'a str),
     /// Where the proposal comes from, and the buttons.
     Bottom,
     /// The card folded to one line.
@@ -112,7 +128,13 @@ fn pieces<'a>(state: &CardState<'a>) -> Vec<Piece<'a>> {
         pieces.push(Piece::Columns);
     } else if let Some(proposal) = &card.proposal {
         pieces.extend(card.before.iter().map(Piece::Around));
-        pieces.extend(proposal.lines.iter().map(Piece::Proposed));
+        pieces.extend(
+            proposal
+                .lines
+                .iter()
+                .enumerate()
+                .map(|(index, line)| Piece::Proposed(index, line)),
+        );
         if proposal.lines.is_empty() {
             pieces.push(Piece::DeletesLines);
         }
@@ -126,23 +148,39 @@ fn pieces<'a>(state: &CardState<'a>) -> Vec<Piece<'a>> {
         pieces.push(Piece::Writing);
     }
     if state.layout == Layout::Cards && (card.shown.is_sides_shown || card.proposal.is_none()) {
-        for (which, diff) in [
-            (Which::Current, &card.side_diffs.0),
-            (Which::Incoming, &card.side_diffs.1),
-        ] {
-            pieces.push(Piece::SideHeading(which));
-            pieces.extend(diff.before.iter().map(Piece::SideAround));
-            pieces.extend(diff.rows.iter().map(Piece::SideRow));
-            pieces.extend(diff.after.iter().map(Piece::SideAround));
-        }
-        if card.shown.is_base_shown
-            && let Some(base) = &card.base
-        {
-            pieces.push(Piece::BaseHeading);
-            pieces.extend(base.iter().map(|line| Piece::BaseLine(line)));
-        }
+        pieces.extend(side_pieces(card));
     }
     pieces.push(Piece::Bottom);
+    pieces
+}
+
+/// What each side changed, under its heading, and the base under them when it is shown.
+fn side_pieces(card: &ConflictCard) -> Vec<Piece<'_>> {
+    let mut pieces = Vec::new();
+    for (which, diff) in [
+        (Which::Current, &card.side_diffs.0),
+        (Which::Incoming, &card.side_diffs.1),
+    ] {
+        pieces.push(Piece::SideHeading(which));
+        pieces.extend(diff.before.iter().map(Piece::SideAround));
+        pieces.extend(
+            diff.rows
+                .iter()
+                .enumerate()
+                .map(|(index, row)| Piece::SideRow(which, index, row)),
+        );
+        pieces.extend(diff.after.iter().map(Piece::SideAround));
+    }
+    if card.shown.is_base_shown
+        && let Some(base) = &card.base
+    {
+        pieces.push(Piece::BaseHeading);
+        pieces.extend(
+            base.iter()
+                .enumerate()
+                .map(|(index, line)| Piece::BaseLine(index, line)),
+        );
+    }
     pieces
 }
 
@@ -237,7 +275,6 @@ fn draw_piece(
             (row, gutter),
             (Some(line.number), &line.text, colors.muted_foreground),
         ),
-        Piece::Proposed(line) => proposed_line(ui, row, (line, gutter), &state.names()),
         Piece::DeletesLines => {
             let _ = ui.label(row, &Label::new(words::DELETES_LINES).tone(Tone::Muted));
         }
@@ -262,30 +299,38 @@ fn draw_piece(
         Piece::SideAround((number, text)) => {
             plain_line(ui, (row, gutter), (Some(*number), text, colors.muted_foreground));
         }
-        Piece::SideRow(side_row) => side_line(ui, row, (side_row, gutter)),
         Piece::BaseHeading => {
             let _ = ui.label(row, &Label::new(words::BASE).kind(TextKind::SmallStrong));
         }
-        Piece::Streamed(text) | Piece::BaseLine(text) => plain_line(ui, (row, gutter), (None, text, colors.foreground)),
+        Piece::Streamed(text) => plain_line(ui, (row, gutter), (None, text, colors.foreground)),
+        Piece::Proposed(..) | Piece::SideRow(..) | Piece::BaseLine(..) => {
+            intents.extend(hinted_line(state, ui, (piece, row, gutter)));
+        }
         Piece::Bottom => bottom_and_folded(state, ui, (row, false), intents),
         Piece::Folded => bottom_and_folded(state, ui, (row, true), intents),
     }
 }
 
-/// A line of code with no bar, numbered or not.
-fn plain_line(ui: &mut Ui<'_>, (row, gutter): (Rect, f32), (number, text, color): (Option<usize>, &str, ui::Color)) {
-    let number = number.map_or_default(|number| number.to_string());
-    code_line(
-        ui,
-        row,
-        (text, gutter),
-        &Look {
-            gutter: &number,
-            color,
-            bars: [None, None],
-            tint: None,
-        },
-    );
+/// Draws a line of a card that a commit may have, a line proposed, a row of what a side changed or a line of the
+/// base, with its hint (`review.line-blame`); gives what the hint asks.
+fn hinted_line(state: &CardState<'_>, ui: &mut Ui<'_>, (piece, row, gutter): (Piece<'_>, Rect, f32)) -> Vec<Intent> {
+    let line = match piece {
+        Piece::Proposed(index, line) => {
+            proposed_line(ui, row, (line, gutter));
+            HintLine::Proposed(index)
+        }
+        Piece::SideRow(which, index, side_row) => {
+            side_line(ui, row, (side_row, gutter));
+            HintLine::Row(which, index)
+        }
+        Piece::BaseLine(index, text) => {
+            plain_line(ui, (row, gutter), (None, text, ui.theme().colors.foreground));
+            HintLine::Base(index)
+        }
+        // No other part of a card is a line a commit may have.
+        _ => return Vec::new(),
+    };
+    state.line_blame(ui, line, row)
 }
 
 /// The arrow that folds the card, and **Conflict at line N**, which opens the file at that line
@@ -371,88 +416,4 @@ fn warnings(ui: &mut Ui<'_>, row: Rect, proposal: &CardProposal) {
     let id = ui.id("warnings");
     let response = ui.interact(id, cell, Sense::HOVER);
     ui.tooltip(&response, &whole.join("\n"));
-}
-
-/// A line proposed, with the bar of where it comes from, and the pointer on it saying so.
-fn proposed_line(ui: &mut Ui<'_>, row: Rect, (line, gutter): (&ProposedLine, f32), names: &(String, String)) {
-    let colors = ui.theme().colors;
-    let (bars, tint) = origin_bars(ui, line.origin);
-    let tint = if line.is_warned {
-        Some(colors.warning.with_alpha(40))
-    } else {
-        tint
-    };
-    code_line(
-        ui,
-        row,
-        (&line.line.text, gutter),
-        &Look {
-            gutter: &line.line.number.to_string(),
-            color: colors.foreground,
-            bars,
-            tint,
-        },
-    );
-    if let Some(said) = origin_words(line.origin, names) {
-        let id = ui.id(("line", line.line.number));
-        let response = ui.interact(id, row, Sense::HOVER);
-        ui.tooltip(&response, &said);
-    }
-}
-
-/// What the pointer on a line proposed says.
-pub(super) fn origin_words(origin: Origin, (current, incoming): &(String, String)) -> Option<String> {
-    Some(match origin {
-        Origin::Current => words::from_side(current),
-        Origin::Incoming => words::from_side(incoming),
-        Origin::Both => String::from(words::ON_BOTH_SIDES),
-        Origin::Base => String::from(words::AS_BEFORE),
-        Origin::New => String::from(words::NEW_LINE),
-        Origin::Blank => return None,
-    })
-}
-
-/// A row of what a side changed: the lines alike numbered, those it took out with `-`, those it wrote with `+`.
-fn side_line(ui: &mut Ui<'_>, row: Rect, (side_row, gutter): (&SideRow, f32)) {
-    let colors = ui.theme().colors;
-    let plain = Look {
-        gutter: "",
-        color: colors.foreground,
-        bars: [None, None],
-        tint: None,
-    };
-    match side_row {
-        SideRow::Same { number, text } => {
-            let number = number.to_string();
-            code_line(
-                ui,
-                row,
-                (text, gutter),
-                &Look {
-                    gutter: &number,
-                    ..plain
-                },
-            );
-        }
-        SideRow::Removed { text, .. } => code_line(
-            ui,
-            row,
-            (text, gutter),
-            &Look {
-                gutter: "-",
-                tint: Some(colors.removed_background),
-                ..plain
-            },
-        ),
-        SideRow::Added { text, .. } => code_line(
-            ui,
-            row,
-            (text, gutter),
-            &Look {
-                gutter: "+",
-                tint: Some(colors.added_background),
-                ..plain
-            },
-        ),
-    }
 }

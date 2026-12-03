@@ -2,7 +2,7 @@
 //! last changed each line, in a column before the text (`blame.file`), each with a hover that names the commit and
 //! links to it; and what the page asks of the operations of the blame and of the history.
 
-mod card;
+pub(crate) mod card;
 mod gutter;
 mod note;
 

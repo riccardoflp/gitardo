@@ -57,6 +57,10 @@ themes; the window follows the scale of its monitor.
 cargo run --release --bin gitardo-demo
 ```
 
+In the review of the resolutions of the conflicts, resting the pointer on a line of a conflict says in a hint who last
+changed it, how long ago and with which commit, with a link that shows the commit in the timeline; nothing is drawn
+beside the lines.
+
 Conflicts can be resolved and commit messages drafted by a language model, once `ai.provider` names one: `anthropic`
 or `openai-compatible` over HTTP, or `copilot` for GitHub Copilot, which Gitardo asks through the GitHub Copilot CLI
 with the user's own sign-in and subscription; the CLI is installed and signed in to by the user (`copilot login`).

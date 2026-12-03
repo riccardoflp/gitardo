@@ -30,7 +30,7 @@ fn rebased() -> Repository {
 
 /// The lines git wrote in place of the markers, and the marked lines it took the place of, as the card shows them.
 fn rows_of(state: &State) -> Vec<KeptRow> {
-    let page = app::store::review::page_state(state).unwrap();
+    let page = app::store::review::page_state(state, 0).unwrap();
     let file = page.recorded.first().unwrap();
     assert_eq!(file.path, "m.txt");
     match &file.changes {
@@ -57,7 +57,7 @@ fn review_recorded__after_a_rebase_the_review_lists_m_under_resolved_as_before_w
     assert!(says(&tree, words::RESOLVED_BY_GIT));
     assert!(says(&tree, "Resolved as before 1"));
     review(&mut state, ReviewIntent::Filter(Filter::ResolvedAsBefore));
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     assert!(page.is_recorded_shown(page.recorded.first().unwrap()));
     assert!(page.conflicts().all(|card| !page.is_shown(card)), "only m.txt is kept");
 }
@@ -68,7 +68,7 @@ fn review_recorded__accept_and_write_stage_m_and_the_head_said_1_file_resolved_b
     let mut state = reviewed(&repository);
     assert!(says_in(&drawn(&state), "; 1 file resolved by git as before."));
     review(&mut state, ReviewIntent::AcceptRecorded(String::from("m.txt"), true));
-    let page = app::store::review::page_state(&state).unwrap();
+    let page = app::store::review::page_state(&state, 0).unwrap();
     assert_eq!(page.to_write(), 1);
     let driver = OperationsDriver::new();
     to_the_end(&driver, &mut state, vec![Intent::Review(ReviewIntent::Write)]);
@@ -104,6 +104,6 @@ fn review_recorded__forget_it_asks_then_m_has_its_markers_again_and_its_conflict
     assert!(m.contains("<<<<<<<"), "{m}");
     super::review::read_again(&mut state);
     assert!(cards(&state).iter().any(|card| card.key.path == "m.txt"));
-    let recorded = app::store::review::page_state(&state).unwrap().recorded;
+    let recorded = app::store::review::page_state(&state, 0).unwrap().recorded;
     assert_eq!(recorded, &[] as &[model::review::RecordedFile]);
 }

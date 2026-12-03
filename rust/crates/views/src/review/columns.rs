@@ -5,11 +5,13 @@ use ui::layout::Area;
 use ui::{AccessRole, Border, Color, Description, FillRule, Label, Path, Point, Rect, Split, Splitter, TextKind, Ui};
 
 use super::card::CardState;
+use super::line_blame::HintLine;
 use super::lines::{Look, code_line, gutter_width, origin_bars, rows_of, text_width, wrapped};
 use super::{EVEN, NumberedLine, ReviewIntent, SideColumn};
 use crate::intent::Intent;
 use crate::number::float_of_count;
 use crate::text::review as words;
+use model::review::Which;
 
 /// The narrowest the three columns stand side by side; narrower, they stand one above the other.
 const NARROWEST: f32 = 600.0;
@@ -20,6 +22,16 @@ struct Column<'a> {
     heading: String,
     /// Its lines, numbered, with how each looks.
     lines: Vec<(&'a NumberedLine, Look<'a>)>,
+    /// For each of them, the line of the card it is, when it is one a commit may have (`review.line-blame`).
+    hints: Vec<Option<HintLine>>,
+}
+
+/// The lines of a column a commit may have: those after the lines of the file before them, each by its place; the
+/// lines of the file after them are none of them.
+fn hints(state: &CardState<'_>, own: usize, line: impl Fn(usize) -> HintLine) -> Vec<Option<HintLine>> {
+    std::iter::repeat_n(None, state.card.before.len())
+        .chain((0..own).map(|index| Some(line(index))))
+        .collect()
 }
 
 /// A line of a column as placed: its first row and how many rows it takes.
@@ -108,14 +120,25 @@ fn columns<'a>(state: &CardState<'a>, ui: &Ui<'_>) -> [Column<'a>; 3] {
         Column {
             heading: words::side_heading(true, &state.sides.current),
             lines: side_lines(state, ui, (&card.current, from_current, colors.success)),
+            hints: hints(state, card.current.lines.len(), |index| {
+                HintLine::Column(Which::Current, index)
+            }),
         },
         Column {
             heading: String::from(words::PROPOSED),
             lines: middle_lines(state, ui),
+            hints: hints(
+                state,
+                card.proposal.as_ref().map_or(0, |proposal| proposal.lines.len()),
+                HintLine::Proposed,
+            ),
         },
         Column {
             heading: words::side_heading(false, &state.sides.incoming),
             lines: side_lines(state, ui, (&card.incoming, to_incoming, colors.info)),
+            hints: hints(state, card.incoming.lines.len(), |index| {
+                HintLine::Column(Which::Incoming, index)
+            }),
         },
     ]
 }
@@ -182,15 +205,16 @@ pub fn columns_view(state: &CardState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
     let columns = columns(state, ui);
     if rect.width < NARROWEST {
         let mut area = Area::new(rect);
+        let mut intents = Vec::new();
         for (index, column) in columns.iter().enumerate() {
             let placed = place_lines(ui, column, (0.0, rect.width, gutter));
             let height = row + placed.iter().map(|placed| placed.height).sum::<f32>();
-            draw_column(ui, (index, column), (area.top(height), gutter), &[]);
+            intents.extend(draw_column(ui, (state, index, column), (area.top(height), gutter), &[]));
         }
-        return Vec::new();
+        return intents;
     }
     let band = theme.sizes.spacing.huge;
-    let intents = dragged_widths(state, ui, (rect, band));
+    let mut intents = dragged_widths(state, ui, (rect, band));
     let rects = column_rects(state, (rect, band));
     let placed: Vec<Vec<Placed>> = columns
         .iter()
@@ -205,7 +229,7 @@ pub fn columns_view(state: &CardState<'_>, ui: &mut Ui<'_>) -> Vec<Intent> {
             .filter(|(which, _)| *which == index)
             .map(|(_, line)| *line)
             .collect();
-        draw_column(ui, (index, column), (column_rect, gutter), &lit);
+        intents.extend(draw_column(ui, (state, index, column), (column_rect, gutter), &lit));
     }
     intents
 }
@@ -281,8 +305,15 @@ fn column_rects(state: &CardState<'_>, (rect, band): (Rect, f32)) -> [Rect; 3] {
 }
 
 /// Draws a column: its heading, then its lines, wrapped, those the pointer lights outlined. Each line, and its number
-/// on its first row, is told to the screen reader where it is drawn.
-fn draw_column(ui: &mut Ui<'_>, (which, column): (usize, &Column<'_>), (rect, gutter): (Rect, f32), lit: &[usize]) {
+/// on its first row, is told to the screen reader where it is drawn; a line a commit may have has its hint
+/// (`review.line-blame`), and what the hints ask is given back.
+fn draw_column(
+    ui: &mut Ui<'_>,
+    (state, which, column): (&CardState<'_>, usize, &Column<'_>),
+    (rect, gutter): (Rect, f32),
+    lit: &[usize],
+) -> Vec<Intent> {
+    let mut intents = Vec::new();
     let theme = *ui.theme();
     let row = theme.sizes.row_height;
     let mut area = Area::new(rect);
@@ -325,7 +356,11 @@ fn draw_column(ui: &mut Ui<'_>, (which, column): (usize, &Column<'_>), (rect, gu
                 },
             );
         }
+        if let Some(hint) = column.hints.get(index).copied().flatten() {
+            intents.extend(state.line_blame(ui, hint, line_rect));
+        }
     }
+    intents
 }
 
 /// The lines of the middle column joined to the lines of the sides, by their places among the lines of each column.

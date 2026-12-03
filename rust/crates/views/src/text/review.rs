@@ -358,6 +358,20 @@ pub const ON_BOTH_SIDES: &str = "On both sides";
 pub const AS_BEFORE: &str = "As it was before either side changed it";
 /// What the pointer on a line neither side has says.
 pub const NEW_LINE: &str = "New: neither side has this line";
+/// The name of the hint of a line, for the screen reader (`review.line-blame`).
+pub const LINE_HINT: &str = "Who last changed the line";
+
+/// What the hint of a line a side took out says first: **Taken out by main**.
+#[must_use]
+pub fn taken_out_by(name: &str) -> String {
+    format!("Taken out by {name}")
+}
+
+/// The date and time of the commit that last changed a line, and its short hash.
+#[must_use]
+pub fn dated(date: &str, short: &str) -> String {
+    format!("{date} \u{b7} {short}")
+}
 
 /// A warning in words, at the top of a proposal (`review.proposal-warnings`).
 #[must_use]

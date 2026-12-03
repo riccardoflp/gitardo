@@ -81,8 +81,8 @@ pub fn cards(page: &ReviewPage, known: &Known<'_>, settings: (bool, bool)) -> Ve
         .read
         .files
         .iter()
-        .zip(&readout.side_diffs)
-        .map(|(file, side_diffs)| {
+        .zip(readout.side_diffs.iter().zip(&readout.places))
+        .map(|(file, (side_diffs, places))| {
             let lines: Vec<&str> = file.lines().into_iter().map(|(text, _)| text).collect();
             let pieces = json_pieces(file, &lines);
             let answers = super::ai::answers_of(known.questions, &page.folder, &file.path);
@@ -90,8 +90,8 @@ pub fn cards(page: &ReviewPage, known: &Known<'_>, settings: (bool, bool)) -> Ve
                 .conflicts
                 .iter()
                 .zip(file_proposals(file, (known.choices, &answers), settings))
-                .zip(side_diffs)
-                .map(|((conflict, proposal), diffs)| {
+                .zip(side_diffs.iter().zip(places))
+                .map(|((conflict, proposal), (diffs, places))| {
                     let key = ConflictKey {
                         path: file.path.clone(),
                         index: conflict.index,
@@ -109,6 +109,10 @@ pub fn cards(page: &ReviewPage, known: &Known<'_>, settings: (bool, bool)) -> Ve
                         .unwrap_or_default();
                     let mut card = card(page, (key, conflict, proposal.as_ref()), &shown, diffs.clone());
                     card.ai = ai;
+                    let replaced = proposal
+                        .as_ref()
+                        .map_or(conflict.span.start, |proposal| proposal.replaced.start);
+                    card.spots = super::blame::spots(conflict, places, &card, replaced.min(conflict.span.start));
                     card
                 })
                 .collect();
@@ -278,14 +282,21 @@ fn card(
         current: column(&current),
         incoming: column(&incoming),
         is_accepted,
-        shown: CardShown {
-            is_folded: page.folds.get(&fingerprinted).copied().unwrap_or(is_accepted),
-            is_sides_shown: page.sides_shown.contains(&fingerprinted),
-            is_base_shown: page.base_shown.contains(&fingerprinted),
-        },
+        shown: card_shown(page, &fingerprinted, is_accepted),
         proposal: card_proposal,
         ai: CardAi::default(),
+        spots: views::review::CardSpots::default(),
         key,
+    }
+}
+
+/// What of a card is shown: folded once accepted unless it was folded or unfolded by hand, with its sides and its
+/// base when they were asked for.
+fn card_shown(page: &ReviewPage, fingerprinted: &Fingerprinted, is_accepted: bool) -> CardShown {
+    CardShown {
+        is_folded: page.folds.get(fingerprinted).copied().unwrap_or(is_accepted),
+        is_sides_shown: page.sides_shown.contains(fingerprinted),
+        is_base_shown: page.base_shown.contains(fingerprinted),
     }
 }
 
