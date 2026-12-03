@@ -40,7 +40,7 @@ pub fn questions(effects: &[Effect]) -> Vec<AiQuestion> {
 /// The text of a question about a conflict.
 fn text_of(question: &AiQuestion) -> &str {
     match &question.work {
-        AiWork::Conflict(request) => &request.question,
+        AiWork::Conflict(request) | AiWork::ConflictWithHistory(request, _) => &request.question,
         AiWork::Draft(_) | AiWork::Help(_) => "",
     }
 }

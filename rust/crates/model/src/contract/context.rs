@@ -124,6 +124,9 @@ pub struct FeatureSettings {
     pub conflicts_auto_resolve: bool,
     /// `conflicts.ai`: offer to ask the AI provider about the conflicts the rules leave.
     pub conflicts_ai: bool,
+    /// `conflicts.aiHistory`: the question about a conflict says the date and the summary of the commit that last
+    /// changed each line of the two sides (`ai.conflict-history`).
+    pub conflicts_ai_history: bool,
     /// `editor.external`: the command that opens a file in another editor, with `${file}` and `${line}`; empty for the
     /// program the system has for the file.
     pub external_editor: String,
@@ -241,6 +244,7 @@ impl Default for FeatureSettings {
             cherry_pick_record_origin: false,
             conflicts_auto_resolve: false,
             conflicts_ai: false,
+            conflicts_ai_history: false,
             external_editor: String::new(),
             ai: Box::default(),
             user_settings_file: None,

@@ -2114,6 +2114,13 @@ title: What the AI is told of the commits of the lines of a conflict
 place: the Conflicts page
 show: none
 The part of the question about a conflict that says, for the lines of each side, when they were last changed and why: the date and the summary of their commits, and nothing of who wrote them.
+@card desktop ai.history-notice
+title: What is sent of the commits, said before the first time
+place: the Conflicts page
+show: none
+Before the first question to the AI that carries the commits of the lines of a conflict, says what will be sent and waits for the user to agree.
+Entry points: asking the AI about a conflict, by any entry point of `ai.resolve-conflicts`, with `conflicts.aiHistory` on, until it was agreed to once.
+Offered when: `conflicts.ai` and `conflicts.aiHistory` are on, and the user has not agreed yet.
 @card desktop ai.read-answer
 title: The answer, read
 place: the Conflicts page

@@ -3,7 +3,7 @@
 use super::{SettingInfo, SettingKind, SettingsSection};
 
 /// The settings of the second half of the table.
-pub(super) const REST: [SettingInfo; 28] = [
+pub(super) const REST: [SettingInfo; 29] = [
     SettingInfo {
         key: "conflicts.autoResolve",
         title: "Resolve conflicts by rules",
@@ -22,6 +22,18 @@ pub(super) const REST: [SettingInfo; 28] = [
         default: "false",
         is_repository: false,
         is_experimental: true,
+        kind: SettingKind::Toggle,
+    },
+    SettingInfo {
+        key: "conflicts.aiHistory",
+        title: "Tell the AI the commits of the lines",
+        section: Some(SettingsSection::AiAndConflicts),
+        description: "With each question about a conflict, also send the AI provider the date and the summary, the \
+                      first line of the message, of the commit that last changed each line of the two sides. No name \
+                      and no e-mail address of an author is sent.",
+        default: "false",
+        is_repository: false,
+        is_experimental: false,
         kind: SettingKind::Toggle,
     },
     SettingInfo {

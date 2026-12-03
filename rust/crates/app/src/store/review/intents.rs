@@ -59,6 +59,7 @@ pub fn reduce(state: &mut State, intent: ReviewIntent) -> Vec<Effect> {
         ReviewIntent::Hint(target) => return super::blame::hint(state, target),
         ReviewIntent::ShowCommit(commit) => return show_commit(state, commit),
         ReviewIntent::ResolveWithAi(only) => return super::ai::resolve_with_ai(state, only),
+        ReviewIntent::AnswerHistory(is_agreed) => return super::history::answer(state, is_agreed),
         ReviewIntent::Layout(layout) => state.reviews.layout = layout,
         ReviewIntent::Widths(widths) => state.reviews.widths = widths,
         ReviewIntent::Choose(key, model::review::ChoiceKind::Written) => super::lines::open_box(state, &key),

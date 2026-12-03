@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use json::{Member, Number, Value};
 
+pub mod agreed;
 pub mod changes;
 pub mod file_search;
 pub mod inputs;
@@ -68,6 +69,9 @@ pub struct Persisted {
     pub commit_messages: Vec<RepositoryMessage>,
     /// Whether the Merge pages show the base in a fourth column (`merge-view.show-base`).
     pub merge_shows_base: bool,
+    /// Whether the user agreed to what is sent to the AI of the commits of the lines of a conflict, once told
+    /// (`ai.history-notice`).
+    pub ai_history: agreed::Agreement,
     /// The values given last for the inputs of `branches.format`, by workspace (`branch.name-from-format`).
     pub branch_inputs: Vec<inputs::WorkspaceInputs>,
     /// The folders the user trusts, in the order they were trusted (`trust.ask`, `trust.manage`).
@@ -151,6 +155,7 @@ impl Persisted {
             file_layouts: document.get("fileLayouts").map_or_default(layouts::file_layouts),
             commit_messages: list(&document, "commitMessages", changes::repository_message),
             merge_shows_base: document.get("mergeShowsBase").and_then(Value::as_bool).unwrap_or(false),
+            ai_history: agreed::read(&document, "aiHistoryAgreed"),
             branch_inputs: list(&document, "branchInputs", inputs::workspace_inputs),
             trusted_folders: trust::trusted_folders(&document),
             file_searches: list(&document, "fileSearches", file_search::repository_search),
@@ -207,6 +212,7 @@ impl Persisted {
         if self.merge_shows_base {
             members.push(member("mergeShowsBase", Value::Bool(true)));
         }
+        members.extend(agreed::member("aiHistoryAgreed", self.ai_history));
         if !self.branch_inputs.is_empty() {
             members.push(member(
                 "branchInputs",

@@ -31,7 +31,7 @@ pub fn sort_order(lookup: &mut Lookup) -> Option<SortOrder> {
 
 /// The settings the operations read: `commandPreview`, `branches.format`, `branches.inputs`, `branches.openIn`,
 /// `submodules.updateOnCheckout`, `identities`, `pull.rebase`, `pull.autostash`, `rebase.updateRefs`,
-/// `cherryPick.recordOrigin`, `conflicts.autoResolve`, `conflicts.ai`, `editor.external`, `blame.enabled`,
+/// `cherryPick.recordOrigin`, `conflicts.autoResolve`, `conflicts.ai`, `conflicts.aiHistory`, `editor.external`, `blame.enabled`,
 /// `blame.ignoreWhitespaceAndMoves`, `fileBlame.everyFile` and `hosting.selfHosted`.
 pub fn feature_settings(lookup: &mut Lookup) -> FeatureSettings {
     let defaults = FeatureSettings::default();
@@ -76,6 +76,9 @@ pub fn feature_settings(lookup: &mut Lookup) -> FeatureSettings {
         conflicts_ai: lookup
             .boolean(keys::CONFLICTS_AI, Scope::User)
             .unwrap_or(defaults.conflicts_ai),
+        conflicts_ai_history: lookup
+            .boolean(keys::CONFLICTS_AI_HISTORY, Scope::User)
+            .unwrap_or(defaults.conflicts_ai_history),
         external_editor: lookup
             .string(keys::EXTERNAL_EDITOR, Scope::User)
             .unwrap_or(defaults.external_editor),

@@ -93,6 +93,9 @@ pub struct WindowState<'a> {
     pub large_diff: Option<crate::diff::LargeDiffQuestion<'a>>,
     /// The question asked before a very large file in conflict is shown (`merge-view.page`).
     pub large_merge: Option<crate::merge_view::LargeMergeQuestion<'a>>,
+    /// What is sent to the AI of the commits of the lines of a conflict, said before the first time
+    /// (`ai.history-notice`).
+    pub history_notice: Option<crate::review::HistoryNotice>,
     /// The question asked before closing the page of a file with edits not saved (`file-view.edit`).
     pub close_file: Option<crate::file_view::CloseQuestion<'a>>,
     /// The picker of the co-authors of the next commit, while it is open (`commit.co-authors`).
@@ -334,6 +337,9 @@ fn dialogs(state: &WindowState<'_>, ui: &mut Ui<'_>, intents: &mut Vec<Intent>) 
     }
     if let Some(question) = &state.large_merge {
         intents.extend(crate::merge_view::large_merge_question_view(question, ui));
+    }
+    if let Some(notice) = &state.history_notice {
+        intents.extend(crate::review::history_notice_view(notice, ui));
     }
     if let Some(question) = &state.close_file {
         intents.extend(crate::file_view::close_question_view(question, ui));

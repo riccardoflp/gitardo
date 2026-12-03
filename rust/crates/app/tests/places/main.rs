@@ -10,6 +10,7 @@ mod activity_list;
 mod activity_replay;
 mod activity_tab;
 mod ai;
+mod ai_history;
 mod am_stopped;
 mod beside;
 mod bisect;

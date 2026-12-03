@@ -13,6 +13,7 @@ mod decide;
 mod deleted;
 mod files;
 mod head;
+mod history_notice;
 mod line_blame;
 mod lines;
 mod recorded;
@@ -34,6 +35,7 @@ pub use decide::{accept_view, choose_view};
 pub use deleted::{DeletedState, deleted_card_view};
 pub use files::file_list_view;
 pub use head::{FileState, accept_all_view, accept_file_view, clear_view, page_view, report_view, show_result_view};
+pub use history_notice::{HistoryNotice, history_notice_view};
 pub use line_blame::{
     CardSpots, HintBlame, HintLine, HintTarget, LineBlameState, ShownHint, first_words, hint_rows, line_blame_view,
 };
@@ -490,4 +492,7 @@ pub enum ReviewIntent {
     StopAi,
     /// **Resolve with AI**: open the page, of some files or of all, and ask about each conflict with nothing proposed.
     ResolveWithAi(Option<Vec<String>>),
+    /// The answer to what is sent of the commits of the lines, said before the first time: **Send**, or anything
+    /// else (`ai.history-notice`).
+    AnswerHistory(bool),
 }

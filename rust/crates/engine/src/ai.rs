@@ -326,6 +326,18 @@ impl ConflictRequest {
     }
 }
 
+/// What the question about a conflict says of the commits of the lines of its two sides, with `conflicts.aiHistory`
+/// on (`ai.conflict-history`): read with `review.read-sides-blame`; none when no line has a commit, or when git could
+/// not say, in which case the question is asked without it rather than not asked.
+#[must_use]
+pub fn history_of(git: &git::Git, request: &git::read::review::SidesBlameRequest<'_>) -> Option<String> {
+    let blamed = git::read::review::read_sides_blame(git, request).ok()?;
+    model::ai::conflict_history(&model::ai::HistoryInput {
+        current: &blamed.current,
+        incoming: &blamed.incoming,
+    })
+}
+
 /// What the model proposed for a conflict, and which model it was.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConflictReply {

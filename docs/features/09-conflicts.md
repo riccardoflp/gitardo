@@ -1733,6 +1733,11 @@ Acceptance:
       was cut at its length. Ask again with a lower effort.*
 - [ ] With `ai.provider` set to `copilot`, the question is asked of GitHub Copilot, and its proposal names the Copilot
       model asked.
+- [ ] With `conflicts.aiHistory` on, the question sent about a conflict of a merge ends with the part of
+      `ai.conflict-history`, with the date and the summary of the commit of each line of each side and no author;
+      with it off, it has none.
+- [ ] With `conflicts.aiHistory` on, after `git stash pop` with conflicts the part says the lines of the current side
+      alone, and a conflict with no place on either side is asked about without the part.
 - [ ] Extension: the model chosen in `gitardo.conflicts.aiModel` is asked, not the first one, with `reasoningEffort`
       set to the value of `gitardo.conflicts.aiEffort` when it is set.
 
@@ -1840,14 +1845,15 @@ waits for the user to agree ([D98](../08-decisions.md#d98--the-ai-is-told-the-da
   again, in any repository.
 - **Cancel**, or closing the question, asks the AI nothing and remembers nothing: the next time the AI is asked, the
   question is shown again.
+- That it was agreed to is kept with what the window remembers between runs, as `aiHistoryAgreed`.
 
 Acceptance:
 
-- [ ] With `conflicts.aiHistory` on and never agreed to, **Ask the AI** on a card shows the question, and nothing is
+- [x] With `conflicts.aiHistory` on and never agreed to, **Ask the AI** on a card shows the question, and nothing is
       sent while it waits.
-- [ ] **Send** sends the question about the conflict, and asking about another conflict afterwards shows no question.
-- [ ] **Cancel** sends nothing, and asking again shows the question again.
-- [ ] With `conflicts.aiHistory` off, asking shows no question.
+- [x] **Send** sends the question about the conflict, and asking about another conflict afterwards shows no question.
+- [x] **Cancel** sends nothing, and asking again shows the question again.
+- [x] With `conflicts.aiHistory` off, asking shows no question.
 
 ### `ai.read-answer` — The answer, read
 

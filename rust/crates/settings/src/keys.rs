@@ -84,6 +84,8 @@ pub const COMMIT_SIGN_OFF: &str = "commit.signOff";
 pub const CONFLICTS_AUTO_RESOLVE: &str = "conflicts.autoResolve";
 /// `conflicts.ai`.
 pub const CONFLICTS_AI: &str = "conflicts.ai";
+/// `conflicts.aiHistory`.
+pub const CONFLICTS_AI_HISTORY: &str = "conflicts.aiHistory";
 /// `ai.provider`.
 pub const AI_PROVIDER: &str = "ai.provider";
 /// `ai.endpoint`.
