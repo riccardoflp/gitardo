@@ -325,6 +325,8 @@ export function activate(context: vscode.ExtensionContext): GitardoApi {
     command('gitardo.scmStashStaged', (...groups) => controller.commands.stashFromScm(scmFiles(groups), 'staged')),
     command('gitardo.scmStashAll', (...groups) => controller.commands.stashFromScm(scmFiles(groups), 'all')),
     command('gitardo.undo', () => controller.action({ kind: 'undo' })),
+    command('gitardo.absorbStaged', () => controller.action({ kind: 'absorb' })),
+    command('gitardo.squashFixups', () => controller.action({ kind: 'squashFixups' })),
     // Pull is the button, which pulls the way the settings choose: the pull with no option has a command of its own.
     ...syncActions.map((action) => command(`gitardo.${action}`, () => (action === 'pull' ? controller.commands.pull() : controller.commands.sync(action)))),
     command('gitardo.pullPlain', () => controller.commands.sync('pull')),

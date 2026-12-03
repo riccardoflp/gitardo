@@ -349,12 +349,12 @@ earns it.
 | [`split.commit`](07-history-rewriting.md#splitcommit--split-a-commit) | Split a commit | Operation | Built | Built |
 | [`split.continue`](07-history-rewriting.md#splitcontinue--continue-a-split) | Continue a split | Operation | Built | Built |
 | [`fixup.commit`](07-history-rewriting.md#fixupcommit--add-changes-to-an-earlier-commit) | Add changes to an earlier commit | Operation | Built | Built |
-| [`fixup.read-unpushed-line`](07-history-rewriting.md#fixupread-unpushed-line--the-commits-not-pushed-that-a-fixup-can-go-to) | The commits not pushed that a fixup can go to | Read | Built | Planned |
-| [`fixup.read-staged-lines`](07-history-rewriting.md#fixupread-staged-lines--the-staged-changes-and-who-last-changed-their-lines) | The staged changes, and who last changed their lines | Read | Built | Planned |
-| [`fixup.absorb-targets`](07-history-rewriting.md#fixupabsorb-targets--the-commit-each-staged-change-goes-to) | The commit each staged change goes to | Derivation | Built | Planned |
-| [`fixup.absorb-patches`](07-history-rewriting.md#fixupabsorb-patches--the-patch-of-the-changes-of-each-commit) | The patch of the changes of each commit | Derivation | Built | Planned |
-| [`fixup.absorb`](07-history-rewriting.md#fixupabsorb--absorb-the-staged-changes-into-the-commits-that-last-changed-their-lines) | Absorb the staged changes into the commits that last changed their lines | Operation | Built | Planned |
-| [`fixup.autosquash`](07-history-rewriting.md#fixupautosquash--squash-the-fixups-into-their-commits) | Squash the fixups into their commits | Operation | Built | Planned |
+| [`fixup.read-unpushed-line`](07-history-rewriting.md#fixupread-unpushed-line--the-commits-not-pushed-that-a-fixup-can-go-to) | The commits not pushed that a fixup can go to | Read | Built | Built |
+| [`fixup.read-staged-lines`](07-history-rewriting.md#fixupread-staged-lines--the-staged-changes-and-who-last-changed-their-lines) | The staged changes, and who last changed their lines | Read | Built | Built |
+| [`fixup.absorb-targets`](07-history-rewriting.md#fixupabsorb-targets--the-commit-each-staged-change-goes-to) | The commit each staged change goes to | Derivation | Built | Built |
+| [`fixup.absorb-patches`](07-history-rewriting.md#fixupabsorb-patches--the-patch-of-the-changes-of-each-commit) | The patch of the changes of each commit | Derivation | Built | Built |
+| [`fixup.absorb`](07-history-rewriting.md#fixupabsorb--absorb-the-staged-changes-into-the-commits-that-last-changed-their-lines) | Absorb the staged changes into the commits that last changed their lines | Operation | Built | Built |
+| [`fixup.autosquash`](07-history-rewriting.md#fixupautosquash--squash-the-fixups-into-their-commits) | Squash the fixups into their commits | Operation | Built | Built |
 | [`drag.list-drop-entries`](07-history-rewriting.md#draglist-drop-entries--what-a-drop-offers) | What a drop offers | Derivation | Built | Built |
 | [`drag.drop`](07-history-rewriting.md#dragdrop--drag-a-commit-or-a-branch-onto-the-timeline) | Drag a commit or a branch onto the timeline | View | Built | Built |
 | [`range-diff.read-last-rewrite`](07-history-rewriting.md#range-diffread-last-rewrite--read-what-a-branch-was-before-it-was-rewritten) | Read what a branch was before it was rewritten | Read | Built | Built |

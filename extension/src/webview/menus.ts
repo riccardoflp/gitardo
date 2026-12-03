@@ -169,6 +169,8 @@ export function changesMenu(state: RepoState): MenuEntry[] {
     // Staging everything would mark the conflicts resolved, markers and all.
     unstaged.length + untracked.length > 0 && !conflicted.length && { label: 'Stage all changes', feature: 'changes.stage-all', run: () => act({ kind: 'stageAll' }) },
     staged.length > 0 && { label: 'Unstage all changes', feature: 'changes.unstage-all', run: () => act({ kind: 'unstageAll' }) },
+    // Each staged change goes to the commit not pushed that last changed its lines; the engine says which before it runs.
+    staged.length > 0 && state.head.commit !== null && !conflicted.length && !state.operation && { label: 'Absorb staged changes…', feature: 'fixup.absorb', run: () => act({ kind: 'absorb' }) },
     'separator',
     // In the middle of a merge or a rebase, aborting it is what goes back.
     !state.operation && { label: 'Discard all changes…', danger: true, feature: 'changes.discard-all', run: () => act({ kind: 'discardChanges' }) },
@@ -289,6 +291,8 @@ export function commitMenu(row: Row, state: RepoState, tools: CommitMenuTools): 
       feature: 'fixup.commit',
       run: () => act({ kind: 'fixup', hash, isRoot: row.parents.length === 0 }),
     },
+    // Every fixup commit not pushed is folded into the commit it is for, whichever of them the menu is of.
+    range && row.subject.startsWith('fixup! ') && { label: 'Squash the fixups into their commits…', feature: 'fixup.autosquash', run: () => act({ kind: 'squashFixups' }) },
     // The commit before it is made again too, so it must be on the same line.
     range && row.parents.length === 1 && rebaseRange(row.parents[0], state) && {
       label: 'Squash into the commit before it…',

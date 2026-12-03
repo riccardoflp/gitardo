@@ -199,6 +199,10 @@ export function engineRuns(
       return [{ feature: 'split.commit', target: { kind: 'commit', commit: action.hash } }];
     case 'fixup':
       return [{ feature: 'fixup.commit', target: { kind: 'commit', commit: action.hash } }];
+    case 'absorb':
+      return [{ feature: 'fixup.absorb', target: { kind: 'head' } }];
+    case 'squashFixups':
+      return [{ feature: 'fixup.autosquash', target: { kind: 'head' } }];
     case 'cherryPick':
       return [{ feature: 'cherry-pick.commit', target: { kind: 'commit', commit: action.hash } }];
     case 'cherryPickMany':

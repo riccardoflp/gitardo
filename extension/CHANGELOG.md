@@ -4,6 +4,11 @@ What changed in each version of Gitardo. The versions follow [Semantic Versionin
 
 ## Unreleased
 
+### Added
+
+- **Absorb staged changes…** in the context menu of the uncommitted changes row of the graph, and **Gitardo: Absorb Staged Changes…** in the Command Palette, put each staged change, as a `fixup!` commit, on the commit not pushed that last changed the lines it touches, found by `git blame`. One question shows first which change goes to which commit, what stays staged and why, and the commands, with **Absorb**. A change whose lines are of several commits, of a commit that is pushed or before a merge, or beside a line a later commit changed, and a file that is new, deleted or binary, stay staged. No commit is rewritten; **Undo** takes the fixup commits back with everything staged again, and when a step fails what was not absorbed is staged as it was. Gitardo's engine runs it.
+- **Squash the fixups into their commits…** in the context menu of a `fixup!` commit, **Squash the fixups in** on the message after an absorb, and **Gitardo: Squash the Fixups into Their Commits…** in the Command Palette fold every `fixup!` commit not pushed into the commit it is for with one `git rebase --autosquash`, after asking. **Undo** takes the rebase back.
+
 ### Changed
 
 - The details and the tab of a commit no longer say **Checking the signature…** while Git reads it: the line **Signature** comes once Git says the commit is signed, so the parents and the files under it no longer move down and up again at every commit that is not signed.
