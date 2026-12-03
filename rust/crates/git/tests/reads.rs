@@ -11,6 +11,8 @@ mod branch_log;
 mod commit_graph;
 #[path = "reads/conflicts.rs"]
 mod conflicts;
+#[path = "reads/explain.rs"]
+mod explain;
 #[path = "reads/file_search.rs"]
 mod file_search;
 #[path = "reads/github.rs"]

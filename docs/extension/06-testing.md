@@ -295,6 +295,10 @@ the extension finds it from `gitardo.engine.path`, which the e2e and UI scripts 
   while the history is the same and read again when it changed, and checks the rows, the positions and the matches
   against `git log` with the same arguments; R8
   of [04-differences.md](../transition/04-differences.md#reads-of-the-graph-stage-7) is its own test.
+- `test/engineExplain.test.ts`, for Explain with AI (milestone M57), with the same fake language model: the
+  follow-up that opens the tab on a commit and on a branch since `main`, what `read/explain.ask` sends the model and
+  answers, what VS Code refuses, and that nothing is asked with nothing to explain; `test/explain.test.ts` reads what
+  the tab says was sent, the Markdown of an answer, and the entries of the menus.
 - `test/engineAi.test.ts`, for the AI and GitHub, answers the engine's host questions with a fake language model,
   which keeps what it was asked: what the draft of a commit message and the question about a conflict send the model,
   what the same answer gives, that cancelling a read cancels the question to the model, and that choosing the model

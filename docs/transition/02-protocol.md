@@ -6,7 +6,7 @@ here are those of `rust/crates/model` and `rust/crates/engine`; the crate `proto
 converts them, so this page is what `protocol` must be, field by field. Where a type is long and plain, its fields are
 given once in [Types](#types) and the messages name it.
 
-This is version **1.16** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
+This is version **1.20** of the protocol. Version 1.0 is what stage 1 built: starting and stopping, the repositories,
 their state and the log. Version 1.1 adds what stage 2 built for the features: `feature/run`, `feature/ask`,
 `feature/confirm`, `question/validate`, `feature/followUps` and `settings/changed`. Version 1.2 adds what stage 3 built
 for Undo: `journal/last` and `journal/record`. Version 1.3 adds what stage 4 built for the conflicts (area 4): the
@@ -184,6 +184,14 @@ needed for the hint of a line of a conflict: the read `read/review.line-blame`, 
 [reads](#reads), which answers the lines of one version of a conflict with who last changed each. An older extension
 never asks it; an older engine answers it with the error of a method it does not have, which the extension takes as
 no blame.
+
+Version 1.20 adds what milestone M57
+([D99](../08-decisions.md#d99--the-ai-says-what-commits-do-from-their-messages-and-their-diff-on-a-page-that-says-what-was-sent-proposed))
+needed for Explain with AI: the follow-up `explain`, which opens the tab of an explanation;
+[`read/explain.ask`](#explain-with-ai), which reads the commits and asks a language model of the host what they do;
+and the purpose `explain` of `host/languageModel`. An older engine has neither `explain.changes` nor the read; an
+older extension is never sent the follow-up, since it never runs the two operations. The versions 1.16 to 1.19 are
+kept for the milestones M53 to M56.
 
 ## Transport
 
@@ -733,6 +741,35 @@ result: {
 
 It fails as git does, or when a line has more than 1,000 commits, which Gitardo does not compare.
 
+### Explain with AI
+
+`read/explain.ask` (1.20, `explain.ask`) reads, in a repository opened, the messages and the diff of the commits that
+the follow-up `explain` named (`explain.read-material`), writes the question (`explain.question`) and asks it of the
+host's first language model with `host/languageModel`: `purpose` `explain`, `model` and `effort` null, and `read`
+the id of the read, so that the extension shows the text as it comes (`crates/protocol/src/explain.rs`).
+
+```ts
+params: { repository: string, target: ExplainTarget }
+ExplainTarget: {
+  title: string,                       // "Commit 3f2a1c9", "feature since main"
+  asks: "changes" | "releaseNotes",
+  subject:
+    | { kind: "commits", commits: string[] }           // full ids, newest first
+    | { kind: "range", from: string, to: string,       // full ids
+        mode: "sinceDiverged" | "everything", path?: string },
+}
+result:
+  | { kind: "answered", markdown: string, model: string,
+      sent: { commits: number, hasMoreCommits: boolean, diffCharacters: number, diffSent: number } }
+  | { kind: "failed", message: string }
+```
+
+`sent` is what the question carried: how many messages, whether older commits were left out, how many characters of
+diff there were and how many were sent. With no commit and no change the answer is `failed` with *There is nothing to
+explain: no commit and no change.* and no model is asked; a model that refuses is `failed` in the host's words. An id
+that is not the full id of a commit is the error of parameters that are not right; a read cancelled with `$/cancel`
+cancels the question to the model. Nothing in the repository changes.
+
 ## Features
 
 ### `feature/run`
@@ -830,7 +867,8 @@ object with a `kind` and the fields of its variant. Stage 2 sends `say`, `select
 `selectBeforeHead`, `openCommitPage`, `emptyCommitMessage`, `preparedMessage`, `fillCommitMessage`,
 `readPullRequests`, `offer`, `copyToClipboard`, `openUrl`, `openReview`, `closeMergePage`, `openWindow`, `showFolder`,
 `rememberInputs` and `editFile` (`crates/protocol/src/feature/follow_up.rs`); version 1.3 adds `offerRun`; version 1.11
-adds `openRangeDiff` and `offerBeforeRun`; the others are sent from the stage that moves their features.
+adds `openRangeDiff` and `offerBeforeRun`; version 1.20 adds `explain`; the others are sent from the stage that
+moves their features.
 
 `offerRun` is `{ kind: "offerRun", label, feature, target: Target, answers: Record<string, Answer> }`: a button named
 `label` that runs `feature` on `target` with `answers` given, as **Remove anyway** after git refuses a worktree with
@@ -841,7 +879,9 @@ cannot cross (an answer of the engine's own reads, such as a list of names) is l
 about: its `label` is a third button of the warning, **Compare First** before a force push, which answers
 `{ run: false }` and sends `feature/run` of `feature` once the plan backed out. `openRangeDiff` (1.11) is
 `{ kind: "openRangeDiff", title, branch, ranges }`: the tab of what a rewrite changed opens, named `<branch> · what
-changed`, and asks `read/range-diff.read-pairs` with `ranges`.
+changed`, and asks `read/range-diff.read-pairs` with `ranges`. `explain` (1.20) is `{ kind: "explain", target:
+ExplainTarget }`: the tab of an explanation opens on what `explain.changes` or `explain.release-notes` named, and asks
+[`read/explain.ask`](#explain-with-ai) with `target`.
 
 | `FollowUp` | Carried out by | In the extension |
 | --- | --- | --- |
@@ -922,9 +962,9 @@ Each answers `null` when the user backs out or the host cannot.
 | `host/secret` | `{ name }` | `{ value: string \| null }` | `system::read_secret` |
 | `host/storeSecret` | `{ name, value: string \| null }` | `null` | `system::write_secret`, `delete_secret` |
 
-`LanguageModelRequest = { purpose: "commitMessage" | "conflict" | "help", model: string | null, effort: "low" |
+`LanguageModelRequest = { purpose: "commitMessage" | "conflict" | "help" | "explain", model: string | null, effort: "low" |
 "medium" | "high" | "xhigh" | "max" | null, messages: { role: "user" | "assistant", text: string }[], read: id | null,
-features?: { id: string, title: string }[] }` (1.6; `help` and `features` 1.11, `features` sent only for the answer of
+features?: { id: string, title: string }[] }` (1.6; `explain` 1.20; `help` and `features` 1.11, `features` sent only for the answer of
 a question to Ask Gitardo, whose `[[id]]` the extension writes as the title in bold as it comes). `model` is the id of the model, null for VS Code's first; `effort` goes as `configuration.reasoningEffort` of
 the request, null for as the model is set up; `purpose` chooses the justification VS Code shows. `read` is the id of
 the extension's read the question is asked for, null when a feature asks: the extension shows the text as it comes

@@ -272,7 +272,8 @@ pub(crate) fn bar_entries(state: &HistoryState<'_>, several: &Several) -> Vec<Se
     entries
 }
 
-/// The entries of the menu of a selection, in order, with the place of the separator before **Copy hashes**.
+/// The entries of the menu of a selection, in order, with the place of the separator before **Copy hashes**; the
+/// last two ask the AI provider what the commits do and for a draft of their release notes.
 pub(crate) fn menu_entries(state: &HistoryState<'_>, several: &Several) -> (Vec<SelectionEntry>, usize) {
     let mut entries = Vec::new();
     if offers_squash(state, several) {
@@ -298,6 +299,16 @@ pub(crate) fn menu_entries(state: &HistoryState<'_>, several: &Several) -> (Vec<
         entries.push(SelectionEntry::keeps(patch_words::COPY_AS_PATCH, None, "patch.copy"));
         entries.push(SelectionEntry::keeps(patch_words::SAVE_AS_PATCH, None, "patch.save"));
     }
+    entries.push(SelectionEntry::keeps(
+        crate::text::explain::EXPLAIN,
+        None,
+        "explain.changes",
+    ));
+    entries.push(SelectionEntry::keeps(
+        crate::text::explain::RELEASE_NOTES,
+        None,
+        "explain.release-notes",
+    ));
     (entries, separator)
 }
 

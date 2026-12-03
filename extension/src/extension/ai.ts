@@ -41,6 +41,7 @@ const JUSTIFICATIONS: Record<LanguageModelRequest['purpose'], string> = {
   commitMessage: 'Gitardo sends your uncommitted changes to the model to draft a commit message.',
   conflict: 'Gitardo sends the conflicts of the merge, and the lines around them, to the model to propose how to resolve them.',
   help: 'Gitardo sends your question and a guide to its features to the model, nothing of your repository.',
+  explain: 'Gitardo sends the messages and the diff of the commits you chose to the model, to say what they do.',
 };
 
 /** The models chosen in the Chat for the questions to `@gitardo` being answered, by their id: VS Code may not list them. */

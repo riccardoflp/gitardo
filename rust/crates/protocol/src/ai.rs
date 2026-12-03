@@ -31,6 +31,8 @@ pub enum PurposeJson {
     Conflict,
     /// How to do something with Gitardo (`help.ask`, version 1.11).
     Help,
+    /// What some commits do, or a draft of their release notes (`explain.ask`, version 1.20).
+    Explain,
 }
 
 impl From<Purpose> for PurposeJson {
@@ -39,6 +41,7 @@ impl From<Purpose> for PurposeJson {
             Purpose::CommitMessage => PurposeJson::CommitMessage,
             Purpose::Conflict => PurposeJson::Conflict,
             Purpose::Help => PurposeJson::Help,
+            Purpose::Explain => PurposeJson::Explain,
         }
     }
 }

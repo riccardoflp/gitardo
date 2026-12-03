@@ -136,6 +136,8 @@ export function engineRuns(
       return [{ feature: 'branch.fast-forward', target: { kind: 'branch', name: action.name } }];
     case 'rangeDiff':
       return [rangeDiffRun(action.target, action.name, action.withUpstream ?? false)];
+    case 'explain':
+      return [explainRun(action.on, action.notes ?? false, state.rows)];
     case 'deleteRemoteBranch':
       return [{ feature: 'remote.delete-branch', target: { kind: 'remoteBranch', name: action.name } }];
     case 'createTag':
@@ -368,6 +370,23 @@ function newestFirst(hashes: string[], rows: RepoState['rows'] | undefined): str
   const order = new Map((rows ?? []).map((row, index) => [row.hash, index]));
   if (!hashes.every((hash) => order.has(hash))) return hashes;
   return [...hashes].sort((one, other) => order.get(one)! - order.get(other)!);
+}
+
+/**
+ * **Explain with AI**, or the draft of release notes (`explain.changes`, `explain.release-notes`): on one commit, on
+ * several in the order of the graph, newest first, or on a branch or a remote branch.
+ */
+export function explainRun(
+  on: { commits: string[] } | { branch: string } | { remoteBranch: string },
+  notes: boolean,
+  rows: RepoState['rows'] | undefined,
+): EngineRun {
+  const feature = notes ? 'explain.release-notes' : 'explain.changes';
+  if ('branch' in on) return { feature, target: { kind: 'branch', name: on.branch } };
+  if ('remoteBranch' in on) return { feature, target: { kind: 'remoteBranch', name: on.remoteBranch } };
+  const [only, ...others] = on.commits;
+  if (only !== undefined && !others.length) return { feature, target: { kind: 'commit', commit: only } };
+  return { feature, target: { kind: 'commits', commits: newestFirst(on.commits, rows) } };
 }
 
 /** What a rewrite changed (`range-diff.compare`): of a branch or of a remote branch, or of a branch against its upstream. */

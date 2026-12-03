@@ -97,6 +97,8 @@ pub struct State {
     pub new_worktrees: super::new_worktrees::NewWorktreesPage,
     /// The page of what a rewrite changed, while it is open (`range-diff.page`).
     pub range_diff: Option<super::range_diff::RangeDiffPage>,
+    /// The page of an explanation, while it is open (`explain.page`).
+    pub explain: Option<super::explain::ExplainPage>,
     /// The Large files page (`lfs.page`).
     pub large_files: super::large_files::LargeFilesPage,
     /// The blame of the File pages (`blame.current-line`, `blame.file`).

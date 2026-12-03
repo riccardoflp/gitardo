@@ -140,6 +140,11 @@ pub enum FollowUpJson {
         /// The two lines compared, which `read/range-diff.read-pairs` is given.
         ranges: RangesJson,
     },
+    /// The tab of an explanation opens on these commits, and asks `read/explain.ask` (1.20, `explain.page`).
+    Explain {
+        /// What is explained, and what is asked about it.
+        target: crate::explain::ExplainTargetJson,
+    },
     /// An operation offered in the warning of a plan, in place of the plan (1.11): **Compare First** before a force
     /// push. Its button runs nothing of the plan, and the operation once the warning is closed.
     OfferBeforeRun {
@@ -249,6 +254,9 @@ impl FollowUpJson {
                 title: target.title.clone(),
                 branch: target.branch.clone(),
                 ranges: RangesJson::from(&target.ranges),
+            },
+            FollowUp::Explain(target) => FollowUpJson::Explain {
+                target: crate::explain::ExplainTargetJson::from(&**target),
             },
             FollowUp::WriteSetting(written) => FollowUpJson::WriteSetting {
                 key: written.key.clone(),

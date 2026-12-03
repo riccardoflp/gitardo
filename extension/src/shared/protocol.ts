@@ -3,6 +3,7 @@ import type { SyntaxTheme } from '../flow/diff/protocol';
 import type { FileIconTheme } from './fileIcons';
 import type { Hosting, HostingService } from './hosting';
 import type { LargeFilesAsk, LargeFilesInfo } from './lfs';
+import type { ExplainRead } from './explain';
 import type { RangeDiffPairs, RangeDiffTarget } from './rangeDiff';
 import type { RepositoryRow, ShownParts } from './repositories';
 import type { TagMarks } from './tagMarks';
@@ -376,6 +377,7 @@ export type ViewKind =
   | 'conflicts'
   | 'repositories'
   | 'rangeDiff'
+  | 'explain'
   | 'largeFiles';
 
 /** The pairs of the tab of what a rewrite changed: being read, read, or what git said. */
@@ -461,6 +463,11 @@ export type Action =
    * `withUpstream` a branch against its upstream (`range-diff.compare`).
    */
   | { kind: 'rangeDiff'; target: 'branch' | 'remote'; name: string; withUpstream?: boolean }
+  /**
+   * **Explain with AI**, or with `notes` **Draft release notes with AI**, on commits by their hashes, newest first, or
+   * on a branch or a remote branch, which asks where it started (`explain.changes`, `explain.release-notes`).
+   */
+  | { kind: 'explain'; on: { commits: string[] } | { branch: string } | { remoteBranch: string }; notes?: boolean }
   | { kind: 'deleteRemoteBranch'; name: string }
   /** As the settings of git say when `mode` is left out; `ask` asks which way. */
   | { kind: 'merge'; ref: string; mode?: MergeMode | 'ask' }
@@ -695,6 +702,8 @@ export type HostMessage =
   | { type: 'repositories'; rows: RepositoryRow[] | null; shown?: ShownParts | null; engineMissing?: boolean }
   /** What the tab of what a rewrite changed shows (`range-diff.page`): the pairs while they are read, once read, or why not. */
   | { type: 'rangeDiff'; read: RangeDiffRead }
+  /** What the tab of an explanation shows (`explain.page`): the answer as it comes, whole, stopped, or why there is none. */
+  | { type: 'explain'; read: ExplainRead }
   /** What the Large files tab shows (`lfs.page`). Null, with `error`, when it could not be read. */
   | { type: 'largeFiles'; info: LargeFilesInfo | null; error?: string };
 
@@ -759,6 +768,10 @@ export type WebviewMessage =
   | { type: 'takeCompareFile'; file: FileChange }
   /** Copies the changes of the comparison as a patch. */
   | { type: 'copyComparePatch' }
+  /** In the tab of a comparison: **Explain with AI** of its two sides (`explain.changes`). */
+  | { type: 'explainCompare' }
+  /** In the tab of an explanation: stops the answer, asks the same again, or asks the other question (`explain.page`). */
+  | { type: 'explain'; ask: 'stop' | 'again' | 'other' }
   /** Copies these commits as one patch that `git am` takes, oldest first, or with `save` saves it to a file the user chooses. */
   | { type: 'formatPatch'; hashes: string[]; save?: boolean }
   /** Opens the comparison on the hosting service of the main remote (`compare.open-on-service`). */

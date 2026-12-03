@@ -26,7 +26,7 @@ import { LargeFilesTabs } from './largeFiles';
 import { MenuContext } from './menuContext';
 import { LFS_WORDS, notDownloadedMessage } from '../shared/lfs';
 import { completed, graphState, readCommits } from '../engine/graph';
-import { RangeDiffTab } from './rangeDiffTab';
+import { OwnTabs } from './ownTabs';
 import { type GroupHost, REFRESH_DELAY, RepositorySession, type SessionHost, ViewGroup, errorText, firstParent, keepOpen, pageSize } from './repositorySession';
 import { Sessions, tabTitle } from './sessions';
 import { RepositoriesAhead } from './repositoriesAhead';
@@ -184,7 +184,7 @@ export class Controller implements vscode.Disposable {
   /** What Gitardo is doing that takes time, in the status bar. */
   readonly activity: Activity;
   /** The tab of what a rewrite changed, commit by commit (`range-diff.page`). */
-  private readonly rangeDiffTab: RangeDiffTab;
+  private readonly ownTabs: OwnTabs;
 
   /** Fires whenever the state of the repository the panel and the side bar show has been reloaded. */
   readonly onDidChangeState = this.stateEmitter.event;
@@ -293,7 +293,7 @@ export class Controller implements vscode.Disposable {
       make: (root) => new RepositorySession(root, sessionHost),
       letGo: (session, last) => this.repositories.letGo(session, last),
     });
-    this.rangeDiffTab = new RangeDiffTab({
+    this.ownTabs = new OwnTabs({
       attach: (webview, kind, data) => this.attach(webview, kind, data),
       pin: (webview, repo) => (repo ? this.pinned.set(webview, repo) : this.pinned.delete(webview)),
       track: (title, work) => this.activity.track(title, work),
@@ -373,7 +373,7 @@ export class Controller implements vscode.Disposable {
       fileHistory: (uri) => this.history.fileHistory(uri),
       goToCommit: (on) => this.history.goToCommit(on),
       openCommit: (hash, repo) => this.commitTabs.openCommit(hash, repo),
-      openRangeDiff: (target, repo) => this.rangeDiffTab.open(target, repo),
+      ownTabs: this.ownTabs,
       openWorktreeSetup: (on) => this.worktreeSetup.open(on),
       openLargeFiles: (on) => this.openLargeFiles(on),
       reviewConflicts: (paths, ai, on) => this.conflictReviews.reviewConflicts(paths, ai, on),
@@ -397,7 +397,7 @@ export class Controller implements vscode.Disposable {
       diffs: this.diffs,
       history: this.history,
       largeFiles: this.largeFiles,
-      rangeDiffTab: this.rangeDiffTab,
+      ownTabs: this.ownTabs,
       repositories: this.repositories,
       unsaved: this.unsaved,
       worktreeSetup: this.worktreeSetup,

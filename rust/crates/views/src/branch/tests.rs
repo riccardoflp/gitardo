@@ -3,6 +3,7 @@
 #![allow(non_snake_case, reason = "tests are named <feature>__<what they check>")]
 
 mod bisect;
+mod explain;
 mod tags;
 mod upstream;
 

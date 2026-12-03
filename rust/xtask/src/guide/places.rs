@@ -5,7 +5,7 @@ use super::clean::clean;
 
 /// The place of the cards of each file of the catalog, by the number of the file, in the words of the names of the
 /// places of the window.
-const AREAS: [(&str, &str); 20] = [
+const AREAS: [(&str, &str); 21] = [
     ("01", "Repositories, in the side column"),
     ("02", "the timeline"),
     ("03", "the header, Search and Quick search"),
@@ -26,6 +26,7 @@ const AREAS: [(&str, &str); 20] = [
     ("18", "the Settings page"),
     ("19", "the bottom panel"),
     ("21", "the Files page"),
+    ("22", "the timeline"),
 ];
 
 /// The place of the cards of a file of the catalog: `docs/features/06-branches-tags-remotes.md` is the branch rail.

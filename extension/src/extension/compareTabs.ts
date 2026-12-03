@@ -316,6 +316,13 @@ export class CompareTabs {
     void vscode.window.showInformationMessage(`Gitardo: copied the changes of ${files} ${files === 1 ? 'file' : 'files'} as a patch.`);
   }
 
+  /** **Explain with AI** of the two sides of a comparison, which are commits (`explain.changes`). */
+  async explain(tab: CompareTab): Promise<void> {
+    const { from, to } = tab;
+    if (from.hash === WORKTREE || to.hash === WORKTREE || from.hash === to.hash) return;
+    await this.host.run([{ feature: 'explain.changes', target: this.comparisonTarget(tab) }], tab.repo);
+  }
+
   /**
    * Opens the comparison on the hosting service of the main remote, each side by the name it has there: a branch by its
    * upstream there, a remote branch of that remote and a tag by their names, anything else by its commit, which the

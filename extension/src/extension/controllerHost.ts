@@ -10,7 +10,6 @@ import type { Repository } from '../engine/reads';
 import type { HostHooks } from '../engine/vscode';
 import type { Hosting } from '../shared/hosting';
 import type { Action, Loading, RepoInfo, RepoState, ToViews, ViewKind } from '../shared/protocol';
-import type { RangeDiffTarget } from '../shared/rangeDiff';
 import type { TagMarks } from '../shared/tagMarks';
 import type { Activity } from './activity';
 import type { Commands } from './commands';
@@ -23,7 +22,7 @@ import type { GitFoldersHeard } from './gitFoldersHeard';
 import type { HistoryShown } from './historyShown';
 import type { KeptRepositories } from './keptRepositories';
 import type { LargeFilesTabs } from './largeFiles';
-import type { RangeDiffTab } from './rangeDiffTab';
+import type { OwnTabs } from './ownTabs';
 import type { RepositoriesShown } from './repositoriesShown';
 import type { RepositoriesView } from './repositoriesView';
 import type { GroupHost, RepositorySession, ViewGroup } from './repositorySession';
@@ -155,7 +154,8 @@ export interface ControllerHost {
   fileHistory(uri?: vscode.Uri): Promise<void>;
   goToCommit(on?: ViewGroup): Promise<void>;
   openCommit(hash?: unknown, repo?: Repository): Promise<void>;
-  openRangeDiff(target: RangeDiffTarget, repo: Repository): Promise<void>;
+  /** The tabs of what a rewrite changed and of an explanation, which the follow-ups of the engine open. */
+  readonly ownTabs: OwnTabs;
   openWorktreeSetup(on?: ViewGroup): Promise<void>;
   openLargeFiles(on?: ViewGroup): Promise<void>;
   reviewConflicts(paths?: string[], ai?: boolean, on?: ViewGroup): Promise<void>;
@@ -169,7 +169,7 @@ export interface ControllerParts {
   readonly diffs: FileDiffs;
   readonly history: HistoryShown;
   readonly largeFiles: LargeFilesTabs;
-  readonly rangeDiffTab: RangeDiffTab;
+  readonly ownTabs: OwnTabs;
   readonly repositories: RepositoriesShown;
   readonly unsaved: UnsavedFiles;
   readonly worktreeSetup: WorktreeSetupTab;

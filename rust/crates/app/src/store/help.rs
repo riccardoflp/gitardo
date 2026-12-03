@@ -223,7 +223,7 @@ fn answered(state: &mut State, result: AiResult) {
                 *kept = text;
             }
         }
-        Ok(AiReply::Conflict(_) | AiReply::Draft(_)) => {}
+        Ok(AiReply::Conflict(_) | AiReply::Draft(_) | AiReply::Explain(_)) => {}
         Err(failed) => {
             if let Some(need) = failed.need {
                 state.operations.said = Some(super::draft::copilot_said(need));

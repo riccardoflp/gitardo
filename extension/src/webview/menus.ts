@@ -312,6 +312,7 @@ export function commitMenu(row: Row, state: RepoState, tools: CommitMenuTools): 
     { label: 'Copy message', feature: 'commits.copy-message', run: () => act({ kind: 'copyMessage', hash }) },
     canFormatPatch([row]) && { label: 'Copy as patch', feature: 'patch.copy', run: () => formatPatch([row]) },
     canFormatPatch([row]) && { label: 'Save as patch…', feature: 'patch.save', run: () => formatPatch([row], true) },
+    ...(row.stash ? [] : explainEntries({ commits: [hash] })),
     !row.stash && { label: 'Save as archive…', feature: 'archive.save', run: () => act({ kind: 'saveArchive', at: hash }) },
   ];
 }
@@ -395,6 +396,20 @@ export function selectionMenu(rows: Row[], state: RepoState, onCompare: (compari
     { label: 'Copy hashes', feature: 'commits.copy-hash', run: () => copy(rows.map((row) => row.hash).join('\n')) },
     canFormatPatch(rows) && { label: 'Copy as patch', feature: 'patch.copy', run: () => formatPatch(rows) },
     canFormatPatch(rows) && { label: 'Save as patch…', feature: 'patch.save', run: () => formatPatch(rows, true) },
+    ...explainEntries({ commits: rows.map((row) => row.hash) }),
+  ];
+}
+
+/**
+ * **Explain with AI** (`explain.changes`) on a commit; with **Draft release notes with AI** (`explain.release-notes`)
+ * on several commits, and on a branch or a remote branch, whose entries end with `…` since they ask where it started.
+ */
+export function explainEntries(on: { commits: string[] } | { branch: string } | { remoteBranch: string }): MenuEntry[] {
+  const asks = 'commits' in on ? '' : '…';
+  const one = 'commits' in on && on.commits.length === 1;
+  return [
+    { label: `Explain with AI${asks}`, feature: 'explain.changes', run: () => act({ kind: 'explain', on }) },
+    !one && { label: `Draft release notes with AI${asks}`, feature: 'explain.release-notes', run: () => act({ kind: 'explain', on, notes: true }) },
   ];
 }
 
@@ -474,6 +489,7 @@ export function branchMenu(branch: Branch, state: RepoState, onCompare: (compari
     compareWithHead(name, branch.commit, state, onCompare),
     compareWith(name, branch.commit),
     ...rewriteEntries(branch),
+    ...explainEntries({ branch: branch.name }),
     revealEntry(branch.commit, onReveal),
     ...scopeEntries(`refs/heads/${name}`, state),
     pullEntry(pushedName(branch, state), state, true),
@@ -571,6 +587,7 @@ export function remoteBranchMenu(ref: RemoteBranch, state: RepoState, onCompare:
     compareWithHead(name, ref.commit, state, onCompare),
     compareWith(name, ref.commit),
     { label: 'What the force push changed', feature: 'range-diff.compare', run: () => act({ kind: 'rangeDiff', target: 'remote', name }) },
+    ...explainEntries({ remoteBranch: name }),
     revealEntry(ref.commit, onReveal),
     ...scopeEntries(`refs/remotes/${name}`, state),
     pullEntry(nameOnRemote(name, state), state, false),

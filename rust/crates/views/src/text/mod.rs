@@ -11,6 +11,7 @@ pub mod conflicts;
 pub mod dates;
 pub mod details;
 pub mod diff;
+pub mod explain;
 pub mod feature;
 pub mod file_search;
 pub mod file_view;

@@ -285,6 +285,9 @@ pub enum FollowUp {
     OpenComparison(Box<crate::compare::ComparisonTarget>),
     /// Open the page of what a rewrite changed, commit by commit, in place of the one shown before (`range-diff.page`).
     OpenRangeDiff(Box<crate::range_diff::RangeDiffTarget>),
+    /// Open the page of an explanation on these commits, in place of the one shown before, and ask the AI provider
+    /// (`explain.page`).
+    Explain(Box<crate::explain::ExplainTarget>),
     /// Offered in the confirmation of the plan as a button of its own, which closes it, runs nothing and runs this in
     /// its place: **Compare first** in the warning of a force push (`preview.confirm`, Q1140).
     OfferBeforeRun(Box<OfferedRun>),

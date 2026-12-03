@@ -4688,6 +4688,56 @@ dd.signature.muted {
   color: var(--vscode-descriptionForeground);
 }
 
+/* The tab of an explanation (explain.page). */
+.explain {
+  padding: 12px 20px;
+  max-width: 860px;
+}
+.explain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.explain-head h1 {
+  font-size: 1.3em;
+  font-weight: 600;
+  margin: 0;
+}
+.explain-buttons {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.explain-answer {
+  line-height: 1.5;
+}
+.explain-answer code,
+.explain-code {
+  font-family: var(--vscode-editor-font-family);
+  background: var(--vscode-textCodeBlock-background);
+  border-radius: 3px;
+}
+.explain-answer code {
+  padding: 0 3px;
+}
+.explain-code {
+  padding: 8px;
+  overflow-x: auto;
+}
+.explain-heading {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+.explain-error {
+  color: var(--vscode-errorForeground);
+  border: 1px solid var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground));
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
 /* The tab of what a rewrite changed, commit by commit (range-diff.page). */
 .range-diff {
   padding: 12px 20px;

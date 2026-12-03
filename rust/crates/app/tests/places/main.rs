@@ -46,6 +46,7 @@ mod diff_staging;
 mod diff_views;
 mod draft;
 mod drag;
+mod explain;
 mod file_icons;
 mod file_search;
 mod file_search_open;

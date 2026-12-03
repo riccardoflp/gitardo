@@ -83,4 +83,5 @@ Every setting, with the cards that read it, is in [features/18-settings.md](../f
 - It does not keep the user's data: what it remembers is VS Code's workspace state, listed in
   [11-data.md](11-data.md).
 - It does not talk to a network on its own, except GitHub for the pull requests once a view is open and the user signed
-  in, and the language model the user chose, for drafting a message or resolving conflicts when asked.
+  in, and the language model the user chose, for drafting a message, resolving conflicts or explaining commits when
+  asked.

@@ -3657,6 +3657,44 @@ show: show where
 Takes a lock away: one's own, or, after a warning, someone else's.
 Entry points: **Unlock** in the menu of a locked file of the **Large files** page.
 Offered when: the file is locked.
+@card desktop explain.changes
+title: Explain with AI
+place: the timeline
+show: show where
+Asks the AI provider what a commit, the commits selected, a branch since it left another or a comparison does, and opens the page where its answer comes.
+Entry points: **Explain with AI** in the context menu of a commit of the timeline, at the end of the menu of a selection of commits, and among the buttons of `compare.page`, with the tooltip *Send the messages and the diff of the two to the AI provider, to say what the second side does*; **Explain with AI…** in the context menu of a local branch and of a remote branch, in the timeline and in the branch rail, after the entries that compare it.
+Offered when: for a comparison, both sides are commits and are not the same one: the working tree is not explained.
+Refuses: with `ai.provider` empty, and not under a host that has its own models: *No AI provider is set up.* with **Open settings**; a branch when there is no other branch: *`<branch>` is the only branch: select the commits to explain in the timeline.*; a branch at the commit of the one chosen, or a comparison of one commit with itself: *`<a>` and `<b>` are at the same commit.*; a comparison with the working tree: *Choose two commits, branches or tags: the changes not committed are not explained.*; with no branch checked out and nothing chosen: *Choose a commit, a branch or a comparison to explain.*
+@card desktop explain.release-notes
+title: Draft release notes with AI
+place: the timeline
+show: show where
+Asks the AI provider for a draft of release notes of the commits selected, of a branch since it left another or of a comparison, to copy.
+Entry points: **Draft release notes with AI** at the end of the menu of a selection of commits; **Draft release notes with AI…** in the context menu of a local branch and of a remote branch; **Draft release notes** on `explain.page`, for what the page explains when it is more than one commit.
+Offered when: as `explain.changes`, and not for one commit.
+Refuses: as `explain.changes`; on one commit: *Select more than one commit, or choose a branch, to draft release notes.*
+@card desktop explain.read-material
+title: Read what is explained
+place: the timeline
+show: none
+The messages of the commits and the diff an explanation is written from, as git has them.
+@card desktop explain.question
+title: What is sent to explain
+place: the timeline
+show: none
+The text of the question: the task, what is explained, the messages, and the diff cut to what a model takes.
+@card desktop explain.ask
+title: Ask what the commits do
+place: the timeline
+show: none
+Sends the question to the AI provider and gives the answer as it comes.
+Refuses: with no `ai.provider`: *No AI provider is set up.*; an answer cut at its length, with *The answer of the model was cut at its length. Ask again with a lower effort.*; a provider that fails or refuses: what it said, as `ai.ask-conflict` says it.
+@card desktop explain.page
+title: The page of an explanation
+place: the timeline
+show: page
+Where the answer shows as it comes, under what was asked and what was sent for it.
+Entry points: `explain.changes` and `explain.release-notes` open it.
 @card extension repo.read-repositories
 title: Find the repositories of a workspace
 place: Repositories, in the side column
@@ -7070,3 +7108,39 @@ place: the Files page
 show: show where
 Takes a lock away: one's own, or, after a warning, someone else's.
 In VS Code: built: **Unlock** in the menu of a locked file of the **Large files** tab sends `feature/run` of `lfs.unlock` with the lock as the server gave it (target `lfsLock`, protocol 1.13); someone else's is confirmed with the engine's warning in VS Code's modal message, and **Unlock anyway** comes as the offer after a refusal. The tab reads the locks again after.
+@card extension explain.changes
+title: Explain with AI
+place: the timeline
+show: show where
+Asks the AI provider what a commit, the commits selected, a branch since it left another or a comparison does, and opens the page where its answer comes.
+In VS Code: the same entries in the menus of the graph and of the references (`commitMenu`, `selectionMenu`, `branchMenu` and `remoteBranchMenu` in) and a button of the comparison tab; each sends `feature/run` of `explain.changes` to Gitardo's engine, whose question is a pick of VS Code and whose follow-up `explain` opens the tab of `explain.page`. No AI provider is needed: the language models of VS Code are asked. The entries are `explainEntries` of, whose action `explain` becomes the run of the engine in `explainRun` of; the commits selected go newest first, as the graph has them. When the engine's binary is missing, it says so.
+@card extension explain.release-notes
+title: Draft release notes with AI
+place: the timeline
+show: show where
+Asks the AI provider for a draft of release notes of the commits selected, of a branch since it left another or of a comparison, to copy.
+In VS Code: the same entries of the menus and the same button of the tab; `feature/run` of `explain.release-notes`, whose follow-up `explain` says the notes are asked.
+@card extension explain.read-material
+title: Read what is explained
+place: the timeline
+show: none
+The messages of the commits and the diff an explanation is written from, as git has them.
+In VS Code: the engine reads it for `read/explain.ask`; the extension does not read it.
+@card extension explain.question
+title: What is sent to explain
+place: the timeline
+show: none
+The text of the question: the task, what is explained, the messages, and the diff cut to what a model takes.
+In VS Code: the engine's, through `explain.ask`.
+@card extension explain.ask
+title: Ask what the commits do
+place: the timeline
+show: none
+Sends the question to the AI provider and gives the answer as it comes.
+In VS Code: `read/explain.ask` of the engine (version 1.20 of the protocol), asked by the tab with what the follow-up `explain` named: the engine reads the material, writes the question and asks it with `host/languageModel`, `purpose` `explain`, `model` and `effort` null, and `read` the id of the read, so that the tab shows the text as it comes; the answer has the Markdown, the name of the model and what was sent. `answerLanguageModel` in sends it to the first model gives, as the draft of a commit message, with the justification *Gitardo sends the messages and the diff of the commits you chose to the model, to say what they do.* With nothing to explain it answers *There is nothing to explain: no commit and no change.* and asks no model.
+@card extension explain.page
+title: The page of an explanation
+place: the timeline
+show: page
+Where the answer shows as it comes, under what was asked and what was sent for it.
+In VS Code: an editor tab titled **Explain with AI**, one for the window (`ExplainTab` in, the view kind `explain`), opened by the follow-up `explain` in the repository the operation ran in. It asks `read/explain.ask`, shows the text as it comes and then the Markdown, and has the same buttons with VS Code's capitals: **Copy**, **Ask Again**, **Stop**, **Draft Release Notes** and **Explain**. What was sent is said under the answer once it is whole, since the engine reads and asks in one read, with *the language model of VS Code* in place of *the AI provider*, and with who wrote it after it; until the first words it says *Reading the commits and waiting for the first words…*; before the first time, VS Code asks whether Gitardo may use the model, with the justification of `explain.ask`. The Markdown is read into headings, paragraphs, lists and code by `markdownBlocks` of and drawn as such: nothing the model writes is put in the page as HTML, and a link opens only an address of the web.

@@ -206,7 +206,7 @@ fn draw_bubble(laid: &LaidExchange<'_>, index: usize, ui: &mut Ui<'_>, bubble: R
 }
 
 /// A failure in the colors of an error: what the provider said, in a frame.
-fn draw_failure(ui: &mut Ui<'_>, frame: Rect, failed: &str) {
+pub(crate) fn draw_failure(ui: &mut Ui<'_>, frame: Rect, failed: &str) {
     let theme = *ui.theme();
     let spacing = theme.sizes.spacing;
     ui.fill_rounded_rect(frame, theme.sizes.radius.medium, theme.colors.error.with_alpha(28));

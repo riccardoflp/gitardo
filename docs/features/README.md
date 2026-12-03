@@ -1,6 +1,6 @@
 # The catalog of features
 
-Every feature of Gitardo, one card each, 592 in all, with its status in each app. A card says what the feature does
+Every feature of Gitardo, one card each, 598 in all, with its status in each app. A card says what the feature does
 from the user's side, which function it is, what it asks, what it runs, how it is undone, and what has to be true for
 it to be done. The template and the rules of the cards are in [04-feature-contract.md](../desktop/04-feature-contract.md).
 
@@ -38,6 +38,7 @@ earns it.
 | [19-tasks.md](19-tasks.md) | Tasks | 9 |
 | [20-help.md](20-help.md) | Ask Gitardo | 7 |
 | [21-large-files.md](21-large-files.md) | Large files | 14 |
+| [22-explain-with-ai.md](22-explain-with-ai.md) | Explain with AI | 6 |
 
 ## Repositories
 
@@ -735,6 +736,17 @@ earns it.
 | [`lfs.read-locks`](21-large-files.md#lfsread-locks--the-locks-of-the-files-stored-with-git-lfs) | The locks of the files stored with Git LFS | Read | Built | Built |
 | [`lfs.lock`](21-large-files.md#lfslock--lock-a-file-stored-with-git-lfs) | Lock a file stored with Git LFS | Operation | Built | Built |
 | [`lfs.unlock`](21-large-files.md#lfsunlock--unlock-a-file-stored-with-git-lfs) | Unlock a file stored with Git LFS | Operation | Built | Built |
+
+## Explain with AI
+
+| Feature | Title | Kind | Desktop | Extension |
+| --- | --- | --- | --- | --- |
+| [`explain.changes`](22-explain-with-ai.md#explainchanges--explain-with-ai) | Explain with AI | Operation | Built | Built |
+| [`explain.release-notes`](22-explain-with-ai.md#explainrelease-notes--draft-release-notes-with-ai) | Draft release notes with AI | Operation | Built | Built |
+| [`explain.read-material`](22-explain-with-ai.md#explainread-material--read-what-is-explained) | Read what is explained | Read | Built | Built |
+| [`explain.question`](22-explain-with-ai.md#explainquestion--what-is-sent-to-explain) | What is sent to explain | Derivation | Built | Built |
+| [`explain.ask`](22-explain-with-ai.md#explainask--ask-what-the-commits-do) | Ask what the commits do | Read | Built | Built |
+| [`explain.page`](22-explain-with-ai.md#explainpage--the-page-of-an-explanation) | The page of an explanation | View | Built | Built |
 
 ## The extension's identifiers
 

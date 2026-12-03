@@ -5,6 +5,7 @@
 #![cfg(test)]
 
 mod ai;
+mod explain;
 mod feature;
 mod first;
 mod git_folders;

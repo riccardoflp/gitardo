@@ -226,6 +226,9 @@ pub fn reduce(state: &mut State, message: Message) -> Vec<Effect> {
     if super::super::help::is_answering(state, &message) {
         return super::super::help::reply(state, message);
     }
+    if super::super::explain::is_answering(state, &message) {
+        return super::super::explain::reply(state, message);
+    }
     match message {
         Message::AiPiece { ask, text } => piece(state, ask, text),
         Message::AiAnswered { ask, result } if state.reviews.questions.asked.contains_key(&ask) => {
@@ -266,7 +269,7 @@ pub fn answered(state: &mut State, ask: AskId, result: AiResult) -> Vec<Effect> 
             };
             questions.answers.push((folder, path, answer));
         }
-        Ok(AiReply::Draft(_) | AiReply::Help { .. }) => {}
+        Ok(AiReply::Draft(_) | AiReply::Help { .. } | AiReply::Explain(_)) => {}
         Err(AiFailed {
             text,
             stops_the_rest,

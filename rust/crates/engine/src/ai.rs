@@ -53,6 +53,8 @@ pub enum Purpose {
     Conflict,
     /// How to do something with Gitardo (`help.ask`).
     Help,
+    /// What some commits do, or a draft of their release notes (`explain.ask`).
+    Explain,
 }
 
 /// Who answers the questions to a language model: the AI provider over HTTP in Gitardo Desktop

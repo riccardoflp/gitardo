@@ -34,7 +34,9 @@ export class ViewMessages {
     // The tab of the review reads the files in conflict by itself.
     if (review && message.type === 'ready') return review.reload();
     // The tab of what a rewrite changed is sent its pairs, which it does not read again with the repository.
-    if (message.type === 'ready' && this.parts.rangeDiffTab.shows(webview)) return this.parts.rangeDiffTab.ready();
+    if (message.type === 'ready' && this.parts.ownTabs.rangeDiff.shows(webview)) return this.parts.ownTabs.rangeDiff.ready();
+    // The tab of an explanation is sent the answer it shows, and asks nothing of the repository itself.
+    if (message.type === 'ready' && this.parts.ownTabs.explain.shows(webview)) return this.parts.ownTabs.explain.ready();
     switch (message.type) {
       case 'focus':
         return this.host.setFocused(webview, message.focused === true);
@@ -209,6 +211,10 @@ export class ViewMessages {
         return compareTab ? this.parts.compareTabs.takeCompareFile(compareTab, message.file) : undefined;
       case 'copyComparePatch':
         return compareTab ? this.parts.compareTabs.copyComparePatch(compareTab) : undefined;
+      case 'explainCompare':
+        return compareTab ? this.parts.compareTabs.explain(compareTab) : undefined;
+      case 'explain':
+        return this.parts.ownTabs.explain.shows(webview) ? this.parts.ownTabs.explain.asked(message.ask) : undefined;
       case 'formatPatch':
         return repo && this.parts.commands.formatPatch(repo, message.hashes, message.save === true);
       case 'openCompareOnService':

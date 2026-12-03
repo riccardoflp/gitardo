@@ -43,6 +43,7 @@ const PARTS: Record<ViewKind, readonly StatePart[]> = {
   compare: LABELS,
   conflicts: [],
   rangeDiff: [],
+  explain: [],
   worktreeSetup: [],
   largeFiles: [],
   repositories: [],

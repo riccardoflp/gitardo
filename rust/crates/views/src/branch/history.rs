@@ -14,6 +14,7 @@ use super::menu::OperationEntry;
 use crate::text::bisect as words;
 use crate::text::compare as compare_words;
 use crate::text::details as details_words;
+use crate::text::explain as explain_words;
 use crate::text::patch as patch_words;
 use crate::text::range_diff as range_diff_words;
 
@@ -40,7 +41,30 @@ pub(crate) fn compare_entries(menus: ReferenceMenus<'_>, target: &Target, commit
         ));
     }
     entries.extend(range_diff_entries(repository, target));
+    entries.extend(explain_entries(target));
     entries
+}
+
+/// **Explain with AI** for a commit; **Explain with AI…** and **Draft release notes with AI…** for a local branch and a
+/// remote branch, which ask where the branch started first (`explain.changes`, `explain.release-notes`).
+pub(crate) fn explain_entries(target: &Target) -> Vec<OperationEntry> {
+    match target {
+        Target::Commit(_) => vec![OperationEntry::runs(
+            explain_words::EXPLAIN,
+            "explain.changes",
+            target.clone(),
+        )],
+        Target::Branch(_) | Target::RemoteBranch(_) => vec![
+            OperationEntry::runs(explain_words::EXPLAIN_BRANCH, "explain.changes", target.clone()),
+            OperationEntry::runs(
+                explain_words::RELEASE_NOTES_BRANCH,
+                "explain.release-notes",
+                target.clone(),
+            ),
+        ],
+        // A tag and the rest have no entry.
+        _ => Vec::new(),
+    }
 }
 
 /// **What its last rewrite changed** for a local branch, with **Compare with `<upstream>` commit by commit** when it

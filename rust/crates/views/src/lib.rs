@@ -26,6 +26,7 @@ pub mod conflicts;
 pub mod details;
 pub mod diff;
 pub mod drag;
+pub mod explain;
 pub mod feature;
 pub mod file_search;
 pub mod file_view;

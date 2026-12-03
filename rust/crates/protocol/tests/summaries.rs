@@ -42,8 +42,8 @@ fn summaries() -> Vec<WorktreeSummary> {
 #[test]
 fn version_1_10_is_spoken_by_an_engine_of_version_1_and_is_not_read_as_1_1() {
     assert_eq!(
-        VERSION, "1.16",
-        "1.16 added `read/review.line-blame`, who last changed the lines of a conflict (milestone M53)"
+        VERSION, "1.20",
+        "1.20 added Explain with AI: the follow-up `explain` and `read/explain.ask` (milestone M57)"
     );
     assert!(is_compatible("1.15"));
     assert!(is_compatible("1.14"));
