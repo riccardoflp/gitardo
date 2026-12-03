@@ -12,6 +12,7 @@ pub mod ai;
 mod clock;
 mod drive;
 mod error;
+pub mod explain;
 pub mod github;
 mod held;
 pub mod help;
