@@ -3033,6 +3033,10 @@ By hand, on each system, with a real account and a real model:
       out with `copilot logout` and sign in again from **Sign in** (`ai.copilot`, Q1350, Q1514).
 - [ ] With `ai.provider` set to `anthropic`, a provider over HTTP that answers 429 is asked again, and the answer
       comes after the wait (`ai.ask-conflict`, D87).
+- [ ] **Explain with AI** on a commit and on a branch, and **Draft release notes with AI** on commits selected, with
+      the AI provider configured: the answer as it comes, and the line that says what was sent (M57).
+- [ ] With `conflicts.aiHistory` on, ask the AI about a conflict: the question before the first time, and nothing sent
+      until **Send** (M56).
 - [ ] Choose a folder, a file to open and a file to save with the system's dialogs.
 - [ ] On Linux, on GNOME and on KDE Plasma, both on Wayland: move the window by its title bar, maximize it with a
       double click and resize it from an edge; open the menu of the window with a right click on the caption; type a

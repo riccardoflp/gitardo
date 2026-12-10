@@ -365,3 +365,10 @@ behalf to try. Before a release they are tried by hand:
 - [ ] Drafting a commit message in the Changes view.
 - [ ] **Resolve Conflicts with AI** on a real conflict, and its answers in the review and in the Flow Merge.
 - [ ] Opening a worktree in the Agents window.
+- [ ] **Explain with AI** on a commit and on a branch, and **Draft release notes with AI** on commits selected: the
+      answer as it comes, and the line that says what was sent (M57).
+- [ ] With `gitardo.conflicts.aiHistory` on, **Resolve Conflicts with AI**: the question before the first time, and
+      nothing asked of the model until **Send** (M56).
+- [ ] Signed in to GitHub, in a repository with checks and a pull request with review comments: the marks of the rows
+      of the graph and the checks in the details of a commit; the marks on the lines of the tab of a commit of that
+      pull request, their hint and their click (M58).
