@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-10
 
 - A new setting, **Tell the AI the commits of the lines** (`conflicts.aiHistory`), off by default: with each question
   about a conflict, the AI provider is also sent the date and the summary, the first line of the message, of the

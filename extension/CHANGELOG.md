@@ -2,7 +2,7 @@
 
 What changed in each version of Gitardo. The versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.5.0 - 2026-12-10
 
 ### Added
 
