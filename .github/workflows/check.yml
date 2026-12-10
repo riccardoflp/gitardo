@@ -224,7 +224,8 @@ jobs:
           case "$RUNNER_OS" in
             Windows)
               curl -sSL -o "$RUNNER_TEMP/code.zip" "https://update.code.visualstudio.com/latest/win32-x64-archive/stable"
-              mkdir -p "$RUNNER_TEMP/code" && unzip -q "$RUNNER_TEMP/code.zip" -d "$RUNNER_TEMP/code"
+              # Windows' own tar reads a zip; the shell of Git on the runners no longer has unzip.
+              mkdir -p "$RUNNER_TEMP/code" && "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/code.zip" -C "$RUNNER_TEMP/code"
               echo "VSCODE_PATH=$RUNNER_TEMP/code/Code.exe" >> "$GITHUB_ENV" ;;
             Linux)
               curl -sSL -o "$RUNNER_TEMP/code.tar.gz" "https://update.code.visualstudio.com/latest/linux-x64/stable"
