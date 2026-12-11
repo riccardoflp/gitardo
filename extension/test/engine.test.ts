@@ -295,9 +295,17 @@ describe.skipIf(!built)('gitardo-engine from the extension', { timeout: 60_000 }
 
     await killAndWait();
     expect(engine.status).toBe('running');
-    // Opened again by the client: the engine just started answers for it without an open of the test.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    expect((await engine.readState(root)).head.branch).toBe('refs/heads/main');
+    // Opened again by the client: the engine just started answers for it without an open of the test, once the
+    // client has opened it there again, which took over a second on a runner of Windows.
+    let branch: string | null = null;
+    for (let tries = 0; tries < 100 && branch === null; tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      branch = await engine.readState(root).then(
+        (state) => state.head.branch,
+        () => null,
+      );
+    }
+    expect(branch).toBe('refs/heads/main');
     expect(log.lines.filter((line) => line.includes('starting it again'))).toHaveLength(1);
 
     await killAndWait();
