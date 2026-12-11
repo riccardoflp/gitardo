@@ -299,7 +299,8 @@ describe.skipIf(!built)('Worktrees, through the engine', { timeout: 60_000 }, ()
   );
 });
 
-describe.skipIf(!built)('Submodules, through the engine', { timeout: 60_000 }, () => {
+// A submodule cloned, updated and initialized is a dozen processes of git, which took over a minute on a runner of Windows.
+describe.skipIf(!built)('Submodules, through the engine', { timeout: 120_000 }, () => {
   it('adds a submodule and checks out its own submodules', async () => {
     const source = await library();
     const root = await made(async () => {});

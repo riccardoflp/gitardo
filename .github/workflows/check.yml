@@ -217,7 +217,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       # It runs npm run check:docs too (test/docs.test.ts), with the Python set up above (Q378).
-      - run: npx vitest run
+      # The tests that run git have five seconds each where nothing says otherwise, which a runner of Windows busy with
+      # the files beside them does not always give: one took eleven.
+      - run: npx vitest run --testTimeout=30000 --hookTimeout=30000
       # The end-to-end suite runs in a real VS Code, the stable one, downloaded here and named by VSCODE_PATH.
       - name: VS Code
         run: |
